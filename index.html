@@ -5,98 +5,139 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090909">
-<title>KADER - Movies & Series</title>
+<title>KADER Premium</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif}
-header{padding:22px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #292929}
+header{padding:20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #333}
 .logo{font-size:30px;font-weight:bold;color:#d8b45a;letter-spacing:3px}
-button{cursor:pointer;border:0;border-radius:8px;padding:11px 16px}
-.lang{background:#292929;color:#e5c46c}
-.hero{padding:45px 22px;background:linear-gradient(120deg,#191919,#090909)}
-h1{font-size:30px;color:#e5c46c}
-.hero p{color:#bbb;line-height:1.8}
+button{cursor:pointer;border:0;border-radius:8px;padding:13px;margin-top:8px}
 .gold{background:#d8b45a;color:#111;font-weight:bold}
+.dark{background:#292929;color:#e5c46c}
 section{padding:22px}
-h2{color:#e5c46c}
-.search{width:100%;padding:14px;background:#202020;border:1px solid #444;color:white;border-radius:9px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.card{background:#191919;border:1px solid #333;border-radius:12px;overflow:hidden}
-.poster{height:145px;background:linear-gradient(145deg,#34302a,#111);display:flex;align-items:center;justify-content:center;color:#d8b45a;font-size:22px}
-.card h3{padding:0 12px}
-.card p{padding:0 12px;color:#aaa;font-size:13px}
-footer{text-align:center;padding:25px;color:#888;border-top:1px solid #333}
+h1,h2{color:#e5c46c}
+.card{background:#191919;border:1px solid #333;border-radius:12px;padding:18px;margin:12px 0}
+input{display:block;width:100%;padding:14px;margin:10px 0;background:#222;border:1px solid #555;border-radius:8px;color:white}
+.status{line-height:1.7;overflow-wrap:anywhere}
+footer{text-align:center;padding:25px;color:#888}
 </style>
 </head>
 <body>
-
 <header>
   <div class="logo">KADER</div>
-  <button class="lang" onclick="toggleLang()">FR / AR</button>
+  <span style="color:#d8b45a">PREMIUM</span>
 </header>
 
-<div class="hero">
-  <h1 id="welcome">اكتشف عالم السينما</h1>
-  <p id="subtitle">أفلام ومسلسلات من مختلف أنحاء العالم</p>
-  <button class="gold" id="explore" onclick="document.getElementById('catalog').scrollIntoView()">اكتشف الآن</button>
-</div>
+<section>
+  <h1>اكتشف عالم السينما</h1>
+  <p>أفلام ومسلسلات من مختلف أنحاء العالم</p>
+</section>
 
-<section id="catalog">
-  <h2 id="catalogTitle">الأفلام والمسلسلات</h2>
-  <input class="search" id="search" placeholder="ابحث عن فيلم أو مسلسل..." oninput="filterMovies()">
-  <div class="grid" id="movies">
-    <div class="card">
-      <div class="poster">KADER</div>
-      <h3>قريباً</h3>
-      <p>محتوى سينمائي مرخّص</p>
-    </div>
-    <div class="card">
-      <div class="poster">KADER</div>
-      <h3>قريباً</h3>
-      <p>مسلسلات مرخّصة</p>
-    </div>
+<section>
+  <h2>حسابك في KADER</h2>
+  <div class="card">
+    <input id="email" type="email" placeholder="البريد الإلكتروني">
+    <input id="password" type="password" placeholder="كلمة المرور">
+    <button class="gold" style="width:100%" onclick="signUp()">إنشاء حساب</button>
+    <button class="dark" style="width:100%" onclick="signIn()">تسجيل الدخول</button>
+    <p id="authStatus" class="status"></p>
   </div>
 </section>
 
 <section>
-  <h2 id="plansTitle">العضويات</h2>
-  <div class="grid">
-    <div class="card" style="padding:15px">
-      <h3>FREE</h3>
-      <p id="freeText">المحتوى المجاني</p>
-    </div>
-    <div class="card" style="padding:15px">
-      <h3 style="color:#e5c46c">PREMIUM</h3>
-      <p id="premiumText">محتوى مميز بدون إعلانات</p>
-    </div>
+  <h2>تفعيل KADER Premium</h2>
+  <div class="card">
+    <p>أدخل كود التفعيل الخاص بك:</p>
+    <input id="activationCode" placeholder="KADER-XXXX-XXXX">
+    <button class="gold" style="width:100%" onclick="activatePremium()">تفعيل Premium</button>
+    <p id="codeStatus" class="status"></p>
   </div>
+  <button class="dark" onclick="signOut()">تسجيل الخروج</button>
 </section>
 
 <footer>KADER © 2026</footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-let french = false;
+const SUPABASE_URL = "https://macxhojwuhgvnzeykkge.supabase.co";
 
-function toggleLang(){
-  french = !french;
-  document.documentElement.lang = french ? "fr" : "ar";
-  document.documentElement.dir = french ? "ltr" : "rtl";
-  document.getElementById("welcome").textContent = french ? "Découvrez le cinéma" : "اكتشف عالم السينما";
-  document.getElementById("subtitle").textContent = french ? "Films et séries du monde entier" : "أفلام ومسلسلات من مختلف أنحاء العالم";
-  document.getElementById("explore").textContent = french ? "Découvrir" : "اكتشف الآن";
-  document.getElementById("catalogTitle").textContent = french ? "Films et séries" : "الأفلام والمسلسلات";
-  document.getElementById("search").placeholder = french ? "Rechercher un film..." : "ابحث عن فيلم أو مسلسل...";
-  document.getElementById("plansTitle").textContent = french ? "Abonnements" : "العضويات";
-  document.getElementById("freeText").textContent = french ? "Contenu gratuit" : "المحتوى المجاني";
-  document.getElementById("premiumText").textContent = french ? "Contenu premium sans publicité" : "محتوى مميز بدون إعلانات";
+// ضع هنا مفتاح sb_publishable الذي حصلت عليه من Supabase.
+// لا تضع service_role أو أي مفتاح سري هنا.
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_BBRRrq7kd-HtTWIuxUMOiw_InzdG6M4";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+
+function message(id, text, success=false) {
+  const el = document.getElementById(id);
+  el.textContent = text;
+  el.style.color = success ? "#8bd49b" : "#ffaaa0";
 }
 
-function filterMovies(){
-  const q = document.getElementById("search").value.toLowerCase();
-  document.querySelectorAll(".card").forEach(card=>{
-    card.style.display = card.textContent.toLowerCase().includes(q) ? "" : "none";
+async function signUp() {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if (!email || password.length < 6) {
+    return message("authStatus", "أدخل البريد وكلمة مرور من 6 أحرف على الأقل.");
+  }
+
+  const {error} = await db.auth.signUp({email, password});
+
+  if (error) return message("authStatus", error.message);
+
+  message("authStatus",
+    "تم إرسال طلب إنشاء الحساب. تحقق من بريدك إذا طُلب منك تأكيده.",
+    true
+  );
+}
+
+async function signIn() {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  const {error} = await db.auth.signInWithPassword({email, password});
+
+  if (error) return message("authStatus", error.message);
+
+  message("authStatus", "تم تسجيل الدخول بنجاح.", true);
+}
+
+async function activatePremium() {
+  const code = document.getElementById("activationCode").value.trim();
+
+  if (!code) {
+    return message("codeStatus", "أدخل كود التفعيل أولاً.");
+  }
+
+  const {data:{user}, error:userError} = await db.auth.getUser();
+
+  if (userError || !user) {
+    return message("codeStatus", "سجّل الدخول أولاً.");
+  }
+
+  const {data, error} = await db.rpc("activate_kader_code", {
+    input_code: code
   });
+
+  if (error) {
+    return message("codeStatus", "تعذر التفعيل: " + error.message);
+  }
+
+  if (data && data.success) {
+    message("codeStatus", "مبروك! تم تفعيل Premium لمدة 30 يوماً.", true);
+  } else {
+    message("codeStatus", data?.message || "الكود غير صالح أو مستعمل.");
+  }
+}
+
+async function signOut() {
+  const {error} = await db.auth.signOut();
+  message("authStatus", error ? error.message : "تم تسجيل الخروج.", !error);
 }
 </script>
 </body>
 </html>
+
