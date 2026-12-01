@@ -9,16 +9,28 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif}
-header{padding:20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #333}
-.logo{font-size:30px;font-weight:bold;color:#d8b45a;letter-spacing:3px}
-button{cursor:pointer;border:0;border-radius:8px;padding:13px;margin-top:8px}
+header{padding:18px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #333;position:sticky;top:0;background:#090909;z-index:5}
+.logo{font-size:28px;font-weight:bold;color:#d8b45a;letter-spacing:3px}
 .gold{background:#d8b45a;color:#111;font-weight:bold}
 .dark{background:#292929;color:#e5c46c}
-section{padding:22px}
-h1,h2{color:#e5c46c}
-.card{background:#191919;border:1px solid #333;border-radius:12px;padding:18px;margin:12px 0}
-input{display:block;width:100%;padding:14px;margin:10px 0;background:#222;border:1px solid #555;border-radius:8px;color:white}
+button{cursor:pointer;border:0;border-radius:8px;padding:12px;margin-top:7px}
+section{padding:18px}
+h1,h2,h3{color:#e5c46c}
+.card{background:#191919;border:1px solid #333;border-radius:12px;padding:16px;margin:12px 0}
+input,select{display:block;width:100%;padding:13px;margin:10px 0;background:#222;border:1px solid #555;border-radius:8px;color:white}
 .status{line-height:1.7;overflow-wrap:anywhere}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:10px 0}
+.tabs button{min-width:90px;white-space:nowrap}
+.tabs button.active{background:#d8b45a;color:#111}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.movie{background:#191919;border:1px solid #333;border-radius:12px;overflow:hidden}
+.poster{height:150px;display:flex;align-items:center;justify-content:center;font-size:48px;background:linear-gradient(145deg,#42351b,#151515 65%)}
+.movieInfo{padding:11px}
+.movieInfo h3{font-size:16px;margin:5px 0}
+.movieInfo p{font-size:12px;color:#bbb;line-height:1.5}
+.movieInfo button{width:100%}
+.small{font-size:12px;color:#aaa}
+.hidden{display:none!important}
 footer{text-align:center;padding:25px;color:#888}
 </style>
 </head>
@@ -31,9 +43,9 @@ footer{text-align:center;padding:25px;color:#888}
 
 <section id="authSection">
   <h1>اكتشف عالم السينما</h1>
-  <p>أفلام ومسلسلات من مختلف أنحاء العالم</p>
-  <h2>حسابك في KADER</h2>
+  <p>أفلام ومسلسلات وأنميات من مختلف أنحاء العالم.</p>
   <div class="card">
+    <h2>حسابك في KADER</h2>
     <input id="email" type="email" placeholder="البريد الإلكتروني">
     <input id="password" type="password" placeholder="كلمة المرور">
     <button class="gold" style="width:100%" onclick="signUp()">إنشاء حساب</button>
@@ -43,31 +55,64 @@ footer{text-align:center;padding:25px;color:#888}
   </div>
 </section>
 
-<section id="homeSection" style="display:none">
+<section id="homeSection" class="hidden">
   <h1>مرحباً بك في KADER</h1>
-  <p>تم تسجيل دخولك بنجاح.</p>
+  <p id="userEmail" class="small"></p>
+
   <div class="card">
-    <h2>عالم السينما بين يديك</h2>
-    <p>مرحباً بك في مكتبة KADER.</p>
-    <p id="userEmail"></p>
+    <h2>مكتبة KADER</h2>
+    <p>اختر ما تريد مشاهدته.</p>
+
+    <div class="tabs">
+      <button class="active" onclick="setCategory('all',this)">الكل</button>
+      <button class="dark" onclick="setCategory('movie',this)">الأفلام</button>
+      <button class="dark" onclick="setCategory('series',this)">المسلسلات</button>
+      <button class="dark" onclick="setCategory('anime',this)">الأنميات</button>
+    </div>
+
+    <input id="search" placeholder="ابحث عن فيلم أو مسلسل أو أنمي..." oninput="renderCatalog()">
+
+    <label>لغة الصوت</label>
+    <select id="audioLanguage" onchange="renderCatalog()">
+      <option value="all">كل اللغات</option>
+      <option value="ar">العربية</option>
+      <option value="fr">الفرنسية</option>
+      <option value="en">الإنجليزية</option>
+      <option value="ja">اليابانية</option>
+      <option value="es">الإسبانية</option>
+    </select>
+
+    <label>لغة الترجمة</label>
+    <select id="subtitleLanguage" onchange="renderCatalog()">
+      <option value="all">كل اللغات</option>
+      <option value="ar">العربية</option>
+      <option value="fr">الفرنسية</option>
+      <option value="en">الإنجليزية</option>
+      <option value="es">الإسبانية</option>
+    </select>
   </div>
+
+  <h2 id="catalogTitle">جميع الأعمال</h2>
+  <div id="catalog" class="grid"></div>
+  <p id="emptyMessage" class="small hidden">لا توجد نتائج مطابقة.</p>
+
   <div class="card">
-    <h2>تفعيل KADER Premium</h2>
+    <h2>KADER Premium</h2>
     <p>أدخل كود التفعيل الخاص بك:</p>
     <input id="activationCode" placeholder="KADER-XXXX-XXXX">
     <button class="gold" style="width:100%" onclick="activatePremium()">تفعيل Premium</button>
     <p id="codeStatus" class="status"></p>
   </div>
+
   <button class="dark" style="width:100%" onclick="signOut()">تسجيل الخروج</button>
 </section>
 
-<section id="passwordResetSection" style="display:none">
+<section id="passwordResetSection" class="hidden">
   <h2>تغيير كلمة المرور</h2>
   <div class="card">
-    <p>أدخل كلمة المرور الجديدة وأكدها.</p>
     <input id="newPassword" type="password" placeholder="كلمة المرور الجديدة">
     <input id="confirmPassword" type="password" placeholder="تأكيد كلمة المرور">
-    <button class="gold" style="width:100%" onclick="updatePassword()">حفظ كلمة المرور الجديدة</button>
+    <button class="gold" style="width:100%" onclick="updatePassword()">حفظ كلمة المرور</button>
     <p id="passwordStatus" class="status"></p>
   </div>
 </section>
@@ -85,169 +130,187 @@ const db = window.supabase.createClient(
   SUPABASE_PUBLISHABLE_KEY
 );
 
-function message(id, text, success=false) {
-  const el = document.getElementById(id);
-  el.textContent = text;
-  el.style.color = success ? "#8bd49b" : "#ffaaa0";
+const catalogItems = [
+  {title:"فيلم تجريبي 1",type:"movie",icon:"🎬",audio:["ar","fr","en"],subs:["ar","fr","en"]},
+  {title:"فيلم تجريبي 2",type:"movie",icon:"🎥",audio:["fr","en"],subs:["ar","fr","en"]},
+  {title:"مسلسل تجريبي 1",type:"series",icon:"📺",audio:["ar","en"],subs:["ar","fr","en"]},
+  {title:"مسلسل تجريبي 2",type:"series",icon:"🎞️",audio:["fr","en"],subs:["ar","fr"]},
+  {title:"أنمي تجريبي 1",type:"anime",icon:"🎌",audio:["ja","ar"],subs:["ar","fr","en"]},
+  {title:"أنمي تجريبي 2",type:"anime",icon:"🌸",audio:["ja","fr"],subs:["ar","fr","en"]}
+];
+
+let currentCategory = "all";
+
+function message(id,text,success=false){
+  const el=document.getElementById(id);
+  el.textContent=text;
+  el.style.color=success?"#8bd49b":"#ffaaa0";
 }
 
-function showHome(user) {
-  document.getElementById("authSection").style.display = "none";
-  document.getElementById("homeSection").style.display = "block";
-  document.getElementById("passwordResetSection").style.display = "none";
-  document.getElementById("userEmail").textContent = user.email || "";
+function showHome(user){
+  document.getElementById("authSection").classList.add("hidden");
+  document.getElementById("homeSection").classList.remove("hidden");
+  document.getElementById("passwordResetSection").classList.add("hidden");
+  document.getElementById("userEmail").textContent=user.email||"";
+  renderCatalog();
 }
 
-function showAuth() {
-  document.getElementById("authSection").style.display = "block";
-  document.getElementById("homeSection").style.display = "none";
+function showAuth(){
+  document.getElementById("authSection").classList.remove("hidden");
+  document.getElementById("homeSection").classList.add("hidden");
 }
 
-function showPasswordReset() {
-  document.getElementById("passwordResetSection").style.display = "block";
+function showPasswordReset(){
+  document.getElementById("passwordResetSection").classList.remove("hidden");
   document.getElementById("passwordResetSection").scrollIntoView({behavior:"smooth"});
 }
 
-db.auth.onAuthStateChange((event, session) => {
-  if (event === "PASSWORD_RECOVERY") {
+function setCategory(category,button){
+  currentCategory=category;
+  document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
+  button.classList.add("active");
+  renderCatalog();
+}
+
+function renderCatalog(){
+  const search=document.getElementById("search").value.trim().toLowerCase();
+  const audio=document.getElementById("audioLanguage").value;
+  const subtitle=document.getElementById("subtitleLanguage").value;
+
+  const items=catalogItems.filter(item=>{
+    const categoryMatch=currentCategory==="all"||item.type===currentCategory;
+    const searchMatch=item.title.toLowerCase().includes(search);
+    const audioMatch=audio==="all"||item.audio.includes(audio);
+    const subtitleMatch=subtitle==="all"||item.subs.includes(subtitle);
+    return categoryMatch&&searchMatch&&audioMatch&&subtitleMatch;
+  });
+
+  const names={all:"جميع الأعمال",movie:"الأفلام",series:"المسلسلات",anime:"الأنميات"};
+  document.getElementById("catalogTitle").textContent=names[currentCategory];
+
+  const catalog=document.getElementById("catalog");
+  catalog.innerHTML="";
+
+  items.forEach(item=>{
+    const card=document.createElement("div");
+    card.className="movie";
+
+    const poster=document.createElement("div");
+    poster.className="poster";
+    poster.textContent=item.icon;
+
+    const info=document.createElement("div");
+    info.className="movieInfo";
+
+    const title=document.createElement("h3");
+    title.textContent=item.title;
+
+    const desc=document.createElement("p");
+    desc.textContent="الصوت: "+item.audio.map(languageName).join("، ")+" | الترجمة: "+item.subs.map(languageName).join("، ");
+
+    const button=document.createElement("button");
+    button.className="gold";
+    button.textContent="عرض التفاصيل";
+    button.onclick=()=>alert("هذا محتوى تجريبي. سيتم ربط المشاهدة بمصدر مرخّص لاحقاً.");
+
+    info.append(title,desc,button);
+    card.append(poster,info);
+    catalog.appendChild(card);
+  });
+
+  document.getElementById("emptyMessage").classList.toggle("hidden",items.length>0);
+}
+
+function languageName(code){
+  return {ar:"العربية",fr:"الفرنسية",en:"الإنجليزية",ja:"اليابانية",es:"الإسبانية"}[code]||code;
+}
+
+db.auth.onAuthStateChange((event,session)=>{
+  if(event==="PASSWORD_RECOVERY"){
     showPasswordReset();
     return;
   }
-
-  if (session?.user) {
-    showHome(session.user);
-  } else if (event === "SIGNED_OUT") {
-    showAuth();
-  }
+  if(session?.user) showHome(session.user);
+  else if(event==="SIGNED_OUT") showAuth();
 });
 
-async function checkSession() {
-  const {data, error} = await db.auth.getSession();
+async function checkSession(){
+  const {data,error}=await db.auth.getSession();
+  if(!error&&data.session?.user) showHome(data.session.user);
+  else showAuth();
 
-  if (!error && data.session?.user) {
-    showHome(data.session.user);
-  } else {
-    showAuth();
-  }
-
-  if (window.location.hash.includes("type=recovery")) {
+  if(window.location.hash.includes("type=recovery")){
     showPasswordReset();
   }
 }
-
 checkSession();
 
-async function signUp() {
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
+async function signUp(){
+  const email=document.getElementById("email").value.trim();
+  const password=document.getElementById("password").value;
+  if(!email||password.length<6)return message("authStatus","أدخل البريد وكلمة مرور من 6 أحرف على الأقل.");
 
-  if (!email || password.length < 6) {
-    return message("authStatus", "أدخل البريد وكلمة مرور من 6 أحرف على الأقل.");
-  }
-
-  const {data, error} = await db.auth.signUp({email, password});
-
-  if (error) return message("authStatus", error.message);
-
-  if (data.session?.user) {
-    showHome(data.session.user);
-  } else {
-    message("authStatus", "تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتأكيده.", true);
-  }
+  const {data,error}=await db.auth.signUp({email,password});
+  if(error)return message("authStatus",error.message);
+  if(data.session?.user)showHome(data.session.user);
+  else message("authStatus","تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتأكيده.",true);
 }
 
-async function signIn() {
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
+async function signIn(){
+  const email=document.getElementById("email").value.trim();
+  const password=document.getElementById("password").value;
+  if(!email||!password)return message("authStatus","أدخل البريد وكلمة المرور.");
 
-  if (!email || !password) {
-    return message("authStatus", "أدخل البريد الإلكتروني وكلمة المرور.");
-  }
-
-  const {data, error} = await db.auth.signInWithPassword({
-    email,
-    password
-  });
-
-  if (error) return message("authStatus", error.message);
-
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+  if(error)return message("authStatus",error.message);
   showHome(data.user);
 }
 
-async function resetPassword() {
-  const email = document.getElementById("email").value.trim();
+async function resetPassword(){
+  const email=document.getElementById("email").value.trim();
+  if(!email)return message("authStatus","أدخل بريدك الإلكتروني أولاً.");
 
-  if (!email) return message("authStatus", "أدخل بريدك الإلكتروني أولاً.");
-
-  const {error} = await db.auth.resetPasswordForEmail(email, {
-    redirectTo: "https://kadervip.github.io/Kader/"
+  const {error}=await db.auth.resetPasswordForEmail(email,{
+    redirectTo:"https://kadervip.github.io/Kader/"
   });
-
-  if (error) return message("authStatus", error.message);
-
-  message("authStatus", "تم إرسال رابط تغيير كلمة المرور إلى بريدك.", true);
+  if(error)return message("authStatus",error.message);
+  message("authStatus","تم إرسال رابط تغيير كلمة المرور إلى بريدك.",true);
 }
 
-async function updatePassword() {
-  const newPassword = document.getElementById("newPassword").value;
-  const confirmPassword = document.getElementById("confirmPassword").value;
+async function updatePassword(){
+  const password=document.getElementById("newPassword").value;
+  const confirm=document.getElementById("confirmPassword").value;
+  if(password.length<6)return message("passwordStatus","كلمة المرور يجب أن تكون 6 أحرف على الأقل.");
+  if(password!==confirm)return message("passwordStatus","كلمتا المرور غير متطابقتين.");
 
-  if (newPassword.length < 6) {
-    return message("passwordStatus", "كلمة المرور يجب أن تكون 6 أحرف على الأقل.");
-  }
+  const {data:{session}}=await db.auth.getSession();
+  if(!session)return message("passwordStatus","اطلب رابط استرجاع جديداً.");
 
-  if (newPassword !== confirmPassword) {
-    return message("passwordStatus", "كلمتا المرور غير متطابقتين.");
-  }
+  const {error}=await db.auth.updateUser({password});
+  if(error)return message("passwordStatus",error.message);
 
-  const {data:{session}, error:sessionError} = await db.auth.getSession();
-
-  if (sessionError || !session) {
-    return message("passwordStatus", "رابط الاسترجاع غير صالح أو انتهت صلاحيته. اطلب رابطاً جديداً.");
-  }
-
-  const {error} = await db.auth.updateUser({password:newPassword});
-
-  if (error) return message("passwordStatus", error.message);
-
-  message("passwordStatus", "تم تغيير كلمة المرور بنجاح!", true);
-  document.getElementById("newPassword").value = "";
-  document.getElementById("confirmPassword").value = "";
+  message("passwordStatus","تم تغيير كلمة المرور بنجاح.",true);
 }
 
-async function activatePremium() {
-  const code = document.getElementById("activationCode").value.trim();
+async function activatePremium(){
+  const code=document.getElementById("activationCode").value.trim();
+  if(!code)return message("codeStatus","أدخل كود التفعيل أولاً.");
 
-  if (!code) return message("codeStatus", "أدخل كود التفعيل أولاً.");
+  const {data:{user},error:userError}=await db.auth.getUser();
+  if(userError||!user)return message("codeStatus","سجّل الدخول أولاً.");
 
-  const {data:{user}, error:userError} = await db.auth.getUser();
+  const {data,error}=await db.rpc("activate_kader_code",{input_code:code});
+  if(error)return message("codeStatus","تعذر التفعيل: "+error.message);
 
-  if (userError || !user) {
-    return message("codeStatus", "سجّل الدخول أولاً.");
-  }
-
-  const {data, error} = await db.rpc("activate_kader_code", {
-    input_code: code
-  });
-
-  if (error) return message("codeStatus", "تعذر التفعيل: " + error.message);
-
-  if (data && data.success) {
-    message("codeStatus", "مبروك! تم تفعيل Premium لمدة 30 يوماً.", true);
-  } else {
-    message("codeStatus", data?.message || "الكود غير صالح أو مستعمل.");
-  }
+  if(data?.success)message("codeStatus","مبروك! تم تفعيل Premium لمدة 30 يوماً.",true);
+  else message("codeStatus",data?.message||"الكود غير صالح أو مستعمل.");
 }
 
-async function signOut() {
-  const {error} = await db.auth.signOut();
-
-  if (error) {
-    return message("codeStatus", error.message);
-  }
-
+async function signOut(){
+  const {error}=await db.auth.signOut();
+  if(error)return message("codeStatus",error.message);
   showAuth();
-  message("authStatus", "تم تسجيل الخروج بنجاح.", true);
+  message("authStatus","تم تسجيل الخروج بنجاح.",true);
 }
 </script>
 </body>
