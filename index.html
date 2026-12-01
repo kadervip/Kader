@@ -45,6 +45,17 @@ footer{text-align:center;padding:25px;color:#888}
   </div>
 </section>
 
+<section id="passwordResetSection" style="display:none">
+  <h2>تغيير كلمة المرور</h2>
+  <div class="card">
+    <p>أدخل كلمة المرور الجديدة وأكدها.</p>
+    <input id="newPassword" type="password" placeholder="كلمة المرور الجديدة">
+    <input id="confirmPassword" type="password" placeholder="تأكيد كلمة المرور">
+    <button class="gold" style="width:100%" onclick="updatePassword()">حفظ كلمة المرور الجديدة</button>
+    <p id="passwordStatus" class="status"></p>
+  </div>
+</section>
+
 <section>
   <h2>تفعيل KADER Premium</h2>
   <div class="card">
@@ -75,6 +86,17 @@ function message(id, text, success=false) {
   el.style.color = success ? "#8bd49b" : "#ffaaa0";
 }
 
+function showPasswordReset() {
+  document.getElementById("passwordResetSection").style.display = "block";
+  document.getElementById("passwordResetSection").scrollIntoView({behavior:"smooth"});
+}
+
+db.auth.onAuthStateChange((event) => {
+  if (event === "PASSWORD_RECOVERY") {
+    showPasswordReset();
+  }
+});
+
 async function signUp() {
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
@@ -84,13 +106,9 @@ async function signUp() {
   }
 
   const {error} = await db.auth.signUp({email, password});
-
   if (error) return message("authStatus", error.message);
 
-  message("authStatus",
-    "تم إرسال طلب إنشاء الحساب. تحقق من بريدك إذا طُلب منك تأكيده.",
-    true
-  );
+  message("authStatus", "تم إرسال طلب إنشاء الحساب. تحقق من بريدك إذا طُلب منك تأكيده.", true);
 }
 
 async function signIn() {
@@ -98,7 +116,6 @@ async function signIn() {
   const password = document.getElementById("password").value;
 
   const {error} = await db.auth.signInWithPassword({email, password});
-
   if (error) return message("authStatus", error.message);
 
   message("authStatus", "تم تسجيل الدخول بنجاح.", true);
@@ -107,44 +124,58 @@ async function signIn() {
 async function resetPassword() {
   const email = document.getElementById("email").value.trim();
 
-  if (!email) {
-    return message("authStatus", "أدخل بريدك الإلكتروني أولاً.");
-  }
+  if (!email) return message("authStatus", "أدخل بريدك الإلكتروني أولاً.");
 
   const {error} = await db.auth.resetPasswordForEmail(email, {
     redirectTo: "https://kadervip.github.io/Kader/"
   });
 
-  if (error) {
-    return message("authStatus", error.message);
+  if (error) return message("authStatus", error.message);
+
+  message("authStatus", "تم إرسال رابط تغيير كلمة المرور إلى بريدك.", true);
+}
+
+async function updatePassword() {
+  const newPassword = document.getElementById("newPassword").value;
+  const confirmPassword = document.getElementById("confirmPassword").value;
+
+  if (newPassword.length < 6) {
+    return message("passwordStatus", "كلمة المرور يجب أن تكون 6 أحرف على الأقل.");
   }
 
-  message("authStatus",
-    "تم إرسال رابط تغيير كلمة المرور إلى بريدك.",
-    true
-  );
+  if (newPassword !== confirmPassword) {
+    return message("passwordStatus", "كلمتا المرور غير متطابقتين.");
+  }
+
+  const {data:{session}, error:sessionError} = await db.auth.getSession();
+
+  if (sessionError || !session) {
+    return message("passwordStatus", "رابط الاسترجاع غير صالح أو انتهت صلاحيته. اطلب رابطاً جديداً.");
+  }
+
+  const {error} = await db.auth.updateUser({password:newPassword});
+
+  if (error) return message("passwordStatus", error.message);
+
+  message("passwordStatus", "تم تغيير كلمة المرور بنجاح! يمكنك تسجيل الدخول الآن.", true);
+  document.getElementById("newPassword").value = "";
+  document.getElementById("confirmPassword").value = "";
 }
 
 async function activatePremium() {
   const code = document.getElementById("activationCode").value.trim();
 
-  if (!code) {
-    return message("codeStatus", "أدخل كود التفعيل أولاً.");
-  }
+  if (!code) return message("codeStatus", "أدخل كود التفعيل أولاً.");
 
   const {data:{user}, error:userError} = await db.auth.getUser();
 
-  if (userError || !user) {
-    return message("codeStatus", "سجّل الدخول أولاً.");
-  }
+  if (userError || !user) return message("codeStatus", "سجّل الدخول أولاً.");
 
   const {data, error} = await db.rpc("activate_kader_code", {
     input_code: code
   });
 
-  if (error) {
-    return message("codeStatus", "تعذر التفعيل: " + error.message);
-  }
+  if (error) return message("codeStatus", "تعذر التفعيل: " + error.message);
 
   if (data && data.success) {
     message("codeStatus", "مبروك! تم تفعيل Premium لمدة 30 يوماً.", true);
