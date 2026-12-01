@@ -23,17 +23,16 @@ footer{text-align:center;padding:25px;color:#888}
 </style>
 </head>
 <body>
+
 <header>
   <div class="logo">KADER</div>
   <span style="color:#d8b45a">PREMIUM</span>
 </header>
 
-<section>
+<section id="authSection">
   <h1>اكتشف عالم السينما</h1>
   <p>أفلام ومسلسلات من مختلف أنحاء العالم</p>
-</section>
 
-<section>
   <h2>حسابك في KADER</h2>
   <div class="card">
     <input id="email" type="email" placeholder="البريد الإلكتروني">
@@ -43,6 +42,27 @@ footer{text-align:center;padding:25px;color:#888}
     <button class="dark" style="width:100%" onclick="resetPassword()">نسيت كلمة المرور؟</button>
     <p id="authStatus" class="status"></p>
   </div>
+</section>
+
+<section id="homeSection" style="display:none">
+  <h1>مرحباً بك في KADER</h1>
+  <p>تم تسجيل دخولك بنجاح.</p>
+
+  <div class="card">
+    <h2>عالم السينما بين يديك</h2>
+    <p>مرحباً بك في مكتبة KADER.</p>
+    <p id="userEmail"></p>
+  </div>
+
+  <div class="card">
+    <h2>تفعيل KADER Premium</h2>
+    <p>أدخل كود التفعيل الخاص بك:</p>
+    <input id="activationCode" placeholder="KADER-XXXX-XXXX">
+    <button class="gold" style="width:100%" onclick="activatePremium()">تفعيل Premium</button>
+    <p id="codeStatus" class="status"></p>
+  </div>
+
+  <button class="dark" style="width:100%" onclick="signOut()">تسجيل الخروج</button>
 </section>
 
 <section id="passwordResetSection" style="display:none">
@@ -56,24 +76,14 @@ footer{text-align:center;padding:25px;color:#888}
   </div>
 </section>
 
-<section>
-  <h2>تفعيل KADER Premium</h2>
-  <div class="card">
-    <p>أدخل كود التفعيل الخاص بك:</p>
-    <input id="activationCode" placeholder="KADER-XXXX-XXXX">
-    <button class="gold" style="width:100%" onclick="activatePremium()">تفعيل Premium</button>
-    <p id="codeStatus" class="status"></p>
-  </div>
-  <button class="dark" onclick="signOut()">تسجيل الخروج</button>
-</section>
-
 <footer>KADER © 2026</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL = "https://macxhojwuhgvnzeykkge.supabase.co";
 
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_BBRRrq7kd-HtTWIuxUMOiw_InzdG6M4";
+// احتفظ بمفتاح Supabase publishable الحالي كما هو في هذا السطر:
+const SUPABASE_PUBLISHABLE_KEY = "ضع_مفتاحك_الحالي_هنا";
 
 const db = window.supabase.createClient(
   SUPABASE_URL,
@@ -86,16 +96,52 @@ function message(id, text, success=false) {
   el.style.color = success ? "#8bd49b" : "#ffaaa0";
 }
 
+function showHome(user) {
+  document.getElementById("authSection").style.display = "none";
+  document.getElementById("homeSection").style.display = "block";
+  document.getElementById("passwordResetSection").style.display = "none";
+  document.getElementById("userEmail").textContent = user.email || "";
+}
+
+function showAuth() {
+  document.getElementById("authSection").style.display = "block";
+  document.getElementById("homeSection").style.display = "none";
+}
+
 function showPasswordReset() {
   document.getElementById("passwordResetSection").style.display = "block";
   document.getElementById("passwordResetSection").scrollIntoView({behavior:"smooth"});
 }
 
-db.auth.onAuthStateChange((event) => {
+db.auth.onAuthStateChange((event, session) => {
   if (event === "PASSWORD_RECOVERY") {
     showPasswordReset();
+    return;
+  }
+
+  if (session?.user) {
+    showHome(session.user);
+  } else if (event === "SIGNED_OUT") {
+    showAuth();
   }
 });
+
+// التحقق من الجلسة عند فتح التطبيق
+async function checkSession() {
+  const {data, error} = await db.auth.getSession();
+
+  if (!error && data.session?.user) {
+    showHome(data.session.user);
+  } else {
+    showAuth();
+  }
+
+  if (window.location.hash.includes("type=recovery")) {
+    showPasswordReset();
+  }
+}
+
+checkSession();
 
 async function signUp() {
   const email = document.getElementById("email").value.trim();
@@ -105,20 +151,33 @@ async function signUp() {
     return message("authStatus", "أدخل البريد وكلمة مرور من 6 أحرف على الأقل.");
   }
 
-  const {error} = await db.auth.signUp({email, password});
+  const {data, error} = await db.auth.signUp({email, password});
+
   if (error) return message("authStatus", error.message);
 
-  message("authStatus", "تم إرسال طلب إنشاء الحساب. تحقق من بريدك إذا طُلب منك تأكيده.", true);
+  if (data.session?.user) {
+    showHome(data.session.user);
+  } else {
+    message("authStatus", "تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتأكيده.", true);
+  }
 }
 
 async function signIn() {
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
 
-  const {error} = await db.auth.signInWithPassword({email, password});
+  if (!email || !password) {
+    return message("authStatus", "أدخل البريد الإلكتروني وكلمة المرور.");
+  }
+
+  const {data, error} = await db.auth.signInWithPassword({
+    email,
+    password
+  });
+
   if (error) return message("authStatus", error.message);
 
-  message("authStatus", "تم تسجيل الدخول بنجاح.", true);
+  showHome(data.user);
 }
 
 async function resetPassword() {
@@ -157,7 +216,7 @@ async function updatePassword() {
 
   if (error) return message("passwordStatus", error.message);
 
-  message("passwordStatus", "تم تغيير كلمة المرور بنجاح! يمكنك تسجيل الدخول الآن.", true);
+  message("passwordStatus", "تم تغيير كلمة المرور بنجاح!", true);
   document.getElementById("newPassword").value = "";
   document.getElementById("confirmPassword").value = "";
 }
@@ -169,7 +228,9 @@ async function activatePremium() {
 
   const {data:{user}, error:userError} = await db.auth.getUser();
 
-  if (userError || !user) return message("codeStatus", "سجّل الدخول أولاً.");
+  if (userError || !user) {
+    return message("codeStatus", "سجّل الدخول أولاً.");
+  }
 
   const {data, error} = await db.rpc("activate_kader_code", {
     input_code: code
@@ -186,7 +247,13 @@ async function activatePremium() {
 
 async function signOut() {
   const {error} = await db.auth.signOut();
-  message("authStatus", error ? error.message : "تم تسجيل الخروج.", !error);
+
+  if (error) {
+    return message("codeStatus", error.message);
+  }
+
+  showAuth();
+  message("authStatus", "تم تسجيل الخروج بنجاح.", true);
 }
 </script>
 </body>
