@@ -40,6 +40,7 @@ footer{text-align:center;padding:25px;color:#888}
     <input id="password" type="password" placeholder="كلمة المرور">
     <button class="gold" style="width:100%" onclick="signUp()">إنشاء حساب</button>
     <button class="dark" style="width:100%" onclick="signIn()">تسجيل الدخول</button>
+    <button class="dark" style="width:100%" onclick="resetPassword()">نسيت كلمة المرور؟</button>
     <p id="authStatus" class="status"></p>
   </div>
 </section>
@@ -61,8 +62,6 @@ footer{text-align:center;padding:25px;color:#888}
 <script>
 const SUPABASE_URL = "https://macxhojwuhgvnzeykkge.supabase.co";
 
-// ضع هنا مفتاح sb_publishable الذي حصلت عليه من Supabase.
-// لا تضع service_role أو أي مفتاح سري هنا.
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_BBRRrq7kd-HtTWIuxUMOiw_InzdG6M4";
 
 const db = window.supabase.createClient(
@@ -105,6 +104,27 @@ async function signIn() {
   message("authStatus", "تم تسجيل الدخول بنجاح.", true);
 }
 
+async function resetPassword() {
+  const email = document.getElementById("email").value.trim();
+
+  if (!email) {
+    return message("authStatus", "أدخل بريدك الإلكتروني أولاً.");
+  }
+
+  const {error} = await db.auth.resetPasswordForEmail(email, {
+    redirectTo: "https://kadervip.github.io/Kader/"
+  });
+
+  if (error) {
+    return message("authStatus", error.message);
+  }
+
+  message("authStatus",
+    "تم إرسال رابط تغيير كلمة المرور إلى بريدك.",
+    true
+  );
+}
+
 async function activatePremium() {
   const code = document.getElementById("activationCode").value.trim();
 
@@ -140,4 +160,3 @@ async function signOut() {
 </script>
 </body>
 </html>
-
