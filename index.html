@@ -32,7 +32,6 @@ footer{text-align:center;padding:25px;color:#888}
 <section id="authSection">
   <h1>اكتشف عالم السينما</h1>
   <p>أفلام ومسلسلات من مختلف أنحاء العالم</p>
-
   <h2>حسابك في KADER</h2>
   <div class="card">
     <input id="email" type="email" placeholder="البريد الإلكتروني">
@@ -47,13 +46,11 @@ footer{text-align:center;padding:25px;color:#888}
 <section id="homeSection" style="display:none">
   <h1>مرحباً بك في KADER</h1>
   <p>تم تسجيل دخولك بنجاح.</p>
-
   <div class="card">
     <h2>عالم السينما بين يديك</h2>
     <p>مرحباً بك في مكتبة KADER.</p>
     <p id="userEmail"></p>
   </div>
-
   <div class="card">
     <h2>تفعيل KADER Premium</h2>
     <p>أدخل كود التفعيل الخاص بك:</p>
@@ -61,7 +58,6 @@ footer{text-align:center;padding:25px;color:#888}
     <button class="gold" style="width:100%" onclick="activatePremium()">تفعيل Premium</button>
     <p id="codeStatus" class="status"></p>
   </div>
-
   <button class="dark" style="width:100%" onclick="signOut()">تسجيل الخروج</button>
 </section>
 
@@ -82,8 +78,7 @@ footer{text-align:center;padding:25px;color:#888}
 <script>
 const SUPABASE_URL = "https://macxhojwuhgvnzeykkge.supabase.co";
 
-// احتفظ بمفتاح Supabase publishable الحالي كما هو في هذا السطر:
-const SUPABASE_PUBLISHABLE_KEY = "ضع_مفتاحك_الحالي_هنا";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_BBRRrq7kd-HtTWIuxUMOiw_InzdG6M4";
 
 const db = window.supabase.createClient(
   SUPABASE_URL,
@@ -126,7 +121,6 @@ db.auth.onAuthStateChange((event, session) => {
   }
 });
 
-// التحقق من الجلسة عند فتح التطبيق
 async function checkSession() {
   const {data, error} = await db.auth.getSession();
 
