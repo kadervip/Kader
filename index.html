@@ -259,7 +259,7 @@ async function saveMovie(){
  const poster=el('newPoster').value.trim();
  const description=el('newDescription').value.trim();
  if(!title){adminMessage('أدخل عنوان المحتوى.');return;}
- if(poster && !/^https?:\\/\\//i.test(poster)){adminMessage('رابط الصورة يجب أن يبدأ بـ https:// أو http://');return;}
+ if(poster && !(poster.startsWith('https://')||poster.startsWith('http://'))){adminMessage('رابط الصورة يجب أن يبدأ بـ https:// أو http://');return;}
  const record={title,category:categoryValue,description,poster_url:poster||null,release_year:year?Number(year):null};
  let result;
  if(editingMovieId){
