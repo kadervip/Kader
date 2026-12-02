@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -5,68 +6,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090909">
 <title>KADER Premium</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#090909;color:white;
- font-family:Arial,sans-serif
-}
-header{
- padding:18px;display:flex;justify-content:space-between;
- align-items:center;border-bottom:1px solid #333
-}
+body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif}
+header{padding:18px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #333}
 .logo{font-size:25px;font-weight:bold;color:#d4af37}
-button{
- background:#d4af37;color:#090909;border:0;
- padding:11px 16px;border-radius:8px;font-weight:bold;
- cursor:pointer
-}
-nav{
- display:flex;gap:9px;padding:14px;overflow-x:auto
-}
+button{background:#d4af37;color:#090909;border:0;padding:11px 16px;border-radius:8px;font-weight:bold;cursor:pointer}
+nav{display:flex;gap:9px;padding:14px;overflow-x:auto}
 nav button{white-space:nowrap}
-.search{
- margin:15px;width:calc(100% - 30px);
- padding:13px;border-radius:8px;
- border:1px solid #444;background:#181818;color:white
-}
+.search{margin:15px;width:calc(100% - 30px);padding:13px;border-radius:8px;border:1px solid #444;background:#181818;color:white}
 h2{color:#d4af37;padding:0 15px}
-.grid{
- display:grid;grid-template-columns:repeat(2,1fr);
- gap:13px;padding:15px
-}
-.movie{
- background:#181818;border:1px solid #333;
- border-radius:10px;overflow:hidden
-}
-.movie img{
- width:100%;height:210px;object-fit:cover;background:#222
-}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;padding:15px}
+.movie{background:#181818;border:1px solid #333;border-radius:10px;overflow:hidden;min-width:0}
+.movie img{width:100%;height:210px;object-fit:cover;background:#222}
 .movie h3{font-size:15px;padding:0 10px}
 .movie p{font-size:12px;color:#aaa;padding:0 10px}
 .movie button{margin:10px;width:calc(100% - 20px)}
 #status{padding:10px 15px;color:#d4af37;font-size:13px}
-.modal{
- display:none;position:fixed;inset:0;background:#000e;
- align-items:center;justify-content:center;padding:20px
-}
-.modal-content{
- background:#181818;border:1px solid #d4af37;
- border-radius:12px;padding:20px;width:100%;max-width:400px
-}
-.modal input{
- display:block;width:100%;padding:12px;margin:10px 0;
- background:#090909;color:white;border:1px solid #444;
- border-radius:7px
-}
+.modal{display:none;position:fixed;inset:0;background:#000e;align-items:center;justify-content:center;padding:20px;z-index:10}
+.modal-content{background:#181818;border:1px solid #d4af37;border-radius:12px;padding:20px;width:100%;max-width:400px}
+.modal input{display:block;width:100%;padding:12px;margin:10px 0;background:#090909;color:white;border:1px solid #444;border-radius:7px}
 .modal button{width:100%;margin-top:8px}
 footer{text-align:center;color:#777;padding:25px}
 </style>
 </head>
-
 <body>
 
 <header>
@@ -81,12 +45,10 @@ footer{text-align:center;color:#777;padding:25px}
  <button onclick="showCategory('أنمي')">الأنمي</button>
 </nav>
 
-<input class="search" id="search"
- placeholder="ابحث عن فيلم أو مسلسل..."
- oninput="renderMovies()">
+<input class="search" id="search" placeholder="ابحث عن فيلم أو مسلسل..." oninput="renderMovies()">
 
 <h2>اكتشف المحتوى</h2>
-<div id="status">جاري تحميل الأفلام...</div>
+<div id="status">جاري تحميل المحتوى...</div>
 <div class="grid" id="movies"></div>
 
 <footer>KADER PREMIUM © 2026</footer>
@@ -94,8 +56,8 @@ footer{text-align:center;color:#777;padding:25px}
 <div class="modal" id="loginModal">
  <div class="modal-content">
   <h2>تسجيل الدخول</h2>
-  <input id="email" type="email" placeholder="البريد الإلكتروني">
-  <input id="password" type="password" placeholder="كلمة المرور">
+  <input id="email" type="email" placeholder="البريد الإلكتروني" autocomplete="email">
+  <input id="password" type="password" placeholder="كلمة المرور" autocomplete="current-password">
   <button onclick="signIn()">دخول</button>
   <button onclick="signUp()">إنشاء حساب</button>
   <button onclick="resetPassword()">نسيت كلمة المرور</button>
@@ -105,22 +67,17 @@ footer{text-align:center;color:#777;padding:25px}
 </div>
 
 <script>
-const SUPABASE_URL =
-"https://macxhojwuhgvnzeykkge.supabase.co";
+const SUPABASE_URL = "https://macxhojwuhgvnzeykkge.supabase.co";
+const SUPABASE_KEY = "sb_publishable_BBRRrq7kd-HtTWIuxUMOiw_InzdG6M4";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const SUPABASE_KEY =
-"sb_publishable_BBRRrq7kd-HtTWIuxUMOiw_InzdG6M4";
-
-const db = window.supabase.createClient(
- SUPABASE_URL,SUPABASE_KEY
-);
-
-let allMovies=[];
-let category='all';
+let allMovies = [];
+let category = 'all';
 
 function openLogin(){
  document.getElementById('loginModal').style.display='flex';
 }
+
 function closeLogin(){
  document.getElementById('loginModal').style.display='none';
 }
@@ -130,36 +87,38 @@ function message(text){
 }
 
 async function signIn(){
- const email=document.getElementById('email').value;
+ const email=document.getElementById('email').value.trim();
  const password=document.getElementById('password').value;
-
- const {error}=await db.auth.signInWithPassword({
-  email,password
- });
-
- message(error?error.message:'تم تسجيل الدخول');
+ const {error}=await db.auth.signInWithPassword({email,password});
+ message(error ? error.message : 'تم تسجيل الدخول بنجاح');
 }
 
 async function signUp(){
- const email=document.getElementById('email').value;
+ const email=document.getElementById('email').value.trim();
  const password=document.getElementById('password').value;
 
- const {error}=await db.auth.signUp({
-  email,password
- });
+ if(!email||!password){
+  message('أدخل البريد الإلكتروني وكلمة المرور');
+  return;
+ }
 
- message(error?error.message:'تحقق من بريدك الإلكتروني لتأكيد الحساب');
+ const {error}=await db.auth.signUp({email,password});
+ message(error ? error.message : 'تحقق من بريدك الإلكتروني لتأكيد الحساب');
 }
 
 async function resetPassword(){
- const email=document.getElementById('email').value;
- if(!email){message('اكتب بريدك الإلكتروني أولاً');return;}
+ const email=document.getElementById('email').value.trim();
+
+ if(!email){
+  message('اكتب بريدك الإلكتروني أولاً');
+  return;
+ }
 
  const {error}=await db.auth.resetPasswordForEmail(email,{
   redirectTo:location.origin+location.pathname
  });
 
- message(error?error.message:'تم إرسال رابط استعادة كلمة المرور');
+ message(error ? error.message : 'تم إرسال رابط استعادة كلمة المرور');
 }
 
 function showCategory(value){
@@ -176,26 +135,28 @@ async function loadMovies(){
   .order('created_at',{ascending:false});
 
  if(error){
-  status.textContent='تعذر تحميل الأفلام: '+error.message;
+  status.textContent='تعذر تحميل المحتوى: '+error.message;
   return;
  }
 
  allMovies=data||[];
- status.textContent='عدد الأفلام: '+allMovies.length;
+ status.textContent='عدد المحتوى: '+allMovies.length;
  renderMovies();
 }
 
 function renderMovies(){
  const container=document.getElementById('movies');
- const search=document.getElementById('search').value.toLowerCase();
+ const search=document.getElementById('search').value.trim().toLowerCase();
 
- let filtered=allMovies.filter(movie=>{
-  const title=(movie.title||'').toLowerCase();
-  const genre=(movie.genre||'').toLowerCase();
+ const filtered=allMovies.filter(movie=>{
+  const title=String(movie.title||'').toLowerCase();
+  const movieCategory=String(movie.category||'').toLowerCase();
 
-  const matchesSearch=title.includes(search)||genre.includes(search);
-  const matchesCategory=category==='all'||
-   genre.includes(category.toLowerCase());
+  const matchesSearch=
+   title.includes(search)||movieCategory.includes(search);
+
+  const matchesCategory=
+   category==='all'||movieCategory.includes(category.toLowerCase());
 
   return matchesSearch&&matchesCategory;
  });
@@ -203,7 +164,7 @@ function renderMovies(){
  container.innerHTML='';
 
  if(filtered.length===0){
-  container.innerHTML='<p>لا توجد أفلام حالياً.</p>';
+  container.innerHTML='<p>لا يوجد محتوى حالياً.</p>';
   return;
  }
 
@@ -212,9 +173,14 @@ function renderMovies(){
   card.className='movie';
 
   const img=document.createElement('img');
-  const url=movie.poster_url||'';
-  if(/^https?:\/\//i.test(url))img.src=url;
-  img.alt=movie.title||'فيلم';
+  const url=String(movie.poster_url||'');
+
+  if(/^https?:\/\//i.test(url)){
+   img.src=url;
+  }
+
+  img.alt=movie.title||'ملصق المحتوى';
+  img.loading='lazy';
 
   const title=document.createElement('h3');
   title.textContent=movie.title||'بدون عنوان';
@@ -222,17 +188,19 @@ function renderMovies(){
   const description=document.createElement('p');
   description.textContent=movie.description||'';
 
-  const genre=document.createElement('p');
-  genre.textContent=(movie.genre||'')+
+  const details=document.createElement('p');
+  details.textContent=
+   String(movie.category||'')+
    (movie.release_year?' • '+movie.release_year:'');
 
   const button=document.createElement('button');
   button.textContent='التفاصيل';
-  button.onclick=()=>alert(
-   (movie.title||'')+'\n'+(movie.description||'')
-  );
 
-  card.append(img,title,description,genre,button);
+  button.onclick=()=>{
+   alert((movie.title||'')+'\n'+(movie.description||''));
+  };
+
+  card.append(img,title,description,details,button);
   container.appendChild(card);
  });
 }
