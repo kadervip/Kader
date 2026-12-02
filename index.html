@@ -39,6 +39,7 @@ nav button.active{background:var(--gold);color:#111;border-color:var(--gold)}
 .section-head h2{margin:0;color:var(--gold2);font-size:20px}
 #status{font-size:13px;color:var(--muted);padding:8px 0}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.catalog-section{margin:18px 0 28px}.catalog-section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding-bottom:9px;border-bottom:1px solid #40371f;color:var(--gold2);font-size:19px}.catalog-section-title small{font-size:12px;color:#999;font-weight:400}.catalog-section .grid{margin:0}
 .movie{min-width:0;overflow:hidden;border:1px solid #303030;border-radius:14px;background:linear-gradient(180deg,#1b1b1b,#111);transition:border-color .2s,transform .2s}
 .movie:hover{border-color:#8c7228;transform:translateY(-3px)}
 .poster-wrap{position:relative;background:#222;aspect-ratio:2/3;overflow:hidden}
@@ -247,33 +248,50 @@ function renderMovies(){
   return (!q||title.includes(q)||desc.includes(q)||cat.toLocaleLowerCase().includes(q)||genre.includes(q)||language.includes(q))&&(category==='all'||cat===category);
  });
  const sort=el('sortOrder').value;
- if(sort==='title')rows.sort((a,b)=>String(a.title||'').localeCompare(String(b.title||''),'ar'));
- else if(sort==='year')rows.sort((a,b)=>(Number(b.release_year)||0)-(Number(a.release_year)||0));
- else if(sort==='oldest')rows.reverse();
+ const sortRows=list=>{
+  if(sort==='title')list.sort((a,b)=>String(a.title||'').localeCompare(String(b.title||''),'ar'));
+  else if(sort==='year')list.sort((a,b)=>(Number(b.release_year)||0)-(Number(a.release_year)||0));
+  else if(sort==='oldest')list.reverse();
+  return list;
+ };
+ rows=sortRows(rows);
  el('resultCount').textContent=rows.length+' نتيجة';
  container.innerHTML='';
+ container.style.display=category==='all'?'block':'grid';
  if(!rows.length){container.innerHTML='<div class="empty">لا يوجد محتوى مطابق لبحثك حالياً.</div>';return;}
- rows.forEach(movie=>{
-  const card=document.createElement('article');card.className='movie';
-  const wrap=document.createElement('div');wrap.className='poster-wrap';
-  const img=document.createElement('img');img.loading='lazy';img.alt='ملصق '+(movie.title||'المحتوى');img.src=(/^https?:\/\//i.test(String(movie.poster_url||''))?movie.poster_url:fallbackPoster);
-  img.onerror=()=>{img.src=fallbackPoster;};
-  wrap.appendChild(img);
-  const body=document.createElement('div');body.className='movie-body';
-  const title=document.createElement('h3');title.textContent=movie.title||'بدون عنوان';
-  const meta=document.createElement('div');meta.className='meta';meta.textContent=[getContentType(movie),getGenre(movie),movie.release_year,movie.language].filter(Boolean).join(' • ');
-  const desc=document.createElement('p');desc.className='description';desc.textContent=movie.description||'لا يوجد وصف لهذا المحتوى.';
-  const actions=document.createElement('div');actions.className='movie-actions';
-  const details=document.createElement('button');details.textContent='التفاصيل';details.onclick=()=>openDetails(movie);actions.appendChild(details);
-  const watch=document.createElement('button');watch.textContent=getWatchUrl(movie)?'مشاهدة':'غير متاح';watch.disabled=!getWatchUrl(movie);if(!watch.disabled)watch.onclick=()=>openWatch(movie);actions.appendChild(watch);
-  body.append(title,meta,desc,actions);
-  if(currentRole==='admin'&&movie.id){
-   const admin=document.createElement('div');admin.className='admin-actions';
-   const edit=document.createElement('button');edit.className='secondary';edit.textContent='تعديل';edit.onclick=()=>editMovie(movie);
-   const del=document.createElement('button');del.className='danger';del.textContent='حذف';del.onclick=()=>deleteMovie(movie);
-   admin.append(edit,del);body.appendChild(admin);
+ const groups=category==='all'?['فيلم','مسلسل','أنمي'].map(type=>({type,items:rows.filter(m=>getContentType(m)===type)})).filter(g=>g.items.length):[{type:category,items:rows}];
+ groups.forEach(group=>{
+  let target=container;
+  if(category==='all'){
+   const section=document.createElement('section');section.className='catalog-section';
+   const heading=document.createElement('h2');heading.className='catalog-section-title';
+   const label=document.createElement('span');label.textContent=group.type==='فيلم'?'🎬 الأفلام':group.type==='مسلسل'?'📺 المسلسلات':'🍥 الأنمي';
+   const count=document.createElement('small');count.textContent=group.items.length+' عنصر';
+   heading.append(label,count);section.appendChild(heading);
+   target=document.createElement('div');target.className='grid';section.appendChild(target);container.appendChild(section);
   }
-  card.append(wrap,body);container.appendChild(card);
+  group.items.forEach(movie=>{
+   const card=document.createElement('article');card.className='movie';
+   const wrap=document.createElement('div');wrap.className='poster-wrap';
+   const img=document.createElement('img');img.loading='lazy';img.alt='ملصق '+(movie.title||'المحتوى');img.src=(/^https?:\\/\\//i.test(String(movie.poster_url||''))?movie.poster_url:fallbackPoster);
+   img.onerror=()=>{img.src=fallbackPoster;};
+   wrap.appendChild(img);
+   const body=document.createElement('div');body.className='movie-body';
+   const title=document.createElement('h3');title.textContent=movie.title||'بدون عنوان';
+   const meta=document.createElement('div');meta.className='meta';meta.textContent=[getContentType(movie),getGenre(movie),movie.release_year,movie.language].filter(Boolean).join(' • ');
+   const desc=document.createElement('p');desc.className='description';desc.textContent=movie.description||'لا يوجد وصف لهذا المحتوى.';
+   const actions=document.createElement('div');actions.className='movie-actions';
+   const details=document.createElement('button');details.textContent='التفاصيل';details.onclick=()=>openDetails(movie);actions.appendChild(details);
+   const watch=document.createElement('button');watch.textContent=getWatchUrl(movie)?'مشاهدة':'غير متاح';watch.disabled=!getWatchUrl(movie);if(!watch.disabled)watch.onclick=()=>openWatch(movie);actions.appendChild(watch);
+   body.append(title,meta,desc,actions);
+   if(currentRole==='admin'&&movie.id){
+    const admin=document.createElement('div');admin.className='admin-actions';
+    const edit=document.createElement('button');edit.className='secondary';edit.textContent='تعديل';edit.onclick=()=>editMovie(movie);
+    const del=document.createElement('button');del.className='danger';del.textContent='حذف';del.onclick=()=>deleteMovie(movie);
+    admin.append(edit,del);body.appendChild(admin);
+   }
+   card.append(wrap,body);target.appendChild(card);
+  });
  });
 }
 function openDetails(movie){
