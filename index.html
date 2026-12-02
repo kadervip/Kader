@@ -126,7 +126,7 @@ async function refreshAccount(session){
   button.textContent = 'حسابي';
   el('signOutButton').style.display='block';
   panel.style.display = currentRole === 'admin' ? 'block' : 'none';
-  if(currentRole === 'admin') info.innerHTML = escapeHtml(currentUser.email||'')+' <span class="pill">ADMIN</span>';
+  if(currentRole === 'admin') info.innerHTML = escapeHtml(currentUser.email||'')+' <span class="pill">ADMIN • VIP</span>';
   else if(currentRole === 'vip') info.innerHTML = escapeHtml(currentUser.email||'')+' <span class="pill">VIP</span>';
  }else{
   info.textContent='غير مسجل الدخول';
