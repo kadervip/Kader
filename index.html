@@ -81,17 +81,52 @@ textarea.field{min-height:95px;resize:vertical}
 @media(min-width:560px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:850px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}.hero{padding:36px}.toolbar{grid-template-columns:minmax(0,1fr) 180px}}
 @media(max-width:420px){header{padding:12px}.logo{font-size:18px}.toolbar{grid-template-columns:1fr}.sort{width:100%}.hero{padding:21px 17px}}
+
+.brand-wrap{display:flex;flex-direction:column;gap:3px}.brand-tagline{font-size:11px;color:#999;letter-spacing:.4px}
+.header-tools{display:flex;align-items:center;gap:7px}.language-label{font-size:18px}
+.language-select{min-width:112px;padding:9px 11px;border-radius:10px;border:1px solid #57491f;background:#171717;color:#f5e5a7;outline:none}
+#accountInfo{display:none!important}
+.hero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:265px;overflow:hidden;padding:32px;border:1px solid #55451c;border-radius:22px;background:radial-gradient(circle at 82% 50%,#594313 0,#29200c 24%,#171717 63%);box-shadow:0 18px 50px #0008}
+.hero-copy{position:relative;z-index:1;max-width:620px}.hero-kicker{display:inline-block;margin-bottom:12px;color:#f0d779;font-size:12px;font-weight:700;letter-spacing:1px}
+.hero h1{margin:0 0 12px;color:#fff2bd;font-size:clamp(27px,5vw,44px);line-height:1.2}.hero p{max-width:560px;margin:0;color:#d0c9b6;line-height:1.9;font-size:14px}
+.hero-cta{margin-top:20px;padding:12px 22px;border-radius:30px}
+.hero-art{position:relative;flex:0 0 220px;height:205px;display:flex;align-items:center;justify-content:center}
+.hero-orbit{position:absolute;border:1px solid #d4af3755;border-radius:50%;transform:rotate(-25deg)}.orbit-one{width:190px;height:145px}.orbit-two{width:145px;height:190px;transform:rotate(35deg)}
+.hero-play{display:flex;align-items:center;justify-content:center;width:90px;height:90px;border:1px solid #f4d87988;border-radius:28px;background:linear-gradient(145deg,#f0d779,#a47b19);color:#17120a;font-size:32px;box-shadow:0 12px 45px #d4af3744}
+.art-label{position:absolute;color:#f5df91;font-size:10px;letter-spacing:4px;font-weight:900}.art-top{top:5px;right:25px}.art-bottom{bottom:5px;left:25px}
+.quick-categories{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:17px 0 23px}
+.quick-categories button{display:flex;align-items:center;justify-content:center;gap:9px;padding:13px 8px;background:#181818;border:1px solid #35302a;color:#eee;border-radius:13px}
+.quick-categories button span{font-size:19px}.quick-categories button b{font-size:12px}
+footer{display:flex;align-items:center;justify-content:center;gap:15px;flex-wrap:wrap}
+.footer-account{padding:8px 14px;font-size:12px}.footer-note{color:#777;font-size:11px}
+@media(max-width:560px){.hero{min-height:230px;padding:23px 19px}.hero-art{flex-basis:100px;height:140px;opacity:.7}.hero-play{width:62px;height:62px;border-radius:20px;font-size:24px}.orbit-one{width:110px;height:85px}.orbit-two{width:85px;height:110px}.art-label{display:none}.quick-categories{grid-template-columns:repeat(2,minmax(0,1fr))}.quick-categories button{justify-content:flex-start;padding-inline:13px}.brand-tagline{font-size:10px}}
 </style>
 </head>
 <body>
 <header>
- <div><div class="logo">KADER PREMIUM</div><div id="accountInfo">غير مسجل الدخول</div></div>
- <button id="accountButton" onclick="openLogin()">حسابي</button>
+ <div class="brand-wrap"><div class="logo">KADER PREMIUM</div><div class="brand-tagline" data-i18n="tagline">منصتك للترفيه</div></div>
+ <div class="header-tools">
+  <label class="language-label" for="languageSelect" aria-label="Language">🌐</label>
+  <select id="languageSelect" class="language-select" onchange="setLanguage(this.value)" aria-label="Choose language">
+   <option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option>
+  </select>
+ </div>
 </header>
 <main>
  <section class="hero">
-  <h1>عالم الترفيه بين يديك</h1>
-  <p>اكتشف مكتبة KADER PREMIUM من الأفلام والمسلسلات والأنمي، وابحث عن المحتوى المفضل لديك بسهولة.</p>
+  <div class="hero-copy">
+   <span class="hero-kicker" data-i18n="heroKicker">اكتشف • شاهد • استمتع</span>
+   <h1 data-i18n="heroTitle">كل عالم الترفيه في مكان واحد</h1>
+   <p data-i18n="heroText">اكتشف الأفلام والمسلسلات والأنمي، وابحث عن قصتك القادمة واستمتع بالمشاهدة داخل KADER.</p>
+   <button class="hero-cta" onclick="document.getElementById('search').focus()" data-i18n="exploreNow">اكتشف المكتبة</button>
+  </div>
+  <div class="hero-art" aria-hidden="true"><div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div><div class="hero-play">▶</div><span class="art-label art-top">KADER</span><span class="art-label art-bottom">PREMIUM</span></div>
+ </section>
+ <section class="quick-categories" aria-label="Quick categories">
+  <button onclick="showCategory('فيلم',document.querySelector('[data-category=&quot;فيلم&quot;]'))"><span>🎬</span><b data-i18n="films">الأفلام</b></button>
+  <button onclick="showCategory('مسلسل',document.querySelector('[data-category=&quot;مسلسل&quot;]'))"><span>📺</span><b data-i18n="series">المسلسلات</b></button>
+  <button onclick="showCategory('أنمي',document.querySelector('[data-category=&quot;أنمي&quot;]'))"><span>🍥</span><b data-i18n="anime">الأنمي</b></button>
+  <button onclick="showCategory('مسلسل أنمي',document.querySelector('[data-category=&quot;مسلسل أنمي&quot;]'))"><span>✨</span><b data-i18n="animeSeries">مسلسلات الأنمي</b></button>
  </section>
  <section id="adminPanel">
   <h2>لوحة المشرف <span class="pill">ADMIN • VIP</span></h2>
@@ -121,7 +156,7 @@ textarea.field{min-height:95px;resize:vertical}
  <div id="status" role="status">جاري تحميل المحتوى...</div>
  <section class="grid" id="movies" aria-live="polite"></section>
 </main>
-<footer>KADER PREMIUM © 2026</footer>
+<footer><span>KADER PREMIUM © 2026</span><button id="accountButton" class="footer-account" onclick="openLogin()" data-i18n="account">حسابي</button><span class="footer-note" data-i18n="footerNote">استمتع بمكتبتك أينما كنت</span></footer>
 
 <div class="modal" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
  <div class="modal-content">
@@ -174,6 +209,28 @@ const SUPABASE_URL = "https://macxhojwuhgvnzeykkge.supabase.co";
 const SUPABASE_KEY = "sb_publishable_BBRRrq7kd-HtTWIuxUMOiw_InzdG6M4";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let allMovies=[], category='all', currentUser=null, currentRole=null, editingMovieId=null, isLoading=false;
+
+const LANGS={
+ ar:{tagline:'منصتك للترفيه',heroKicker:'اكتشف • شاهد • استمتع',heroTitle:'كل عالم الترفيه في مكان واحد',heroText:'اكتشف الأفلام والمسلسلات والأنمي، وابحث عن قصتك القادمة واستمتع بالمشاهدة داخل KADER.',exploreNow:'اكتشف المكتبة',films:'الأفلام',series:'المسلسلات',anime:'الأنمي',animeSeries:'مسلسلات الأنمي',account:'حسابي',footerNote:'استمتع بمكتبتك أينما كنت',search:'ابحث عن عنوان أو تصنيف...',newest:'الأحدث أولاً',oldest:'الأقدم أولاً',byTitle:'حسب العنوان',byYear:'حسب سنة الإصدار',all:'الكل',discover:'اكتشف المحتوى',results:'نتيجة',loading:'جاري تحميل المحتوى...',loaded:'تم تحميل المكتبة بنجاح.',emptyLibrary:'المكتبة فارغة حالياً.',noResults:'لا يوجد محتوى مطابق لبحثك حالياً.',details:'التفاصيل',watch:'مشاهدة داخل KADER',unavailable:'غير متاح داخل التطبيق',accountInfo:'غير مسجل الدخول',playerTitle:'مشاهدة المحتوى',close:'إغلاق المشغّل',ready:'الفيديو جاهز للتشغيل.',categoryFilm:'الأفلام',categorySeries:'المسلسلات',categoryAnime:'الأنمي',categoryAnimeSeries:'مسلسلات الأنمي'},
+ fr:{tagline:'Votre plateforme de divertissement',heroKicker:'DÉCOUVRIR • REGARDER • PROFITER',heroTitle:'Tout le divertissement au même endroit',heroText:'Découvrez des films, des séries et des animés. Trouvez votre prochain coup de cœur et regardez dans KADER.',exploreNow:'Explorer la bibliothèque',films:'Films',series:'Séries',anime:'Animés',animeSeries:'Séries animées',account:'Mon compte',footerNote:'Votre bibliothèque, partout avec vous',search:'Rechercher un titre ou une catégorie...',newest:'Plus récents',oldest:'Plus anciens',byTitle:'Par titre',byYear:'Par année',all:'Tout',discover:'Découvrir',results:'résultats',loading:'Chargement du contenu...',loaded:'Bibliothèque chargée.',emptyLibrary:'La bibliothèque est vide.',noResults:'Aucun contenu ne correspond à votre recherche.',details:'Détails',watch:'Regarder dans KADER',unavailable:'Indisponible dans l’application',accountInfo:'Non connecté',playerTitle:'Lecture du contenu',close:'Fermer le lecteur',ready:'La vidéo est prête.',categoryFilm:'Films',categorySeries:'Séries',categoryAnime:'Animés',categoryAnimeSeries:'Séries animées'},
+ en:{tagline:'Your entertainment platform',heroKicker:'DISCOVER • WATCH • ENJOY',heroTitle:'Your entertainment world in one place',heroText:'Explore movies, series and anime. Find your next favorite and enjoy watching inside KADER.',exploreNow:'Explore library',films:'Movies',series:'Series',anime:'Anime',animeSeries:'Anime series',account:'Account',footerNote:'Your library, wherever you go',search:'Search titles or categories...',newest:'Newest first',oldest:'Oldest first',byTitle:'By title',byYear:'By release year',all:'All',discover:'Discover content',results:'results',loading:'Loading content...',loaded:'Library loaded successfully.',emptyLibrary:'The library is currently empty.',noResults:'No content matches your search.',details:'Details',watch:'Watch in KADER',unavailable:'Unavailable in the app',accountInfo:'Not signed in',playerTitle:'Now playing',close:'Close player',ready:'Video is ready to play.',categoryFilm:'Movies',categorySeries:'Series',categoryAnime:'Anime',categoryAnimeSeries:'Anime series'}
+};
+let currentLanguage=localStorage.getItem('kader-language')||'ar';
+function tr(key){return (LANGS[currentLanguage]||LANGS.ar)[key]||LANGS.ar[key]||key;}
+function displayCategory(value){const map={'فيلم':'categoryFilm','مسلسل':'categorySeries','أنمي':'categoryAnime','مسلسل أنمي':'categoryAnimeSeries'};return map[value]?tr(map[value]):value;}
+function setLanguage(language){
+ currentLanguage=LANGS[language]?language:'ar';localStorage.setItem('kader-language',currentLanguage);
+ const rtl=currentLanguage==='ar';document.documentElement.lang=currentLanguage;document.documentElement.dir=rtl?'rtl':'ltr';
+ el('languageSelect').value=currentLanguage;
+ document.querySelectorAll('[data-i18n]').forEach(node=>{const key=node.dataset.i18n;if(key)node.textContent=tr(key);});
+ el('search').placeholder=tr('search');
+ const options=el('sortOrder').options;options[0].textContent=tr('newest');options[1].textContent=tr('oldest');options[2].textContent=tr('byTitle');options[3].textContent=tr('byYear');
+ const categoryLabels={all:'all','فيلم':'films','مسلسل':'series','أنمي':'anime','مسلسل أنمي':'animeSeries'};
+ document.querySelectorAll('nav [data-category]').forEach(button=>{button.textContent=tr(categoryLabels[button.dataset.category]||'all');});
+ el('sectionTitle').textContent=category==='all'?tr('discover'):displayCategory(category);
+ renderMovies();
+}
+
 const el=id=>document.getElementById(id);
 const fallbackPoster='data:image/svg+xml;charset=UTF-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600"><rect width="100%" height="100%" fill="#202020"/><text x="50%" y="48%" fill="#d4af37" font-size="30" text-anchor="middle" font-family="Arial">KADER</text><text x="50%" y="56%" fill="#aaa" font-size="18" text-anchor="middle" font-family="Arial">PREMIUM</text></svg>');
 function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -219,7 +276,7 @@ function openWatch(movie){
  const url=direct||((official&&getEmbedUrl(official))?official:'');if(!url){playerMessage('المشاهدة داخل KADER غير متاحة لهذا العنوان حالياً.');return;}
  const video=el('videoPlayer'),frame=el('embedPlayer');
  closePlayer(false);
- el('playerTitle').textContent=movie.title||'مشاهدة المحتوى';
+ el('playerTitle').textContent=movie.title||tr('playerTitle');
  const embed=getEmbedUrl(url);
  if(embed){
   frame.src=embed;frame.classList.remove('hidden');
@@ -274,7 +331,7 @@ function closePlayer(hideModal=true){
  const frame=el('embedPlayer');
  if(frame){frame.src='about:blank';frame.classList.add('hidden');}
  if(video)video.classList.add('hidden');
- if(el('playerStatus'))playerMessage('اختر تشغيل الفيديو.');
+ if(el('playerStatus'))playerMessage(tr('ready'));
  if(hideModal)el('playerModal').style.display='none';
 }
 el('videoPlayer').addEventListener('loadstart',()=>playerMessage('جارٍ الاتصال بمصدر الفيديو...'));
@@ -298,7 +355,7 @@ function closeDetail(){el('detailModal').style.display='none';}
 function showCategory(value,button){
  category=value;
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b===button));
- el('sectionTitle').textContent=value==='all'?'اكتشف المحتوى':value;
+ el('sectionTitle').textContent=value==='all'?tr('discover'):displayCategory(value);
  renderMovies();
 }
 async function refreshAccount(session){
@@ -345,7 +402,7 @@ async function signOut(){
 }
 async function loadMovies(){
  if(isLoading)return;
- isLoading=true;el('status').textContent='جاري تحميل المحتوى...';
+ isLoading=true;el('status').textContent=tr('loading');
  try{
   const pageSize=1000,allRows=[];
   for(let offset=0;;offset+=pageSize){
@@ -358,7 +415,7 @@ async function loadMovies(){
    if(page.length<pageSize)break;
   }
   allMovies=allRows;
-  el('status').textContent=allMovies.length?'تم تحميل المكتبة بنجاح.':'المكتبة فارغة حالياً.';
+  el('status').textContent=allMovies.length?tr('loaded'):tr('emptyLibrary');
   updateAdminStats();renderMovies();
  }catch(error){
   el('status').textContent='تعذر تحميل المحتوى. '+(error?.message||'خطأ غير معروف');
@@ -385,10 +442,10 @@ function renderMovies(){
   return list;
  };
  rows=sortRows(rows);
- el('resultCount').textContent=rows.length+' نتيجة';
+ el('resultCount').textContent=rows.length+' '+tr('results');
  container.innerHTML='';
  container.style.display=category==='all'?'block':'grid';
- if(!rows.length){container.innerHTML='<div class="empty">لا يوجد محتوى مطابق لبحثك حالياً.</div>';return;}
+ if(!rows.length){container.innerHTML='<div class="empty">'+tr('noResults')+'</div>';return;}
  const groups=category==='all'?['فيلم','مسلسل','أنمي','مسلسل أنمي'].map(type=>({type,items:rows.filter(m=>getContentType(m)===type)})).filter(g=>g.items.length):[{type:category,items:rows}];
  groups.forEach(group=>{
   let target=container;
@@ -408,11 +465,11 @@ function renderMovies(){
    wrap.appendChild(img);
    const body=document.createElement('div');body.className='movie-body';
    const title=document.createElement('h3');title.textContent=movie.title||'بدون عنوان';
-   const meta=document.createElement('div');meta.className='meta';meta.textContent=[getContentType(movie),getGenre(movie),movie.release_year,movie.language].filter(Boolean).join(' • ');
+   const meta=document.createElement('div');meta.className='meta';meta.textContent=[displayCategory(getContentType(movie)),getGenre(movie),movie.release_year,movie.language].filter(Boolean).join(' • ');
    const desc=document.createElement('p');desc.className='description';desc.textContent=movie.description||'لا يوجد وصف لهذا المحتوى.';
    const actions=document.createElement('div');actions.className='movie-actions';
-   const details=document.createElement('button');details.textContent='التفاصيل';details.onclick=()=>openDetails(movie);actions.appendChild(details);
-   const watch=document.createElement('button');watch.textContent=hasWatchOption(movie)?'مشاهدة داخل KADER':'غير متاح داخل التطبيق';watch.disabled=!hasWatchOption(movie);if(!watch.disabled)watch.onclick=()=>openWatch(movie);actions.appendChild(watch);
+   const details=document.createElement('button');details.textContent=tr('details');details.onclick=()=>openDetails(movie);actions.appendChild(details);
+   const watch=document.createElement('button');watch.textContent=hasWatchOption(movie)?tr('watch'):tr('unavailable');watch.disabled=!hasWatchOption(movie);if(!watch.disabled)watch.onclick=()=>openWatch(movie);actions.appendChild(watch);
    body.append(title,meta,desc,actions);
    if(currentRole==='admin'&&movie.id){
     const admin=document.createElement('div');admin.className='admin-actions';
@@ -528,6 +585,7 @@ function showAdminLibrary(){
 document.querySelectorAll('.modal').forEach(modal=>modal.addEventListener('click',e=>{if(e.target===modal)modal.style.display='none';}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePlayer();document.querySelectorAll('.modal').forEach(m=>m.style.display='none');}});
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('Service worker:',err)));
+document.addEventListener('DOMContentLoaded',()=>setLanguage(currentLanguage));
 db.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>refreshAccount(session),0);});
 (async()=>{const {data,error}=await db.auth.getSession();if(error)console.warn(error.message);await refreshAccount(data?.session||null);await loadMovies();})();
 </script>
