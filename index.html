@@ -452,7 +452,7 @@ function renderMovies(){
   if(category==='all'){
    const section=document.createElement('section');section.className='catalog-section';
    const heading=document.createElement('h2');heading.className='catalog-section-title';
-   const label=document.createElement('span');label.textContent=group.type==='فيلم'?'🎬 الأفلام':group.type==='مسلسل'?'📺 المسلسلات':group.type==='مسلسل أنمي'?'🍥 مسلسلات الأنمي':'🍥 الأنمي';
+   const label=document.createElement('span');label.textContent=(group.type==='فيلم'?'🎬 ':group.type==='مسلسل'?'📺 ':group.type==='مسلسل أنمي'?'🍥 ':'🍥 ')+displayCategory(group.type);
    const count=document.createElement('small');count.textContent=group.items.length+' عنصر';
    heading.append(label,count);section.appendChild(heading);
    target=document.createElement('div');target.className='grid';section.appendChild(target);container.appendChild(section);
