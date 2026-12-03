@@ -846,54 +846,79 @@ function showAdminLibrary(){
 }
 document.querySelectorAll('.modal').forEach(modal=>modal.addEventListener('click',e=>{if(e.target===modal)modal.style.display='none';}));
 document.addEventListener('click',e=>{if(!e.target.closest('.header-tools'))closeMenu();});
-let kaderAudioContext=null,kaderIntroTimer=null;
+let kaderAudioContext=null,kaderIntroTimer=null,kaderAudioStarted=false,kaderAudioStarting=false;
 function finishKaderIntro(){
  const splash=el('splashScreen');if(splash)splash.classList.add('hide');
  if(kaderIntroTimer){clearTimeout(kaderIntroTimer);kaderIntroTimer=null;}
 }
-function startKaderIntro(){
- const button=null;
+async function startKaderIntro(){
+ if(kaderAudioStarted||kaderAudioStarting)return;
+ kaderAudioStarting=true;
  try{
   const AudioCtx=window.AudioContext||window.webkitAudioContext;
-  if(!AudioCtx){if(button)button.textContent='الصوت غير مدعوم على هذا الجهاز';return;}
+  if(!AudioCtx)return;
   kaderAudioContext=kaderAudioContext||new AudioCtx();
-  if(kaderAudioContext.state==='suspended')kaderAudioContext.resume();
+  if(kaderAudioContext.state==='suspended')await kaderAudioContext.resume();
+  if(kaderAudioContext.state!=='running')return;
+  kaderAudioStarted=true;
   const ctx=kaderAudioContext,now=ctx.currentTime;
-  const master=ctx.createGain();master.gain.setValueAtTime(0.0001,now);master.gain.exponentialRampToValueAtTime(0.16,now+0.35);master.gain.setValueAtTime(0.16,now+3.45);master.gain.exponentialRampToValueAtTime(0.0001,now+4.25);master.connect(ctx.destination);
+  const master=ctx.createGain();
+  master.gain.setValueAtTime(0.0001,now);
+  master.gain.exponentialRampToValueAtTime(0.16,now+0.35);
+  master.gain.setValueAtTime(0.16,now+3.45);
+  master.gain.exponentialRampToValueAtTime(0.0001,now+4.25);
+  master.connect(ctx.destination);
   const melody=[523.25,659.25,783.99,659.25,587.33,698.46,880,783.99,523.25,659.25,783.99,1046.5,880,783.99,659.25,523.25];
   melody.forEach((frequency,index)=>{
-   const start=now+0.12+index*0.235,duration=0.31;
+   const at=now+0.12+index*0.235,duration=0.31;
    const osc=ctx.createOscillator(),gain=ctx.createGain();
-   osc.type='triangle';osc.frequency.setValueAtTime(frequency,start);
-   gain.gain.setValueAtTime(0.0001,start);gain.gain.exponentialRampToValueAtTime(0.22,start+0.035);gain.gain.exponentialRampToValueAtTime(0.0001,start+duration);
-   osc.connect(gain);gain.connect(master);osc.start(start);osc.stop(start+duration+0.02);
+   osc.type='triangle';osc.frequency.setValueAtTime(frequency,at);
+   gain.gain.setValueAtTime(0.0001,at);
+   gain.gain.exponentialRampToValueAtTime(0.22,at+0.035);
+   gain.gain.exponentialRampToValueAtTime(0.0001,at+duration);
+   osc.connect(gain);gain.connect(master);osc.start(at);osc.stop(at+duration+0.02);
   });
   [[130.81,0],[164.81,0.95],[196,1.9],[146.83,2.85]].forEach(([frequency,offset])=>{
-   const start=now+offset,osc=ctx.createOscillator(),gain=ctx.createGain();
-   osc.type='sine';osc.frequency.value=frequency;gain.gain.setValueAtTime(0.0001,start);gain.gain.linearRampToValueAtTime(0.11,start+0.25);gain.gain.setValueAtTime(0.11,start+0.72);gain.gain.linearRampToValueAtTime(0.0001,start+1.05);
-   osc.connect(gain);gain.connect(master);osc.start(start);osc.stop(start+1.08);
+   const at=now+offset,osc=ctx.createOscillator(),gain=ctx.createGain();
+   osc.type='sine';osc.frequency.value=frequency;
+   gain.gain.setValueAtTime(0.0001,at);
+   gain.gain.linearRampToValueAtTime(0.11,at+0.25);
+   gain.gain.setValueAtTime(0.11,at+0.72);
+   gain.gain.linearRampToValueAtTime(0.0001,at+1.05);
+   osc.connect(gain);gain.connect(master);osc.start(at);osc.stop(at+1.08);
   });
-  if(button){button.textContent='♫ موسيقى KADER تعمل';button.disabled=true;}
-  if(kaderIntroTimer)clearTimeout(kaderIntroTimer);
   kaderIntroTimer=setTimeout(finishKaderIntro,4700);
- }catch(error){console.warn('KADER intro audio:',error);if(button)button.textContent='تعذر تشغيل الموسيقى';}
+ }catch(error){
+  console.warn('KADER intro audio:',error);
+ }finally{
+  kaderAudioStarting=false;
+ }
 }
-
 function tryKaderIntroAudio(){
- try{startKaderIntro();}catch(error){console.warn('KADER intro audio:',error);}
+ if(kaderAudioStarted||kaderAudioStarting)return;
+ startKaderIntro().catch(error=>console.warn('KADER intro audio:',error));
 }
-window.addEventListener('load',()=>{
+function armKaderAudioFallback(){
+ if(kaderAudioStarted)return;
+ const retryAfterInteraction=()=>{
+  if(!kaderAudioStarted)tryKaderIntroAudio();
+ };
+ window.addEventListener('pointerdown',retryAfterInteraction,{once:true,passive:true});
+ window.addEventListener('touchend',retryAfterInteraction,{once:true,passive:true});
+ window.addEventListener('keydown',retryAfterInteraction,{once:true});
+}
+function beginKaderIntro(){
  const splash=el('splashScreen');
  tryKaderIntroAudio();
- const startOnFirstInteraction=()=>{
-  if(kaderAudioContext&&kaderAudioContext.state==='running')return;
-  tryKaderIntroAudio();
-  window.removeEventListener('pointerdown',startOnFirstInteraction);
-  window.removeEventListener('keydown',startOnFirstInteraction);
- };
- window.addEventListener('pointerdown',startOnFirstInteraction,{once:true,passive:true});
- window.addEventListener('keydown',startOnFirstInteraction,{once:true});
+ armKaderAudioFallback();
  if(splash)setTimeout(()=>splash.classList.add('hide'),9000);
+}
+document.addEventListener('DOMContentLoaded',beginKaderIntro,{once:true});
+window.addEventListener('pageshow',()=>{
+ if(!kaderAudioStarted&&document.visibilityState==='visible')tryKaderIntroAudio();
+});
+document.addEventListener('visibilitychange',()=>{
+ if(!kaderAudioStarted&&document.visibilityState==='visible')tryKaderIntroAudio();
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePlayer();document.querySelectorAll('.modal').forEach(m=>m.style.display='none');}});
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('Service worker:',err)));
