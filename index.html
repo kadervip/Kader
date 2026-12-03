@@ -295,6 +295,22 @@ footer{gap:18px;padding:28px 16px;background:#0d0b19}
 #adminPanel .admin-tools button{min-width:0;padding:10px 7px;font-size:12px}
 #adminPanel #adminStats{font-size:12px;line-height:1.7}
 
+
+/* KADER cinematic intro and final responsive polish */
+.splash-screen{gap:14px;background:radial-gradient(ellipse at 50% 42%,#39206a 0%,#15102c 34%,#070611 76%);overflow:hidden}
+.splash-glow{position:absolute;width:min(78vw,430px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#8b5cf655 0%,#22d3ee1c 42%,transparent 70%);filter:blur(12px);animation:splashPulse 2.8s ease-in-out infinite;pointer-events:none}
+.splash-k,.splash-name,.splash-caption,.splash-music-button,.splash-skip-button{position:relative;z-index:1}
+.splash-k{font-family:Arial,sans-serif;font-size:clamp(140px,34vw,230px);font-weight:1000;font-style:italic;letter-spacing:-12px;background:linear-gradient(145deg,#fff4bd 8%,#ffd166 42%,#f472b6 72%,#8b5cf6 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:0 12px 45px #8b5cf655;filter:drop-shadow(0 0 20px #ffd16666)}
+.splash-name{font-family:Arial,sans-serif;font-size:clamp(34px,9vw,54px);font-weight:1000;letter-spacing:clamp(7px,2vw,12px);color:#fff2bd;text-shadow:0 0 28px #8b5cf6aa}
+.splash-caption{color:#b9eefa;letter-spacing:clamp(2px,1vw,5px);font-weight:700}
+.splash-music-button{margin-top:18px;padding:13px 22px;border:1px solid #ffffff55;border-radius:30px;background:linear-gradient(110deg,#ffd166,#f472b6 55%,#8b5cf6);color:#100b20;box-shadow:0 8px 32px #8b5cf677;font-size:13px}
+.splash-skip-button{background:transparent!important;box-shadow:none!important;border:1px solid #ffffff2b!important;color:#d8d2ed!important;font-size:12px;padding:8px 18px}
+@keyframes splashPulse{0%,100%{transform:scale(.88);opacity:.65}50%{transform:scale(1.08);opacity:1}}
+button:focus-visible,.search:focus-visible,.field:focus-visible,select:focus-visible{outline:3px solid #22d3ee;outline-offset:3px}
+.movie,button,.menu-pop,.modal-content{ -webkit-tap-highlight-color:transparent }
+@media(max-width:560px){.splash-k{font-size:clamp(135px,42vw,190px)}.splash-music-button{margin-top:12px}.hero-art{pointer-events:none}}
+@media(prefers-reduced-motion:reduce){.splash-glow{animation:none}.splash-screen,.splash-k,.splash-name,.splash-caption{transition:none;animation:none}}
+
 </style>
 </head>
 <body>
@@ -302,7 +318,7 @@ footer{gap:18px;padding:28px 16px;background:#0d0b19}
  <div class="brand-wrap"><div class="logo">KADER PREMIUM</div><div class="brand-tagline" data-i18n="tagline">منصتك للترفيه</div></div>
  <div class="header-tools"><button class="menu-button" onclick="toggleMenu()" aria-label="القائمة" aria-expanded="false">☰</button><div class="menu-pop" id="mainMenu"><button onclick="openProfile()"><span class="menu-avatar" id="menuAvatar">👑</span><span>الملف الشخصي</span></button><button onclick="openSettings();closeMenu()">⚙️ <span data-i18n="settingsTitle">الإعدادات</span></button><button onclick="showCategory('saved',document.querySelector('[data-category=saved]'));closeMenu()">♡ قائمتي</button><button onclick="openAbout();closeMenu()">ⓘ حول KADER</button><button class="logout" onclick="signOut();closeMenu()">↪ تسجيل الخروج</button></div></div>
 </header>
-<div class="splash-screen" id="splashScreen" aria-label="KADER"><div class="splash-k">K</div><div class="splash-name">KADER</div><div class="splash-caption">MOVIES • SERIES • ANIME</div></div>
+<div class="splash-screen" id="splashScreen" aria-label="KADER"><div class="splash-glow" aria-hidden="true"></div><div class="splash-k">K</div><div class="splash-name">KADER</div><div class="splash-caption">MOVIES • SERIES • ANIME</div><button class="splash-music-button" id="splashMusicButton" type="button" onclick="startKaderIntro()">▶ استمع إلى موسيقى KADER</button><button class="splash-skip-button" type="button" onclick="finishKaderIntro()">تخطي المقدمة</button></div>
 <main>
  <section class="hero">
   <div class="hero-copy">
@@ -830,7 +846,39 @@ function showAdminLibrary(){
 }
 document.querySelectorAll('.modal').forEach(modal=>modal.addEventListener('click',e=>{if(e.target===modal)modal.style.display='none';}));
 document.addEventListener('click',e=>{if(!e.target.closest('.header-tools'))closeMenu();});
-window.addEventListener('load',()=>{const splash=el('splashScreen');if(splash)setTimeout(()=>splash.classList.add('hide'),2300);});
+let kaderAudioContext=null,kaderIntroTimer=null;
+function finishKaderIntro(){
+ const splash=el('splashScreen');if(splash)splash.classList.add('hide');
+ if(kaderIntroTimer){clearTimeout(kaderIntroTimer);kaderIntroTimer=null;}
+}
+function startKaderIntro(){
+ const button=el('splashMusicButton');
+ try{
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;
+  if(!AudioCtx){if(button)button.textContent='الصوت غير مدعوم على هذا الجهاز';return;}
+  kaderAudioContext=kaderAudioContext||new AudioCtx();
+  if(kaderAudioContext.state==='suspended')kaderAudioContext.resume();
+  const ctx=kaderAudioContext,now=ctx.currentTime;
+  const master=ctx.createGain();master.gain.setValueAtTime(0.0001,now);master.gain.exponentialRampToValueAtTime(0.16,now+0.35);master.gain.setValueAtTime(0.16,now+3.45);master.gain.exponentialRampToValueAtTime(0.0001,now+4.25);master.connect(ctx.destination);
+  const melody=[523.25,659.25,783.99,659.25,587.33,698.46,880,783.99,523.25,659.25,783.99,1046.5,880,783.99,659.25,523.25];
+  melody.forEach((frequency,index)=>{
+   const start=now+0.12+index*0.235,duration=0.31;
+   const osc=ctx.createOscillator(),gain=ctx.createGain();
+   osc.type='triangle';osc.frequency.setValueAtTime(frequency,start);
+   gain.gain.setValueAtTime(0.0001,start);gain.gain.exponentialRampToValueAtTime(0.22,start+0.035);gain.gain.exponentialRampToValueAtTime(0.0001,start+duration);
+   osc.connect(gain);gain.connect(master);osc.start(start);osc.stop(start+duration+0.02);
+  });
+  [[130.81,0],[164.81,0.95],[196,1.9],[146.83,2.85]].forEach(([frequency,offset])=>{
+   const start=now+offset,osc=ctx.createOscillator(),gain=ctx.createGain();
+   osc.type='sine';osc.frequency.value=frequency;gain.gain.setValueAtTime(0.0001,start);gain.gain.linearRampToValueAtTime(0.11,start+0.25);gain.gain.setValueAtTime(0.11,start+0.72);gain.gain.linearRampToValueAtTime(0.0001,start+1.05);
+   osc.connect(gain);gain.connect(master);osc.start(start);osc.stop(start+1.08);
+  });
+  if(button){button.textContent='♫ موسيقى KADER تعمل';button.disabled=true;}
+  if(kaderIntroTimer)clearTimeout(kaderIntroTimer);
+  kaderIntroTimer=setTimeout(finishKaderIntro,4700);
+ }catch(error){console.warn('KADER intro audio:',error);if(button)button.textContent='تعذر تشغيل الموسيقى';}
+}
+window.addEventListener('load',()=>{const splash=el('splashScreen');if(splash)setTimeout(()=>splash.classList.add('hide'),9000);});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePlayer();document.querySelectorAll('.modal').forEach(m=>m.style.display='none');}});
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('Service worker:',err)));
 document.addEventListener('DOMContentLoaded',()=>{setLanguage(currentLanguage);applySettings();});
