@@ -199,6 +199,92 @@ nav button.active{
 }
 footer{border-top-color:#51406e;color:#aaa2c7}
 
+
+/* KADER organized streaming layout */
+main{max-width:1320px;padding:26px clamp(14px,3vw,34px) 64px}
+header{padding:13px clamp(14px,3vw,34px)}
+.brand-wrap{min-width:0}
+.brand-tagline{color:#bcb3d5;margin-top:4px}
+.header-tools{position:relative}
+.menu-button{width:46px;height:44px;padding:0;border-radius:14px;font-size:23px;background:linear-gradient(135deg,#8b5cf6,#22d3ee);color:#080714;box-shadow:0 0 24px #8b5cf655}
+.menu-pop{border:1px solid #8064bd;background:linear-gradient(145deg,#211936,#101a2c);box-shadow:0 18px 55px #000b;border-radius:16px;overflow:hidden}
+.menu-pop button{border-radius:0;box-shadow:none;background:transparent;color:#f5f0ff;text-align:right;width:100%;padding:13px 16px}
+.menu-pop button:hover{background:#8b5cf633;transform:none}
+.hero{min-height:300px;padding:clamp(22px,4vw,44px);border-radius:26px}
+.hero-copy{max-width:680px}
+.hero-kicker{padding:7px 12px;border-radius:30px;background:#8b5cf622;border:1px solid #a78bfa66;color:#d8c8ff}
+.hero h1{max-width:620px;font-size:clamp(29px,5vw,50px);letter-spacing:-.5px}
+.hero p{font-size:clamp(13px,1.5vw,16px);max-width:600px}
+.hero-cta{background:linear-gradient(110deg,#ffd166,#f6a6d7 52%,#8b5cf6);padding:13px 24px}
+.quick-categories{gap:12px;margin:20px 0 30px}
+.quick-categories button{min-height:76px;justify-content:flex-start;padding:15px 18px;border-radius:17px;background:linear-gradient(135deg,#211a39,#13273b);border-color:#68528c;box-shadow:0 8px 22px #05030d66}
+.quick-categories button span{display:grid;place-items:center;width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,#8b5cf644,#22d3ee33);font-size:21px}
+.quick-categories button b{font-size:13px}
+.quick-categories button:hover{border-color:#22d3ee;box-shadow:0 8px 28px #22d3ee22,0 0 0 1px #8b5cf655;transform:translateY(-2px)}
+#adminPanel{margin:24px 0;border-radius:20px;padding:20px}
+.toolbar{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:12px;margin:26px 0 14px;padding:12px;border:1px solid #51406e;border-radius:18px;background:#100e20bb;box-shadow:0 10px 30px #05030d55}
+.search{height:48px;border-radius:13px}
+.sort{border-radius:13px}
+nav{gap:9px;padding:8px 2px 18px}
+nav button{padding:10px 17px;border-radius:30px;font-size:13px}
+.section-head{margin:18px 0 10px;padding:0 0 13px;border-bottom:1px solid #51406e}
+.section-head h2{font-size:clamp(20px,3vw,26px)}
+#status{padding:12px 2px;color:#c2bad8}
+.catalog-section{margin:26px 0 38px;padding:0 0 8px}
+.catalog-section-title{font-size:clamp(19px,2.5vw,24px);padding:0 2px 13px;border-bottom:1px solid #51406e}
+.catalog-section-title small{padding:5px 10px;border:1px solid #51406e;border-radius:30px;background:#211a39;color:#d7c9f4}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.catalog-section .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.movie{border-radius:17px}
+.poster-wrap{aspect-ratio:2/3}
+.poster-wrap img{transition:transform .45s ease}
+.movie:hover .poster-wrap img{transform:scale(1.045)}
+.poster-badge{top:10px;right:10px;padding:6px 10px;font-size:10px;backdrop-filter:blur(8px)}
+.movie-body{padding:13px}
+.movie h3{font-size:15px;min-height:2.8em}
+.description{min-height:2.9em}
+.movie-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.movie-actions button{min-width:0;padding:10px 7px;border-radius:10px}
+.movie-actions .save-toggle{grid-column:1/-1}
+.empty{background:#17132a;border-color:#7059a0;border-radius:18px}
+footer{gap:18px;padding:28px 16px;background:#0d0b19}
+@media(min-width:620px){
+ .grid,.catalog-section .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+}
+@media(min-width:960px){
+ .grid,.catalog-section .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:19px}
+ .hero{min-height:330px}
+}
+@media(min-width:1200px){
+ .grid,.catalog-section .grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}
+}
+@media(max-width:560px){
+ main{padding:17px 13px 48px}
+ header{padding:11px 13px}
+ .hero{min-height:235px;padding:22px 17px;gap:8px}
+ .hero-copy{max-width:75%}
+ .hero h1{font-size:27px}
+ .hero p{font-size:12px;line-height:1.7}
+ .hero-art{flex-basis:90px}
+ .quick-categories{gap:9px;margin:15px 0 23px}
+ .quick-categories button{min-height:67px;padding:10px;border-radius:14px;gap:8px}
+ .quick-categories button span{width:34px;height:34px;font-size:18px}
+ .quick-categories button b{font-size:11px}
+ .toolbar{grid-template-columns:minmax(0,1fr) 112px;gap:7px;padding:8px;margin:20px 0 12px}
+ .search{padding-inline:36px 10px;font-size:13px}
+ .sort{min-width:0;padding:9px 5px;font-size:11px}
+ nav button{padding:9px 13px;font-size:12px}
+ .grid,.catalog-section .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ .movie-body{padding:10px}
+ .movie h3{font-size:13px}
+ .meta{font-size:10px;line-height:1.5}
+ .description{font-size:11px}
+ .movie-actions button{font-size:10px;padding:9px 5px}
+}
+@media(prefers-reduced-motion:reduce){
+ .movie,.poster-wrap img,.quick-categories button{transition:none}
+}
+
 </style>
 </head>
 <body>
