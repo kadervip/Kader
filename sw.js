@@ -1,4 +1,4 @@
-const CACHE_NAME = "kader-shell-v6";
+const CACHE_NAME = "kader-shell-v7";
 const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest"];
 
 self.addEventListener("install", event => {
