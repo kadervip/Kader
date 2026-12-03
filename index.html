@@ -303,6 +303,7 @@ function renderMovies(){
  const container=el('movies');if(!container)return;
  const q=el('search').value.trim().toLocaleLowerCase();
  let rows=allMovies.filter(m=>{
+  if(currentRole!=='admin'&&m.is_published===false)return false;
   const title=String(m.title||'').toLocaleLowerCase(),desc=String(m.description||'').toLocaleLowerCase(),cat=getContentType(m),genre=getGenre(m).toLocaleLowerCase(),language=String(m.language||'').toLocaleLowerCase();
   return (!q||title.includes(q)||desc.includes(q)||cat.toLocaleLowerCase().includes(q)||genre.includes(q)||language.includes(q))&&(category==='all'||cat===category);
  });
@@ -388,6 +389,7 @@ async function saveMovie(){
  if(watchUrl){try{const u=new URL(watchUrl);if(u.protocol!=='https:')throw 0;}catch{setMessage('adminMessage','رابط المصدر الرسمي يجب أن يبدأ بـ HTTPS.');return;}}
  const record={title,category:cat,description,poster_url:poster||null,video_url:videoUrl||null,watch_url:watchUrl||null};
  if(year)record.release_year=Number(year);
+ if(!editingMovieId)record.is_published=true;
  el('saveMovieButton').disabled=true;setMessage('adminMessage','جارٍ حفظ البيانات...');
  let result;
  if(editingMovieId)result=await db.from('movies').update(record).eq('id',editingMovieId);
