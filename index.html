@@ -193,7 +193,7 @@ function validHttpsUrl(raw){
 }
 function getVideoUrl(movie){return validHttpsUrl(movie?.video_url);}
 function getOfficialUrl(movie){return validHttpsUrl(movie?.watch_url);}
-function hasWatchOption(movie){return !!(getVideoUrl(movie)||getOfficialUrl(movie));}
+function hasWatchOption(movie){const direct=getVideoUrl(movie),official=getOfficialUrl(movie);return !!(direct||(official&&getEmbedUrl(official)));}
 function getEmbedUrl(raw){
  try{
   const u=new URL(raw),host=u.hostname.toLowerCase().replace(/^www\./,'');
@@ -216,14 +216,14 @@ function isHlsUrl(raw){
 }
 function openWatch(movie){
  const direct=getVideoUrl(movie),official=getOfficialUrl(movie);
- const url=direct||official;if(!url)return;
+ const url=direct||((official&&getEmbedUrl(official))?official:'');if(!url){playerMessage('المشاهدة داخل KADER غير متاحة لهذا العنوان حالياً.');return;}
  const video=el('videoPlayer'),frame=el('embedPlayer');
  closePlayer(false);
  el('playerTitle').textContent=movie.title||'مشاهدة المحتوى';
  const embed=getEmbedUrl(url);
  if(embed){
   frame.src=embed;frame.classList.remove('hidden');
-  playerMessage('تم فتح المشغّل الخارجي. اضغط تشغيل إذا لم يبدأ تلقائياً.');
+  playerMessage('يعمل المشغّل داخل KADER. اضغط تشغيل إذا لم يبدأ تلقائياً.');
  }else if(direct){
   frame.src='about:blank';frame.classList.add('hidden');video.classList.remove('hidden');
   video.muted=false;video.volume=1;video.controls=true;
@@ -257,10 +257,8 @@ function openWatch(movie){
    video.src=url;video.load();
    playerMessage('جارٍ تحميل الفيديو والصوت إن كانا موجودين في الملف.');
   }
- }else if(official){
-  window.open(official,'_blank','noopener,noreferrer');return;
  }else{
-  alert('هذا الرابط ليس فيديو مباشراً مدعوماً. أضف رابط فيديو مباشر ومرخّصاً.');
+  alert('لا يوجد فيديو قابل للتشغيل داخل KADER لهذا العنوان. يلزم إضافة رابط فيديو مباشر أو مشغّل مضمّن مرخّص.');
   return;
  }
  el('playerModal').style.display='flex';
@@ -283,7 +281,7 @@ el('videoPlayer').addEventListener('loadstart',()=>playerMessage('جارٍ ال�
 el('videoPlayer').addEventListener('loadedmetadata',()=>{
  const video=el('videoPlayer');
  const hasAudioTracks=video.audioTracks&&video.audioTracks.length>0;
- playerMessage(hasAudioTracks?'تم تحميل الفيديو ومسار الصوت.':'تم تحميل الفيديو. إذا لم تسمع صوتاً فقد تكون النسخة صامتة أو بلا مسار صوت.');
+ playerMessage('تم تحميل الفيديو. إذا لم تسمع صوتاً، فقد لا يحتوي الملف على مسار صوت؛ المشغّل لا يستطيع إضافة صوت غير موجود في الملف.');
 });
 el('videoPlayer').addEventListener('canplay',()=>playerMessage('الفيديو جاهز للتشغيل.'));
 el('videoPlayer').addEventListener('playing',()=>playerMessage('يعمل الفيديو. تأكد من مستوى صوت الجهاز والمشغّل.'));
@@ -414,7 +412,7 @@ function renderMovies(){
    const desc=document.createElement('p');desc.className='description';desc.textContent=movie.description||'لا يوجد وصف لهذا المحتوى.';
    const actions=document.createElement('div');actions.className='movie-actions';
    const details=document.createElement('button');details.textContent='التفاصيل';details.onclick=()=>openDetails(movie);actions.appendChild(details);
-   const watch=document.createElement('button');watch.textContent=getVideoUrl(movie)?'مشاهدة داخل KADER':getOfficialUrl(movie)?'فتح المصدر':'غير متاح';watch.disabled=!hasWatchOption(movie);if(!watch.disabled)watch.onclick=()=>openWatch(movie);actions.appendChild(watch);
+   const watch=document.createElement('button');watch.textContent=hasWatchOption(movie)?'مشاهدة داخل KADER':'غير متاح داخل التطبيق';watch.disabled=!hasWatchOption(movie);if(!watch.disabled)watch.onclick=()=>openWatch(movie);actions.appendChild(watch);
    body.append(title,meta,desc,actions);
    if(currentRole==='admin'&&movie.id){
     const admin=document.createElement('div');admin.className='admin-actions';
@@ -434,7 +432,7 @@ function openDetails(movie){
  el('detailMeta').textContent=[getContentType(movie),getGenre(movie),movie.release_year,movie.language,movie.country].filter(Boolean).join(' • ');
  el('detailDescription').textContent=movie.description||'لا يوجد وصف متاح.';
  const watchButton=el('detailWatchButton'),canWatch=hasWatchOption(movie);
- watchButton.disabled=!canWatch;watchButton.textContent=canWatch?(getVideoUrl(movie)?'▶ مشاهدة داخل KADER':'فتح المصدر الرسمي'):'المشاهدة غير متاحة حالياً';
+ watchButton.disabled=!canWatch;watchButton.textContent=canWatch?'▶ مشاهدة داخل KADER':'المشاهدة داخل KADER غير متاحة حالياً';
  watchButton.onclick=()=>openWatch(movie);
  el('detailModal').style.display='flex';
 }
