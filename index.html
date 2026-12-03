@@ -161,9 +161,10 @@ textarea.field{min-height:95px;resize:vertical}
 <div class="modal" id="playerModal" role="dialog" aria-modal="true" aria-label="مشغل الفيديو">
  <div class="player-content">
   <h2 class="player-title" id="playerTitle">مشاهدة المحتوى</h2>
-  <video id="videoPlayer" class="player-frame" controls playsinline preload="metadata"></video>
+  <video id="videoPlayer" class="player-frame" controls playsinline preload="metadata" crossorigin="anonymous"></video>
   <iframe id="embedPlayer" class="player-frame hidden" title="مشغل المحتوى" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
-  <p style="color:#aaa;font-size:12px;line-height:1.7">يعمل المشغّل مع ملفات الفيديو المباشرة وروابط YouTube وVimeo المسموح بتضمينها.</p>
+  <p id="playerStatus" role="status" aria-live="polite" style="color:#e8cf76;font-size:13px;line-height:1.7;margin:10px 2px">اختر تشغيل الفيديو.</p>
+  <p style="color:#aaa;font-size:12px;line-height:1.7">يدعم المشغّل ملفات MP4 وWebM وOGG وHLS. يجب أن يحتوي الملف نفسه على مسار صوت حتى يُسمع الصوت.</p>
   <button class="secondary" style="width:100%" onclick="closePlayer()">إغلاق المشغّل</button>
  </div>
 </div>
@@ -209,30 +210,89 @@ function getEmbedUrl(raw){
  }catch{}
  return '';
 }
+function playerMessage(message){el('playerStatus').textContent=message;}
+function isHlsUrl(raw){
+ try{return /\\.m3u8$/i.test(new URL(raw).pathname);}catch{return false;}
+}
 function openWatch(movie){
  const direct=getVideoUrl(movie),official=getOfficialUrl(movie);
  const url=direct||official;if(!url)return;
  const video=el('videoPlayer'),frame=el('embedPlayer');
- video.pause();video.removeAttribute('src');video.load();
- if(window.kaderHls){window.kaderHls.destroy();window.kaderHls=null;}
- frame.src='about:blank';frame.classList.add('hidden');video.classList.add('hidden');
+ closePlayer(false);
  el('playerTitle').textContent=movie.title||'مشاهدة المحتوى';
  const embed=getEmbedUrl(url);
- if(embed){frame.src=embed;frame.classList.remove('hidden');}
- else if(direct&&/\.(mp4|webm|ogg|m3u8)(?:$|[?#])/i.test(url)){
-  video.classList.remove('hidden');
-  if(/\.m3u8(?:$|[?#])/i.test(url)&&window.Hls&&window.Hls.isSupported()){
-   window.kaderHls=new Hls();window.kaderHls.loadSource(url);window.kaderHls.attachMedia(video);
-  }else{video.src=url;video.load();}
- }else if(!direct&&official){window.open(official,'_blank','noopener,noreferrer');return;}
- else{alert('هذا الرابط ليس فيديو مباشراً مدعوماً. أضف رابط فيديو MP4 أو WebM أو HLS مرخّصاً.');return;}
+ if(embed){
+  frame.src=embed;frame.classList.remove('hidden');
+  playerMessage('تم فتح المشغّل الخارجي. اضغط تشغيل إذا لم يبدأ تلقائياً.');
+ }else if(direct){
+  frame.src='about:blank';frame.classList.add('hidden');video.classList.remove('hidden');
+  video.muted=false;video.volume=1;video.controls=true;
+  if(isHlsUrl(url)){
+   const nativeHls=video.canPlayType('application/vnd.apple.mpegurl')||video.canPlayType('application/x-mpegURL');
+   if(nativeHls){
+    video.src=url;
+    playerMessage('يتم تشغيل بث HLS باستخدام مشغّل الجهاز.');
+   }else if(window.Hls&&window.Hls.isSupported()){
+    window.kaderHls=new Hls({enableWorker:true,lowLatencyMode:false});
+    window.kaderHls.on(Hls.Events.ERROR,(_event,data)=>{
+     if(!data.fatal)return;
+     if(data.type===Hls.ErrorTypes.NETWORK_ERROR){
+      playerMessage('انقطع الاتصال بمصدر الفيديو. جارٍ محاولة إعادة الاتصال...');
+      try{window.kaderHls.startLoad();}catch{}
+     }else if(data.type===Hls.ErrorTypes.MEDIA_ERROR){
+      playerMessage('حدث خطأ في فك ترميز الصوت أو الفيديو. جارٍ محاولة إصلاحه...');
+      try{window.kaderHls.recoverMediaError();}catch{}
+     }else{
+      playerMessage('تعذر تشغيل بث HLS. تحقق من الرابط أو توافق الترميز.');
+      window.kaderHls.destroy();window.kaderHls=null;
+     }
+    });
+    window.kaderHls.loadSource(url);window.kaderHls.attachMedia(video);
+    playerMessage('جارٍ تحميل بث HLS...');
+   }else{
+    playerMessage('هذا الجهاز لا يدعم بث HLS بهذا المصدر.');
+    video.classList.add('hidden');
+   }
+  }else{
+   video.src=url;video.load();
+   playerMessage('جارٍ تحميل الفيديو والصوت إن كانا موجودين في الملف.');
+  }
+ }else if(official){
+  window.open(official,'_blank','noopener,noreferrer');return;
+ }else{
+  alert('هذا الرابط ليس فيديو مباشراً مدعوماً. أضف رابط فيديو مباشر ومرخّصاً.');
+  return;
+ }
  el('playerModal').style.display='flex';
 }
-function closePlayer(){
- const video=el('videoPlayer');video.pause();video.removeAttribute('src');video.load();
+function closePlayer(hideModal=true){
+ const video=el('videoPlayer');
+ if(video){
+  video.pause();video.removeAttribute('src');
+  while(video.firstChild)video.removeChild(video.firstChild);
+  video.load();
+ }
  if(window.kaderHls){window.kaderHls.destroy();window.kaderHls=null;}
- el('embedPlayer').src='about:blank';el('playerModal').style.display='none';
+ const frame=el('embedPlayer');
+ if(frame){frame.src='about:blank';frame.classList.add('hidden');}
+ if(video)video.classList.add('hidden');
+ if(el('playerStatus'))playerMessage('اختر تشغيل الفيديو.');
+ if(hideModal)el('playerModal').style.display='none';
 }
+el('videoPlayer').addEventListener('loadstart',()=>playerMessage('جارٍ الاتصال بمصدر الفيديو...'));
+el('videoPlayer').addEventListener('loadedmetadata',()=>{
+ const video=el('videoPlayer');
+ const hasAudioTracks=video.audioTracks&&video.audioTracks.length>0;
+ playerMessage(hasAudioTracks?'تم تحميل الفيديو ومسار الصوت.':'تم تحميل الفيديو. إذا لم تسمع صوتاً فقد تكون النسخة صامتة أو بلا مسار صوت.');
+});
+el('videoPlayer').addEventListener('canplay',()=>playerMessage('الفيديو جاهز للتشغيل.'));
+el('videoPlayer').addEventListener('playing',()=>playerMessage('يعمل الفيديو. تأكد من مستوى صوت الجهاز والمشغّل.'));
+el('videoPlayer').addEventListener('waiting',()=>playerMessage('جارٍ تحميل المزيد من الفيديو...'));
+el('videoPlayer').addEventListener('error',()=>{
+ const mediaError=el('videoPlayer').error;
+ const messages={1:'تم إيقاف تحميل الفيديو.',2:'تعذر الاتصال بمصدر الفيديو. تحقق من الإنترنت والرابط.',3:'تعذر فك ترميز الفيديو أو الصوت. قد يكون الترميز غير مدعوم.',4:'صيغة الفيديو أو مصدره غير مدعوم.'};
+ playerMessage(messages[mediaError?.code]||'حدث خطأ غير معروف أثناء تشغيل الفيديو.');
+});
 function openLogin(){el('loginModal').style.display='flex';}
 function closeLogin(){el('loginModal').style.display='none';}
 function closeMovieModal(){el('movieModal').style.display='none';}
