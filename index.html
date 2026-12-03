@@ -396,7 +396,7 @@ button:focus-visible,.search:focus-visible,.field:focus-visible,select:focus-vis
      <button onclick="openAddMovie()">＋ إضافة محتوى</button>
      <button class="secondary" onclick="loadMovies()">↻ تحديث المكتبة</button>
      <button class="secondary" onclick="showAdminLibrary()">إدارة المكتبة</button>
-     <button class="secondary" onclick="fillMissingPosters()">🖼️ جلب الأغلفة الناقصة</button>
+     <button class="secondary" onclick="updateVerifiedPosters()">🖼️ تصحيح أغلفة المكتبة</button>
     </div>
     <p id="adminStats"></p>
    </section>
@@ -816,14 +816,16 @@ async function deleteMovie(movie){
  if(error){alert('تعذر الحذف: '+error.message);return;}
  await loadMovies();
 }
-async function fillMissingPosters(){
+async function updateVerifiedPosters(){
  if(currentRole!=='admin'){alert('هذه العملية للمشرف فقط.');return;}
- const missing=allMovies.filter(m=>m.id&&!String(m.poster_url||'').trim());
- if(!missing.length){alert('كل العناصر لديها صور بالفعل.');return;}
- if(!confirm('سيتم البحث عن أغلفة للعناصر التي لا تملك صورة ('+missing.length+' عنصر)، دون تغيير الصور الموجودة. هل تريد المتابعة؟'))return;
- const button=[...document.querySelectorAll('.admin-tools button')].find(b=>b.textContent.includes('جلب الأغلفة'));
+ if(!allMovies.length){alert('حمّل المكتبة أولاً.');return;}
+ const targets=allMovies.filter(m=>m.id&&String(m.title||'').trim());
+ if(!targets.length){alert('لا توجد عناوين لمراجعتها.');return;}
+ if(!confirm('سيتم فحص '+targets.length+' عنواناً. لن تُغيّر الصورة إلا إذا عُثر على صفحة موسوعية يطابق عنوانها اسم العمل تماماً. قد تبقى بعض الصور دون تغيير إذا لم يوجد تطابق موثوق. هل تريد المتابعة؟'))return;
+ const button=[...document.querySelectorAll('.admin-tools button')].find(b=>b.textContent.includes('تصحيح أغلفة'));
  if(button)button.disabled=true;
- let updated=0,notFound=0,failed=0;const samples=[];
+ let updated=0,skipped=0,failed=0;const samples=[];
+ const normalize=v=>String(v||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase().replace(/[^a-z0-9\u0600-\u06FF]+/g,' ').trim().replace(/\s+/g,' ');
  const api=async(params)=>{
   const url='https://en.wikipedia.org/w/api.php?'+new URLSearchParams({...params,format:'json',origin:'*'}).toString();
   const response=await fetch(url);
@@ -832,33 +834,37 @@ async function fillMissingPosters(){
   if(data.error)throw new Error(data.error.info||data.error.code);
   return data;
  };
- for(let i=0;i<missing.length;i++){
-  const movie=missing[i];
-  el('adminStats').textContent='جارٍ البحث عن الأغلفة: '+(i+1)+' / '+missing.length+' • تم تحديث '+updated;
+ for(let i=0;i<targets.length;i++){
+  const movie=targets[i],title=String(movie.title||'').trim(),expected=normalize(title);
+  el('adminStats').textContent='مراجعة الأغلفة المطابقة: '+(i+1)+' / '+targets.length+' • تم التصحيح '+updated;
   try{
    const type=getContentType(movie);
-   const terms=[movie.title+' '+(type==='أنمي'?'anime':type==='مسلسل'?'TV series':'film'),movie.title];
+   const suffix=type==='أنمي'||type==='مسلسل أنمي'?' anime':type==='مسلسل'?' television series':' film';
+   const terms=['"'+title+'"'+suffix,'"'+title+'"'];
    let image='';
    for(const term of terms){
-    const search=await api({action:'query',list:'search',srsearch:term,srlimit:'5'});
-    const pages=(search.query?.search||[]).map(x=>x.pageid).filter(Boolean);
-    if(!pages.length)continue;
-    const detail=await api({action:'query',pageids:pages.join('|'),prop:'pageimages',piprop:'thumbnail',pithumbsize:'600'});
-    const found=Object.values(detail.query?.pages||{}).find(p=>p.thumbnail?.source);
+    const search=await api({action:'query',list:'search',srsearch:term,srlimit:'8'});
+    const candidates=(search.query?.search||[]).filter(p=>normalize(p.title)===expected);
+    if(!candidates.length)continue;
+    const detail=await api({action:'query',pageids:candidates.map(p=>p.pageid).join('|'),prop:'pageimages',piprop:'thumbnail',pithumbsize:'700'});
+    const found=Object.values(detail.query?.pages||{}).find(p=>normalize(p.title)===expected&&p.thumbnail?.source);
     if(found){image=found.thumbnail.source;break;}
    }
-   if(!image){notFound++;continue;}
+   if(!image){skipped++;continue;}
+   if(image===movie.poster_url){skipped++;continue;}
    const {error}=await db.from('movies').update({poster_url:image}).eq('id',movie.id);
    if(error)throw new Error('حفظ الصورة: '+error.message);
    movie.poster_url=image;updated++;
-  }catch(error){failed++;if(samples.length<3)samples.push(movie.title+': '+String(error.message||error));console.warn('Poster lookup failed:',movie.title,error);}
-  await new Promise(resolve=>setTimeout(resolve,300));
+  }catch(error){
+   failed++;if(samples.length<4)samples.push(title+': '+String(error.message||error));
+   console.warn('Verified poster update failed:',title,error);
+  }
+  if(i%4===3)await new Promise(resolve=>setTimeout(resolve,180));
  }
  if(button)button.disabled=false;
  updateAdminStats();renderMovies();
- const detail=samples.length?'\nأمثلة الأخطاء: '+samples.join(' | '):'';
- el('adminStats').textContent+=' • أغلفة أضيفت: '+updated+' • لم يُعثر عليها: '+notFound+' • أخطاء: '+failed;
- alert('انتهى البحث. أُضيفت '+updated+' صورة. لم يُعثر على '+notFound+'، وأخطاء: '+failed+'.'+detail);
+ el('adminStats').textContent+=' • صور صُححت: '+updated+' • لم يوجد تطابق دقيق: '+skipped+' • أخطاء: '+failed;
+ alert('انتهت مراجعة الصور. تم تصحيح '+updated+' صورة. لم يوجد تطابق دقيق لـ '+skipped+' عنواناً، وأخطاء: '+failed+'. الصور غير المؤكدة تُركت كما هي.'+(samples.length?'\nأمثلة الأخطاء: '+samples.join(' | '):''));
 }
 function showAdminLibrary(){
  if(currentRole!=='admin')return;
