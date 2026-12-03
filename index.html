@@ -231,7 +231,7 @@ function setLanguage(language){
  const options=el('sortOrder').options;options[0].textContent=tr('newest');options[1].textContent=tr('oldest');options[2].textContent=tr('byTitle');options[3].textContent=tr('byYear');
  const categoryLabels={all:'all','فيلم':'films','مسلسل':'series','أنمي':'anime','مسلسل أنمي':'animeSeries',saved:'myList'};
  document.querySelectorAll('nav [data-category]').forEach(button=>{button.textContent=tr(categoryLabels[button.dataset.category]||'all');});
- el('sectionTitle').textContent=category==='all'?tr('discover'):displayCategory(category);
+ el('sectionTitle').textContent=category==='all'?tr('discover'):category==='saved'?tr('myList'):displayCategory(category);
  renderMovies();
 }
 
