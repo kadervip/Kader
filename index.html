@@ -65,6 +65,9 @@ footer{text-align:center;color:#777;padding:28px 12px;border-top:1px solid #2525
 .modal-content h2{color:var(--gold2);margin:0 0 14px;font-size:21px}
 .field{display:block;width:100%;margin:10px 0;padding:13px;border-radius:9px;border:1px solid #414141;background:#090909;color:#fff;outline:none}
 textarea.field{min-height:95px;resize:vertical}
+ .player-content{width:100%;max-width:900px;background:#111;border:1px solid #806821;border-radius:16px;padding:14px}
+ .player-frame{width:100%;aspect-ratio:16/9;background:#000;border:0;border-radius:10px;display:block}
+ .player-title{color:var(--gold2);margin:0 0 12px;font-size:18px}
 .modal-actions{display:flex;gap:8px;margin-top:10px}
 .modal-actions button{flex:1}
 #authMessage,#adminMessage{font-size:13px;line-height:1.7;color:#e8cf76;min-height:18px}
@@ -134,6 +137,7 @@ textarea.field{min-height:95px;resize:vertical}
   <select class="field" id="newCategory"><option value="فيلم">فيلم</option><option value="مسلسل">مسلسل</option><option value="أنمي">أنمي</option></select>
   <input class="field" id="newYear" type="number" min="1888" max="2100" placeholder="سنة الإصدار">
   <input class="field" id="newPoster" type="url" placeholder="رابط صورة الملصق (اختياري)">
+  <input class="field" id="newWatchUrl" type="url" placeholder="رابط الفيديو أو YouTube / Vimeo (HTTPS)">
   <textarea class="field" id="newDescription" placeholder="وصف المحتوى (اختياري)" maxlength="3000"></textarea>
   <div class="modal-actions"><button id="saveMovieButton" onclick="saveMovie()">حفظ المحتوى</button><button class="secondary" onclick="closeMovieModal()">إلغاء</button></div>
   <p id="adminMessage" role="status"></p>
@@ -146,6 +150,15 @@ textarea.field{min-height:95px;resize:vertical}
   <p id="detailDescription" class="detail-text"></p>
   <button id="detailWatchButton" style="width:100%;margin:8px 0" disabled>المشاهدة غير متاحة حالياً</button>
   <button class="secondary" style="width:100%" onclick="closeDetail()">إغلاق</button>
+ </div>
+</div>
+<div class="modal" id="playerModal" role="dialog" aria-modal="true" aria-label="مشغل الفيديو">
+ <div class="player-content">
+  <h2 class="player-title" id="playerTitle">مشاهدة المحتوى</h2>
+  <video id="videoPlayer" class="player-frame" controls playsinline preload="metadata"></video>
+  <iframe id="embedPlayer" class="player-frame hidden" title="مشغل المحتوى" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  <p style="color:#aaa;font-size:12px;line-height:1.7">يعمل المشغّل مع ملفات الفيديو المباشرة وروابط YouTube وVimeo المسموح بتضمينها.</p>
+  <button class="secondary" style="width:100%" onclick="closePlayer()">إغلاق المشغّل</button>
  </div>
 </div>
 
@@ -171,9 +184,37 @@ function getWatchUrl(movie){
  if(!raw)return '';
  try{const u=new URL(raw);return u.protocol==='https:'?u.href:'';}catch{return '';}
 }
+function getEmbedUrl(raw){
+ try{
+  const u=new URL(raw),host=u.hostname.toLowerCase().replace(/^www\\./,'');
+  if(host==='youtu.be'){const id=u.pathname.split('/').filter(Boolean)[0];return id?'https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id):'';}
+  if(host==='youtube.com'||host==='m.youtube.com'){
+   let id=u.searchParams.get('v');
+   if(!id){const p=u.pathname.split('/').filter(Boolean);if(['embed','shorts','live'].includes(p[0]))id=p[1];}
+   return id?'https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id):'';
+  }
+  if(host==='vimeo.com'||host==='player.vimeo.com'){
+   const id=u.pathname.split('/').filter(Boolean).pop();
+   return /^\\d+$/.test(id||'')?'https://player.vimeo.com/video/'+id:'';
+  }
+ }catch{}
+ return '';
+}
 function openWatch(movie){
- const url=getWatchUrl(movie);
- if(url)window.open(url,'_blank','noopener,noreferrer');
+ const url=getWatchUrl(movie);if(!url)return;
+ const video=el('videoPlayer'),frame=el('embedPlayer');
+ video.pause();video.removeAttribute('src');video.load();
+ frame.src='about:blank';frame.classList.add('hidden');video.classList.add('hidden');
+ el('playerTitle').textContent=movie.title||'مشاهدة المحتوى';
+ const embed=getEmbedUrl(url);
+ if(embed){frame.src=embed;frame.classList.remove('hidden');}
+ else if(/\\.(mp4|webm|ogg|m3u8)(?:$|[?#])/i.test(url)){video.src=url;video.classList.remove('hidden');video.load();}
+ else{alert('الرابط غير مدعوم داخل المشغّل. استخدم MP4 أو WebM أو رابط YouTube أو Vimeo قابل للتضمين.');return;}
+ el('playerModal').style.display='flex';
+}
+function closePlayer(){
+ const video=el('videoPlayer');video.pause();video.removeAttribute('src');video.load();
+ el('embedPlayer').src='about:blank';el('playerModal').style.display='none';
 }
 function openLogin(){el('loginModal').style.display='flex';}
 function closeLogin(){el('loginModal').style.display='none';}
@@ -310,23 +351,24 @@ function openDetails(movie){
 function openAddMovie(){
  if(currentRole!=='admin')return;
  editingMovieId=null;el('movieModalTitle').textContent='إضافة محتوى جديد';el('saveMovieButton').textContent='حفظ المحتوى';
- ['newTitle','newYear','newPoster','newDescription'].forEach(id=>el(id).value='');el('newCategory').value='فيلم';
+ ['newTitle','newYear','newPoster','newWatchUrl','newDescription'].forEach(id=>el(id).value='');el('newCategory').value='فيلم';
  setMessage('adminMessage','');el('movieModal').style.display='flex';
 }
 function editMovie(movie){
  if(currentRole!=='admin'||!movie?.id)return;
  editingMovieId=movie.id;el('movieModalTitle').textContent='تعديل المحتوى';el('saveMovieButton').textContent='حفظ التعديلات';
  el('newTitle').value=movie.title||'';el('newCategory').value=movie.category||'فيلم';el('newYear').value=movie.release_year||'';
- el('newPoster').value=movie.poster_url||'';el('newDescription').value=movie.description||'';
+ el('newPoster').value=movie.poster_url||'';el('newWatchUrl').value=movie.watch_url||movie.video_url||'';el('newDescription').value=movie.description||'';
  setMessage('adminMessage','');el('movieModal').style.display='flex';
 }
 async function saveMovie(){
  if(currentRole!=='admin'){setMessage('adminMessage','هذه العملية للمشرف فقط.');return;}
- const title=el('newTitle').value.trim(),cat=el('newCategory').value,year=el('newYear').value.trim(),poster=el('newPoster').value.trim(),description=el('newDescription').value.trim();
+ const title=el('newTitle').value.trim(),cat=el('newCategory').value,year=el('newYear').value.trim(),poster=el('newPoster').value.trim(),watchUrl=el('newWatchUrl').value.trim(),description=el('newDescription').value.trim();
  if(!title){setMessage('adminMessage','أدخل عنوان المحتوى.');return;}
  if(year&&(!Number.isInteger(Number(year))||Number(year)<1888||Number(year)>2100)){setMessage('adminMessage','أدخل سنة إصدار صحيحة.');return;}
  if(poster){try{const u=new URL(poster);if(!['http:','https:'].includes(u.protocol))throw 0;}catch{setMessage('adminMessage','رابط الصورة غير صالح.');return;}}
- const record={title,category:cat,description,poster_url:poster||null};
+ if(watchUrl){try{const u=new URL(watchUrl);if(u.protocol!=='https:')throw 0;}catch{setMessage('adminMessage','رابط المشاهدة يجب أن يبدأ بـ HTTPS.');return;}}
+ const record={title,category:cat,description,poster_url:poster||null,watch_url:watchUrl||null};
  if(year)record.release_year=Number(year);
  el('saveMovieButton').disabled=true;setMessage('adminMessage','جارٍ حفظ البيانات...');
  let result;
