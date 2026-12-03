@@ -212,7 +212,7 @@ function getEmbedUrl(raw){
 }
 function playerMessage(message){el('playerStatus').textContent=message;}
 function isHlsUrl(raw){
- try{return /\\.m3u8$/i.test(new URL(raw).pathname);}catch{return false;}
+ try{return /\.m3u8$/i.test(new URL(raw).pathname);}catch{return false;}
 }
 function openWatch(movie){
  const direct=getVideoUrl(movie),official=getOfficialUrl(movie);
