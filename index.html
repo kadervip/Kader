@@ -54,7 +54,7 @@ nav button.active{background:var(--gold);color:#111;border-color:var(--gold)}
 .meta{color:var(--gold2);font-size:11px;margin-bottom:8px}
 .description{color:#aaa;font-size:12px;line-height:1.65;margin:0 0 10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .movie-actions{display:flex;gap:7px;flex-wrap:wrap}
-.movie-actions button{flex:1;padding:9px 7px;font-size:12px;min-width:70px}
+.movie-actions button{flex:1;padding:9px 7px;font-size:12px;min-width:70px}.movie-actions button.save-toggle{background:#242424;color:#f0d779;border:1px solid #51451f;flex:0 0 auto;min-width:42px}.movie-actions button.save-toggle.is-saved{background:#4a3b13;color:#ffe99a;border-color:#b18a28}.movie{box-shadow:0 8px 24px #0003}.poster-wrap:after{content:'';position:absolute;inset:45% 0 0;background:linear-gradient(transparent,#0009);pointer-events:none}.poster-badge{position:absolute;z-index:1;top:9px;right:9px;padding:5px 8px;border-radius:20px;background:#090909d9;color:#f4d879;font-size:10px;border:1px solid #d4af3744}.catalog-section{scroll-margin-top:85px}nav{scrollbar-width:none}nav::-webkit-scrollbar{display:none}.section-head{padding-bottom:10px;border-bottom:1px solid #302817}
 .admin-actions{display:flex;gap:6px;margin-top:8px}
 .admin-actions button{flex:1;padding:8px 5px;font-size:11px}
 #adminPanel{display:none;margin:20px 0;padding:17px;border:1px solid #806821;border-radius:16px;background:linear-gradient(130deg,#211b0b,#151515 70%)}
@@ -151,6 +151,7 @@ footer{display:flex;align-items:center;justify-content:center;gap:15px;flex-wrap
   <button data-category="مسلسل" onclick="showCategory('مسلسل',this)">المسلسلات</button>
   <button data-category="أنمي" onclick="showCategory('أنمي',this)">الأنمي</button>
   <button data-category="مسلسل أنمي" onclick="showCategory('مسلسل أنمي',this)">مسلسلات الأنمي</button>
+  <button data-category="saved" onclick="showCategory('saved',this)">♡ قائمتي</button>
  </nav>
  <div class="section-head"><h2 id="sectionTitle">اكتشف المحتوى</h2><span id="resultCount" style="font-size:12px;color:#999"></span></div>
  <div id="status" role="status">جاري تحميل المحتوى...</div>
@@ -209,11 +210,14 @@ const SUPABASE_URL = "https://macxhojwuhgvnzeykkge.supabase.co";
 const SUPABASE_KEY = "sb_publishable_BBRRrq7kd-HtTWIuxUMOiw_InzdG6M4";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let allMovies=[], category='all', currentUser=null, currentRole=null, editingMovieId=null, isLoading=false;
+let savedMovieIds=JSON.parse(localStorage.getItem('kader-my-list')||'[]').map(String);
+function isSaved(movie){return movie?.id!=null&&savedMovieIds.includes(String(movie.id));}
+function toggleSaved(movie){if(movie?.id==null)return;const id=String(movie.id);savedMovieIds=isSaved(movie)?savedMovieIds.filter(x=>x!==id):[...savedMovieIds,id];localStorage.setItem('kader-my-list',JSON.stringify(savedMovieIds));renderMovies();}
 
 const LANGS={
- ar:{tagline:'منصتك للترفيه',heroKicker:'اكتشف • شاهد • استمتع',heroTitle:'كل عالم الترفيه في مكان واحد',heroText:'اكتشف الأفلام والمسلسلات والأنمي، وابحث عن قصتك القادمة واستمتع بالمشاهدة داخل KADER.',exploreNow:'اكتشف المكتبة',films:'الأفلام',series:'المسلسلات',anime:'الأنمي',animeSeries:'مسلسلات الأنمي',account:'حسابي',footerNote:'استمتع بمكتبتك أينما كنت',search:'ابحث عن عنوان أو تصنيف...',newest:'الأحدث أولاً',oldest:'الأقدم أولاً',byTitle:'حسب العنوان',byYear:'حسب سنة الإصدار',all:'الكل',discover:'اكتشف المحتوى',results:'نتيجة',loading:'جاري تحميل المحتوى...',loaded:'تم تحميل المكتبة بنجاح.',emptyLibrary:'المكتبة فارغة حالياً.',noResults:'لا يوجد محتوى مطابق لبحثك حالياً.',details:'التفاصيل',watch:'مشاهدة داخل KADER',unavailable:'غير متاح داخل التطبيق',accountInfo:'غير مسجل الدخول',playerTitle:'مشاهدة المحتوى',close:'إغلاق المشغّل',ready:'الفيديو جاهز للتشغيل.',categoryFilm:'الأفلام',categorySeries:'المسلسلات',categoryAnime:'الأنمي',categoryAnimeSeries:'مسلسلات الأنمي'},
- fr:{tagline:'Votre plateforme de divertissement',heroKicker:'DÉCOUVRIR • REGARDER • PROFITER',heroTitle:'Tout le divertissement au même endroit',heroText:'Découvrez des films, des séries et des animés. Trouvez votre prochain coup de cœur et regardez dans KADER.',exploreNow:'Explorer la bibliothèque',films:'Films',series:'Séries',anime:'Animés',animeSeries:'Séries animées',account:'Mon compte',footerNote:'Votre bibliothèque, partout avec vous',search:'Rechercher un titre ou une catégorie...',newest:'Plus récents',oldest:'Plus anciens',byTitle:'Par titre',byYear:'Par année',all:'Tout',discover:'Découvrir',results:'résultats',loading:'Chargement du contenu...',loaded:'Bibliothèque chargée.',emptyLibrary:'La bibliothèque est vide.',noResults:'Aucun contenu ne correspond à votre recherche.',details:'Détails',watch:'Regarder dans KADER',unavailable:'Indisponible dans l’application',accountInfo:'Non connecté',playerTitle:'Lecture du contenu',close:'Fermer le lecteur',ready:'La vidéo est prête.',categoryFilm:'Films',categorySeries:'Séries',categoryAnime:'Animés',categoryAnimeSeries:'Séries animées'},
- en:{tagline:'Your entertainment platform',heroKicker:'DISCOVER • WATCH • ENJOY',heroTitle:'Your entertainment world in one place',heroText:'Explore movies, series and anime. Find your next favorite and enjoy watching inside KADER.',exploreNow:'Explore library',films:'Movies',series:'Series',anime:'Anime',animeSeries:'Anime series',account:'Account',footerNote:'Your library, wherever you go',search:'Search titles or categories...',newest:'Newest first',oldest:'Oldest first',byTitle:'By title',byYear:'By release year',all:'All',discover:'Discover content',results:'results',loading:'Loading content...',loaded:'Library loaded successfully.',emptyLibrary:'The library is currently empty.',noResults:'No content matches your search.',details:'Details',watch:'Watch in KADER',unavailable:'Unavailable in the app',accountInfo:'Not signed in',playerTitle:'Now playing',close:'Close player',ready:'Video is ready to play.',categoryFilm:'Movies',categorySeries:'Series',categoryAnime:'Anime',categoryAnimeSeries:'Anime series'}
+ ar:{tagline:'منصتك للترفيه',heroKicker:'اكتشف • شاهد • استمتع',heroTitle:'كل عالم الترفيه في مكان واحد',heroText:'اكتشف الأفلام والمسلسلات والأنمي، وابحث عن قصتك القادمة واستمتع بالمشاهدة داخل KADER.',exploreNow:'اكتشف المكتبة',films:'الأفلام',series:'المسلسلات',anime:'الأنمي',animeSeries:'مسلسلات الأنمي',myList:'قائمتي',save:'＋ قائمتي',saved:'✓ في قائمتي',noSaved:'لم تضف أي محتوى إلى قائمتك بعد.',account:'حسابي',footerNote:'استمتع بمكتبتك أينما كنت',search:'ابحث عن عنوان أو تصنيف...',newest:'الأحدث أولاً',oldest:'الأقدم أولاً',byTitle:'حسب العنوان',byYear:'حسب سنة الإصدار',all:'الكل',discover:'اكتشف المحتوى',results:'نتيجة',loading:'جاري تحميل المحتوى...',loaded:'تم تحميل المكتبة بنجاح.',emptyLibrary:'المكتبة فارغة حالياً.',noResults:'لا يوجد محتوى مطابق لبحثك حالياً.',details:'التفاصيل',watch:'مشاهدة داخل KADER',unavailable:'غير متاح داخل التطبيق',accountInfo:'غير مسجل الدخول',playerTitle:'مشاهدة المحتوى',close:'إغلاق المشغّل',ready:'الفيديو جاهز للتشغيل.',categoryFilm:'الأفلام',categorySeries:'المسلسلات',categoryAnime:'الأنمي',categoryAnimeSeries:'مسلسلات الأنمي'},
+ fr:{tagline:'Votre plateforme de divertissement',heroKicker:'DÉCOUVRIR • REGARDER • PROFITER',heroTitle:'Tout le divertissement au même endroit',heroText:'Découvrez des films, des séries et des animés. Trouvez votre prochain coup de cœur et regardez dans KADER.',exploreNow:'Explorer la bibliothèque',films:'Films',series:'Séries',anime:'Animés',animeSeries:'Séries animées',myList:'Ma liste',save:'＋ Ma liste',saved:'✓ Dans ma liste',noSaved:'Votre liste est encore vide.',account:'Mon compte',footerNote:'Votre bibliothèque, partout avec vous',search:'Rechercher un titre ou une catégorie...',newest:'Plus récents',oldest:'Plus anciens',byTitle:'Par titre',byYear:'Par année',all:'Tout',discover:'Découvrir',results:'résultats',loading:'Chargement du contenu...',loaded:'Bibliothèque chargée.',emptyLibrary:'La bibliothèque est vide.',noResults:'Aucun contenu ne correspond à votre recherche.',details:'Détails',watch:'Regarder dans KADER',unavailable:'Indisponible dans l’application',accountInfo:'Non connecté',playerTitle:'Lecture du contenu',close:'Fermer le lecteur',ready:'La vidéo est prête.',categoryFilm:'Films',categorySeries:'Séries',categoryAnime:'Animés',categoryAnimeSeries:'Séries animées'},
+ en:{tagline:'Your entertainment platform',heroKicker:'DISCOVER • WATCH • ENJOY',heroTitle:'Your entertainment world in one place',heroText:'Explore movies, series and anime. Find your next favorite and enjoy watching inside KADER.',exploreNow:'Explore library',films:'Movies',series:'Series',anime:'Anime',animeSeries:'Anime series',myList:'My List',save:'＋ My List',saved:'✓ Saved',noSaved:'Your list is empty for now.',account:'Account',footerNote:'Your library, wherever you go',search:'Search titles or categories...',newest:'Newest first',oldest:'Oldest first',byTitle:'By title',byYear:'By release year',all:'All',discover:'Discover content',results:'results',loading:'Loading content...',loaded:'Library loaded successfully.',emptyLibrary:'The library is currently empty.',noResults:'No content matches your search.',details:'Details',watch:'Watch in KADER',unavailable:'Unavailable in the app',accountInfo:'Not signed in',playerTitle:'Now playing',close:'Close player',ready:'Video is ready to play.',categoryFilm:'Movies',categorySeries:'Series',categoryAnime:'Anime',categoryAnimeSeries:'Anime series'}
 };
 let currentLanguage=localStorage.getItem('kader-language')||'ar';
 function tr(key){return (LANGS[currentLanguage]||LANGS.ar)[key]||LANGS.ar[key]||key;}
@@ -225,7 +229,7 @@ function setLanguage(language){
  document.querySelectorAll('[data-i18n]').forEach(node=>{const key=node.dataset.i18n;if(key)node.textContent=tr(key);});
  el('search').placeholder=tr('search');
  const options=el('sortOrder').options;options[0].textContent=tr('newest');options[1].textContent=tr('oldest');options[2].textContent=tr('byTitle');options[3].textContent=tr('byYear');
- const categoryLabels={all:'all','فيلم':'films','مسلسل':'series','أنمي':'anime','مسلسل أنمي':'animeSeries'};
+ const categoryLabels={all:'all','فيلم':'films','مسلسل':'series','أنمي':'anime','مسلسل أنمي':'animeSeries',saved:'myList'};
  document.querySelectorAll('nav [data-category]').forEach(button=>{button.textContent=tr(categoryLabels[button.dataset.category]||'all');});
  el('sectionTitle').textContent=category==='all'?tr('discover'):displayCategory(category);
  renderMovies();
@@ -355,7 +359,7 @@ function closeDetail(){el('detailModal').style.display='none';}
 function showCategory(value,button){
  category=value;
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b===button));
- el('sectionTitle').textContent=value==='all'?tr('discover'):displayCategory(value);
+ el('sectionTitle').textContent=value==='all'?tr('discover'):value==='saved'?tr('myList'):displayCategory(value);
  renderMovies();
 }
 async function refreshAccount(session){
@@ -432,7 +436,7 @@ function renderMovies(){
  let rows=allMovies.filter(m=>{
   if(currentRole!=='admin'&&m.is_published===false)return false;
   const title=String(m.title||'').toLocaleLowerCase(),desc=String(m.description||'').toLocaleLowerCase(),cat=getContentType(m),genre=getGenre(m).toLocaleLowerCase(),language=String(m.language||'').toLocaleLowerCase();
-  return (!q||title.includes(q)||desc.includes(q)||cat.toLocaleLowerCase().includes(q)||genre.includes(q)||language.includes(q))&&(category==='all'||cat===category);
+  return (!q||title.includes(q)||desc.includes(q)||cat.toLocaleLowerCase().includes(q)||genre.includes(q)||language.includes(q))&&(category==='all'||(category==='saved'?isSaved(m):cat===category));
  });
  const sort=el('sortOrder').value;
  const sortRows=list=>{
@@ -445,7 +449,7 @@ function renderMovies(){
  el('resultCount').textContent=rows.length+' '+tr('results');
  container.innerHTML='';
  container.style.display=category==='all'?'block':'grid';
- if(!rows.length){container.innerHTML='<div class="empty">'+tr('noResults')+'</div>';return;}
+ if(!rows.length){container.innerHTML='<div class="empty">'+(category==='saved'?tr('noSaved'):tr('noResults'))+'</div>';return;}
  const groups=category==='all'?['فيلم','مسلسل','أنمي','مسلسل أنمي'].map(type=>({type,items:rows.filter(m=>getContentType(m)===type)})).filter(g=>g.items.length):[{type:category,items:rows}];
  groups.forEach(group=>{
   let target=container;
@@ -463,6 +467,7 @@ function renderMovies(){
    const img=document.createElement('img');img.loading='lazy';img.alt='ملصق '+(movie.title||'المحتوى');img.src=(/^https?:\/\//i.test(String(movie.poster_url||''))?movie.poster_url:fallbackPoster);
    img.onerror=()=>{img.src=fallbackPoster;};
    wrap.appendChild(img);
+   const badge=document.createElement('span');badge.className='poster-badge';badge.textContent=displayCategory(getContentType(movie));wrap.appendChild(badge);
    const body=document.createElement('div');body.className='movie-body';
    const title=document.createElement('h3');title.textContent=movie.title||'بدون عنوان';
    const meta=document.createElement('div');meta.className='meta';meta.textContent=[displayCategory(getContentType(movie)),getGenre(movie),movie.release_year,movie.language].filter(Boolean).join(' • ');
@@ -470,6 +475,7 @@ function renderMovies(){
    const actions=document.createElement('div');actions.className='movie-actions';
    const details=document.createElement('button');details.textContent=tr('details');details.onclick=()=>openDetails(movie);actions.appendChild(details);
    const watch=document.createElement('button');watch.textContent=hasWatchOption(movie)?tr('watch'):tr('unavailable');watch.disabled=!hasWatchOption(movie);if(!watch.disabled)watch.onclick=()=>openWatch(movie);actions.appendChild(watch);
+   const save=document.createElement('button');save.className='save-toggle'+(isSaved(movie)?' is-saved':'');save.textContent=isSaved(movie)?tr('saved'):tr('save');save.setAttribute('aria-label',save.textContent);save.onclick=()=>toggleSaved(movie);actions.appendChild(save);
    body.append(title,meta,desc,actions);
    if(currentRole==='admin'&&movie.id){
     const admin=document.createElement('div');admin.className='admin-actions';
