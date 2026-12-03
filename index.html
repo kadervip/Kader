@@ -286,13 +286,25 @@ async function signOut(){
  await refreshAccount(null);setMessage('authMessage','تم تسجيل الخروج.');
 }
 async function loadMovies(){
- if(isLoading)return;isLoading=true;el('status').textContent='جاري تحميل المحتوى...';
- const {data,error}=await db.from('movies').select('*').order('created_at',{ascending:false});
- isLoading=false;
- if(error){el('status').textContent='تعذر تحميل المحتوى. '+error.message;return;}
- allMovies=data||[];
- el('status').textContent=allMovies.length?'تم تحميل المكتبة بنجاح.':'المكتبة فارغة حالياً.';
- updateAdminStats();renderMovies();
+ if(isLoading)return;
+ isLoading=true;el('status').textContent='جاري تحميل المحتوى...';
+ try{
+  const pageSize=1000,allRows=[];
+  for(let offset=0;;offset+=pageSize){
+   const {data,error}=await db.from('movies').select('*')
+    .order('created_at',{ascending:false})
+    .range(offset,offset+pageSize-1);
+   if(error)throw error;
+   const page=data||[];
+   allRows.push(...page);
+   if(page.length<pageSize)break;
+  }
+  allMovies=allRows;
+  el('status').textContent=allMovies.length?'تم تحميل المكتبة بنجاح.':'المكتبة فارغة حالياً.';
+  updateAdminStats();renderMovies();
+ }catch(error){
+  el('status').textContent='تعذر تحميل المحتوى. '+(error?.message||'خطأ غير معروف');
+ }finally{isLoading=false;}
 }
 function updateAdminStats(){
  if(currentRole!=='admin')return;
