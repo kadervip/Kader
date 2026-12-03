@@ -741,7 +741,7 @@ function renderMovies(){
   group.items.forEach(movie=>{
    const card=document.createElement('article');card.className='movie';
    const wrap=document.createElement('div');wrap.className='poster-wrap';
-   const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.fetchPriority='low';img.alt='ملصق '+(movie.title||'المحتوى');img.src=(/^https?:\\/\\//i.test(String(movie.poster_url||''))?movie.poster_url:fallbackPoster);
+   const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.fetchPriority='low';img.alt='ملصق '+(movie.title||'المحتوى');img.src=(/^https?:\/\//i.test(String(movie.poster_url||''))?movie.poster_url:fallbackPoster);
    img.onerror=()=>{img.src=fallbackPoster;};
    wrap.appendChild(img);
    const badge=document.createElement('span');badge.className='poster-badge';badge.textContent=displayCategory(getContentType(movie));wrap.appendChild(badge);
