@@ -84,7 +84,20 @@ textarea.field{min-height:95px;resize:vertical}
 
 .brand-wrap{display:flex;flex-direction:column;gap:3px}.brand-tagline{font-size:11px;color:#999;letter-spacing:.4px}
 .header-tools{display:flex;align-items:center;gap:7px}.language-label{font-size:18px}
-.language-select{min-width:112px;padding:9px 11px;border-radius:10px;border:1px solid #57491f;background:#171717;color:#f5e5a7;outline:none}
+.language-select{width:100%;padding:12px;border-radius:10px;border:1px solid #57491f;background:#171717;color:#f5e5a7;outline:none}
+.settings-button{display:flex;align-items:center;gap:8px;background:#1d1d1d;color:#f4d879;border:1px solid #57491f;padding:10px 14px}
+.settings-content{max-width:520px}.settings-intro{color:#aaa;font-size:13px;line-height:1.7;margin:-4px 0 16px}
+.settings-group{padding:14px 0;border-top:1px solid #34302a}.settings-group h3{font-size:14px;color:var(--gold2);margin:0 0 10px}
+.settings-label{display:block;color:#eee;font-size:13px;margin:0 0 8px}
+.settings-row{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:9px 0;color:#eee;font-size:13px}
+.settings-row small{display:block;color:#999;font-size:11px;margin-top:4px;line-height:1.5}
+.settings-row input[type=checkbox]{width:20px;height:20px;accent-color:var(--gold);flex:0 0 auto}
+.settings-select{width:150px;max-width:45%;padding:9px;border-radius:9px;border:1px solid #414141;background:#090909;color:#fff}
+body[data-theme="ocean"]{--gold:#55b8d5;--gold2:#a3e8f7}
+body[data-theme="ocean"] .hero{border-color:#24596b;background:radial-gradient(circle at 82% 50%,#17485a 0,#142b34 24%,#171717 63%)}
+body[data-theme="ocean"] .hero-orbit{border-color:#55b8d555}
+body[data-theme="ocean"] .hero-play{background:linear-gradient(145deg,#a3e8f7,#2786a5);box-shadow:0 12px 45px #55b8d544}
+body.reduce-motion *,body.reduce-motion *:before,body.reduce-motion *:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
 #accountInfo{display:none!important}
 .hero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:265px;overflow:hidden;padding:32px;border:1px solid #55451c;border-radius:22px;background:radial-gradient(circle at 82% 50%,#594313 0,#29200c 24%,#171717 63%);box-shadow:0 18px 50px #0008}
 .hero-copy{position:relative;z-index:1;max-width:620px}.hero-kicker{display:inline-block;margin-bottom:12px;color:#f0d779;font-size:12px;font-weight:700;letter-spacing:1px}
@@ -105,12 +118,7 @@ footer{display:flex;align-items:center;justify-content:center;gap:15px;flex-wrap
 <body>
 <header>
  <div class="brand-wrap"><div class="logo">KADER PREMIUM</div><div class="brand-tagline" data-i18n="tagline">منصتك للترفيه</div></div>
- <div class="header-tools">
-  <label class="language-label" for="languageSelect" aria-label="Language">🌐</label>
-  <select id="languageSelect" class="language-select" onchange="setLanguage(this.value)" aria-label="Choose language">
-   <option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option>
-  </select>
- </div>
+ <div class="header-tools"><button class="settings-button" onclick="openSettings()" aria-label="Settings"><span>⚙</span><span data-i18n="settingsTitle">الإعدادات</span></button></div>
 </header>
 <main>
  <section class="hero">
@@ -159,6 +167,31 @@ footer{display:flex;align-items:center;justify-content:center;gap:15px;flex-wrap
 </main>
 <footer><span>KADER PREMIUM © 2026</span><button id="accountButton" class="footer-account" onclick="openLogin()" data-i18n="account">حسابي</button><span class="footer-note" data-i18n="footerNote">استمتع بمكتبتك أينما كنت</span><span id="accountInfo" class="hidden"></span></footer>
 
+<div class="modal" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsHeading">
+ <div class="modal-content settings-content">
+  <h2 id="settingsHeading" data-i18n="settingsTitle">الإعدادات</h2>
+  <p class="settings-intro" data-i18n="settingsIntro">خصص تجربة KADER كما تحب. تُحفظ تفضيلاتك على هذا الجهاز.</p>
+  <div class="settings-group">
+   <h3 data-i18n="generalSettings">الإعدادات العامة</h3>
+   <label class="settings-label" for="languageSelect" data-i18n="languageLabel">لغة التطبيق</label>
+   <select id="languageSelect" class="language-select" onchange="setLanguage(this.value)" aria-label="Choose language">
+    <option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option>
+   </select>
+   <div class="settings-row"><div><span data-i18n="themeLabel">المظهر</span><small data-i18n="themeHint">اختر لون واجهة التطبيق</small></div><select id="themeSelect" class="settings-select" onchange="setTheme(this.value)"><option value="gold" data-i18n="themeGold">أسود وذهبي</option><option value="ocean" data-i18n="themeOcean">أزرق محيطي</option></select></div>
+  </div>
+  <div class="settings-group">
+   <h3 data-i18n="playbackSettings">إعدادات المشاهدة</h3>
+   <label class="settings-row"><span><span data-i18n="autoplayLabel">التشغيل التلقائي</span><small data-i18n="autoplayHint">تشغيل الفيديو المباشر تلقائياً عند جاهزيته</small></span><input id="autoplaySetting" type="checkbox" onchange="saveSettings()"></label>
+   <label class="settings-row"><span><span data-i18n="dataSaverLabel">توفير البيانات</span><small data-i18n="dataSaverHint">تقليل التحميل المسبق للفيديو</small></span><input id="dataSaverSetting" type="checkbox" onchange="saveSettings()"></label>
+  </div>
+  <div class="settings-group">
+   <h3 data-i18n="accessibilitySettings">إمكانية الوصول</h3>
+   <label class="settings-row"><span><span data-i18n="motionLabel">تقليل الحركة</span><small data-i18n="motionHint">إيقاف الحركات والانتقالات الزخرفية</small></span><input id="motionSetting" type="checkbox" onchange="saveSettings()"></label>
+  </div>
+  <div class="modal-actions"><button onclick="closeSettings()" data-i18n="done">تم</button><button class="secondary" onclick="resetSettings()" data-i18n="resetSettings">استعادة الافتراضي</button></div>
+  <p id="settingsMessage" role="status" style="color:#aaa;font-size:12px;line-height:1.6"></p>
+ </div>
+</div>
 <div class="modal" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
  <div class="modal-content">
   <h2 id="loginTitle">حسابي</h2>
@@ -215,13 +248,20 @@ function isSaved(movie){return movie?.id!=null&&savedMovieIds.includes(String(mo
 function toggleSaved(movie){if(movie?.id==null)return;const id=String(movie.id);savedMovieIds=isSaved(movie)?savedMovieIds.filter(x=>x!==id):[...savedMovieIds,id];localStorage.setItem('kader-my-list',JSON.stringify(savedMovieIds));renderMovies();}
 
 const LANGS={
- ar:{tagline:'منصتك للترفيه',heroKicker:'اكتشف • شاهد • استمتع',heroTitle:'كل عالم الترفيه في مكان واحد',heroText:'اكتشف الأفلام والمسلسلات والأنمي، وابحث عن قصتك القادمة واستمتع بالمشاهدة داخل KADER.',exploreNow:'اكتشف المكتبة',films:'الأفلام',series:'المسلسلات',anime:'الأنمي',animeSeries:'مسلسلات الأنمي',myList:'قائمتي',save:'＋ قائمتي',saved:'✓ في قائمتي',noSaved:'لم تضف أي محتوى إلى قائمتك بعد.',account:'حسابي',footerNote:'استمتع بمكتبتك أينما كنت',search:'ابحث عن عنوان أو تصنيف...',newest:'الأحدث أولاً',oldest:'الأقدم أولاً',byTitle:'حسب العنوان',byYear:'حسب سنة الإصدار',all:'الكل',discover:'اكتشف المحتوى',results:'نتيجة',loading:'جاري تحميل المحتوى...',loaded:'تم تحميل المكتبة بنجاح.',emptyLibrary:'المكتبة فارغة حالياً.',noResults:'لا يوجد محتوى مطابق لبحثك حالياً.',details:'التفاصيل',watch:'مشاهدة داخل KADER',unavailable:'غير متاح داخل التطبيق',accountInfo:'غير مسجل الدخول',playerTitle:'مشاهدة المحتوى',close:'إغلاق المشغّل',ready:'الفيديو جاهز للتشغيل.',categoryFilm:'الأفلام',categorySeries:'المسلسلات',categoryAnime:'الأنمي',categoryAnimeSeries:'مسلسلات الأنمي'},
- fr:{tagline:'Votre plateforme de divertissement',heroKicker:'DÉCOUVRIR • REGARDER • PROFITER',heroTitle:'Tout le divertissement au même endroit',heroText:'Découvrez des films, des séries et des animés. Trouvez votre prochain coup de cœur et regardez dans KADER.',exploreNow:'Explorer la bibliothèque',films:'Films',series:'Séries',anime:'Animés',animeSeries:'Séries animées',myList:'Ma liste',save:'＋ Ma liste',saved:'✓ Dans ma liste',noSaved:'Votre liste est encore vide.',account:'Mon compte',footerNote:'Votre bibliothèque, partout avec vous',search:'Rechercher un titre ou une catégorie...',newest:'Plus récents',oldest:'Plus anciens',byTitle:'Par titre',byYear:'Par année',all:'Tout',discover:'Découvrir',results:'résultats',loading:'Chargement du contenu...',loaded:'Bibliothèque chargée.',emptyLibrary:'La bibliothèque est vide.',noResults:'Aucun contenu ne correspond à votre recherche.',details:'Détails',watch:'Regarder dans KADER',unavailable:'Indisponible dans l’application',accountInfo:'Non connecté',playerTitle:'Lecture du contenu',close:'Fermer le lecteur',ready:'La vidéo est prête.',categoryFilm:'Films',categorySeries:'Séries',categoryAnime:'Animés',categoryAnimeSeries:'Séries animées'},
- en:{tagline:'Your entertainment platform',heroKicker:'DISCOVER • WATCH • ENJOY',heroTitle:'Your entertainment world in one place',heroText:'Explore movies, series and anime. Find your next favorite and enjoy watching inside KADER.',exploreNow:'Explore library',films:'Movies',series:'Series',anime:'Anime',animeSeries:'Anime series',myList:'My List',save:'＋ My List',saved:'✓ Saved',noSaved:'Your list is empty for now.',account:'Account',footerNote:'Your library, wherever you go',search:'Search titles or categories...',newest:'Newest first',oldest:'Oldest first',byTitle:'By title',byYear:'By release year',all:'All',discover:'Discover content',results:'results',loading:'Loading content...',loaded:'Library loaded successfully.',emptyLibrary:'The library is currently empty.',noResults:'No content matches your search.',details:'Details',watch:'Watch in KADER',unavailable:'Unavailable in the app',accountInfo:'Not signed in',playerTitle:'Now playing',close:'Close player',ready:'Video is ready to play.',categoryFilm:'Movies',categorySeries:'Series',categoryAnime:'Anime',categoryAnimeSeries:'Anime series'}
+ ar:{tagline:'منصتك للترفيه',heroKicker:'اكتشف • شاهد • استمتع',heroTitle:'كل عالم الترفيه في مكان واحد',heroText:'اكتشف الأفلام والمسلسلات والأنمي، وابحث عن قصتك القادمة واستمتع بالمشاهدة داخل KADER.',exploreNow:'اكتشف المكتبة',films:'الأفلام',series:'المسلسلات',anime:'الأنمي',animeSeries:'مسلسلات الأنمي',myList:'قائمتي',save:'＋ قائمتي',saved:'✓ في قائمتي',noSaved:'لم تضف أي محتوى إلى قائمتك بعد.',settingsSaved:'تم حفظ الإعدادات.',settingsReset:'تمت استعادة الإعدادات الافتراضية.',settingsTitle:'الإعدادات',settingsIntro:'خصص تجربة KADER كما تحب. تُحفظ تفضيلاتك على هذا الجهاز.',generalSettings:'الإعدادات العامة',languageLabel:'لغة التطبيق',themeLabel:'المظهر',themeHint:'اختر لون واجهة التطبيق',themeGold:'أسود وذهبي',themeOcean:'أزرق محيطي',playbackSettings:'إعدادات المشاهدة',autoplayLabel:'التشغيل التلقائي',autoplayHint:'تشغيل الفيديو المباشر تلقائياً عند جاهزيته',dataSaverLabel:'توفير البيانات',dataSaverHint:'تقليل التحميل المسبق للفيديو',accessibilitySettings:'إمكانية الوصول',motionLabel:'تقليل الحركة',motionHint:'إيقاف الحركات والانتقالات الزخرفية',done:'تم',resetSettings:'استعادة الافتراضي',account:'حسابي',footerNote:'استمتع بمكتبتك أينما كنت',search:'ابحث عن عنوان أو تصنيف...',newest:'الأحدث أولاً',oldest:'الأقدم أولاً',byTitle:'حسب العنوان',byYear:'حسب سنة الإصدار',all:'الكل',discover:'اكتشف المحتوى',results:'نتيجة',loading:'جاري تحميل المحتوى...',loaded:'تم تحميل المكتبة بنجاح.',emptyLibrary:'المكتبة فارغة حالياً.',noResults:'لا يوجد محتوى مطابق لبحثك حالياً.',details:'التفاصيل',watch:'مشاهدة داخل KADER',unavailable:'غير متاح داخل التطبيق',accountInfo:'غير مسجل الدخول',playerTitle:'مشاهدة المحتوى',close:'إغلاق المشغّل',ready:'الفيديو جاهز للتشغيل.',categoryFilm:'الأفلام',categorySeries:'المسلسلات',categoryAnime:'الأنمي',categoryAnimeSeries:'مسلسلات الأنمي'},
+ fr:{tagline:'Votre plateforme de divertissement',heroKicker:'DÉCOUVRIR • REGARDER • PROFITER',heroTitle:'Tout le divertissement au même endroit',heroText:'Découvrez des films, des séries et des animés. Trouvez votre prochain coup de cœur et regardez dans KADER.',exploreNow:'Explorer la bibliothèque',films:'Films',series:'Séries',anime:'Animés',animeSeries:'Séries animées',myList:'Ma liste',save:'＋ Ma liste',saved:'✓ Dans ma liste',noSaved:'Votre liste est encore vide.',settingsSaved:'Paramètres enregistrés.',settingsReset:'Paramètres réinitialisés.',settingsTitle:'Paramètres',settingsIntro:'Personnalisez KADER. Vos préférences sont enregistrées sur cet appareil.',generalSettings:'Général',languageLabel:'Langue de l’application',themeLabel:'Apparence',themeHint:'Choisissez les couleurs de l’interface',themeGold:'Noir et or',themeOcean:'Bleu océan',playbackSettings:'Lecture',autoplayLabel:'Lecture automatique',autoplayHint:'Lancer automatiquement les vidéos directes lorsqu’elles sont prêtes',dataSaverLabel:'Économie de données',dataSaverHint:'Réduire le préchargement des vidéos',accessibilitySettings:'Accessibilité',motionLabel:'Réduire les animations',motionHint:'Désactiver les animations et transitions décoratives',done:'Terminé',resetSettings:'Réinitialiser',account:'Mon compte',footerNote:'Votre bibliothèque, partout avec vous',search:'Rechercher un titre ou une catégorie...',newest:'Plus récents',oldest:'Plus anciens',byTitle:'Par titre',byYear:'Par année',all:'Tout',discover:'Découvrir',results:'résultats',loading:'Chargement du contenu...',loaded:'Bibliothèque chargée.',emptyLibrary:'La bibliothèque est vide.',noResults:'Aucun contenu ne correspond à votre recherche.',details:'Détails',watch:'Regarder dans KADER',unavailable:'Indisponible dans l’application',accountInfo:'Non connecté',playerTitle:'Lecture du contenu',close:'Fermer le lecteur',ready:'La vidéo est prête.',categoryFilm:'Films',categorySeries:'Séries',categoryAnime:'Animés',categoryAnimeSeries:'Séries animées'},
+ en:{tagline:'Your entertainment platform',heroKicker:'DISCOVER • WATCH • ENJOY',heroTitle:'Your entertainment world in one place',heroText:'Explore movies, series and anime. Find your next favorite and enjoy watching inside KADER.',exploreNow:'Explore library',films:'Movies',series:'Series',anime:'Anime',animeSeries:'Anime series',myList:'My List',save:'＋ My List',saved:'✓ Saved',noSaved:'Your list is empty for now.',settingsSaved:'Settings saved.',settingsReset:'Settings restored to defaults.',settingsTitle:'Settings',settingsIntro:'Personalize KADER. Your preferences are saved on this device.',generalSettings:'General',languageLabel:'App language',themeLabel:'Appearance',themeHint:'Choose the interface colors',themeGold:'Black and gold',themeOcean:'Ocean blue',playbackSettings:'Playback',autoplayLabel:'Autoplay',autoplayHint:'Automatically play direct videos when ready',dataSaverLabel:'Data saver',dataSaverHint:'Reduce video preloading',accessibilitySettings:'Accessibility',motionLabel:'Reduce motion',motionHint:'Disable decorative animations and transitions',done:'Done',resetSettings:'Reset to defaults',account:'Account',footerNote:'Your library, wherever you go',search:'Search titles or categories...',newest:'Newest first',oldest:'Oldest first',byTitle:'By title',byYear:'By release year',all:'All',discover:'Discover content',results:'results',loading:'Loading content...',loaded:'Library loaded successfully.',emptyLibrary:'The library is currently empty.',noResults:'No content matches your search.',details:'Details',watch:'Watch in KADER',unavailable:'Unavailable in the app',accountInfo:'Not signed in',playerTitle:'Now playing',close:'Close player',ready:'Video is ready to play.',categoryFilm:'Movies',categorySeries:'Series',categoryAnime:'Anime',categoryAnimeSeries:'Anime series'}
 };
 let currentLanguage=localStorage.getItem('kader-language')||'ar';
 function tr(key){return (LANGS[currentLanguage]||LANGS.ar)[key]||LANGS.ar[key]||key;}
 function displayCategory(value){const map={'فيلم':'categoryFilm','مسلسل':'categorySeries','أنمي':'categoryAnime','مسلسل أنمي':'categoryAnimeSeries'};return map[value]?tr(map[value]):value;}
+function openSettings(){el('settingsModal').style.display='flex';}
+function closeSettings(){el('settingsModal').style.display='none';}
+let appSettings={theme:localStorage.getItem('kader-theme')||'gold',autoplay:localStorage.getItem('kader-autoplay')==='true',dataSaver:localStorage.getItem('kader-data-saver')==='true',reduceMotion:localStorage.getItem('kader-reduce-motion')==='true'};
+function applySettings(){document.body.dataset.theme=appSettings.theme;document.body.classList.toggle('reduce-motion',appSettings.reduceMotion);el('themeSelect').value=appSettings.theme;el('autoplaySetting').checked=appSettings.autoplay;el('dataSaverSetting').checked=appSettings.dataSaver;el('motionSetting').checked=appSettings.reduceMotion;el('videoPlayer').preload=appSettings.dataSaver?'none':'metadata';}
+function saveSettings(){appSettings={theme:el('themeSelect').value,autoplay:el('autoplaySetting').checked,dataSaver:el('dataSaverSetting').checked,reduceMotion:el('motionSetting').checked};localStorage.setItem('kader-theme',appSettings.theme);localStorage.setItem('kader-autoplay',String(appSettings.autoplay));localStorage.setItem('kader-data-saver',String(appSettings.dataSaver));localStorage.setItem('kader-reduce-motion',String(appSettings.reduceMotion));applySettings();el('settingsMessage').textContent=tr('settingsSaved');}
+function setTheme(theme){appSettings.theme=theme==='ocean'?'ocean':'gold';saveSettings();}
+function resetSettings(){localStorage.removeItem('kader-theme');localStorage.removeItem('kader-autoplay');localStorage.removeItem('kader-data-saver');localStorage.removeItem('kader-reduce-motion');appSettings={theme:'gold',autoplay:false,dataSaver:false,reduceMotion:false};applySettings();setLanguage('ar');el('settingsMessage').textContent=tr('settingsReset');}
 function setLanguage(language){
  currentLanguage=LANGS[language]?language:'ar';localStorage.setItem('kader-language',currentLanguage);
  const rtl=currentLanguage==='ar';document.documentElement.lang=currentLanguage;document.documentElement.dir=rtl?'rtl':'ltr';
@@ -287,7 +327,7 @@ function openWatch(movie){
   playerMessage('يعمل المشغّل داخل KADER. اضغط تشغيل إذا لم يبدأ تلقائياً.');
  }else if(direct){
   frame.src='about:blank';frame.classList.add('hidden');video.classList.remove('hidden');
-  video.muted=false;video.volume=1;video.controls=true;
+  video.muted=false;video.volume=1;video.controls=true;video.preload=appSettings.dataSaver?'none':'metadata';
   if(isHlsUrl(url)){
    const nativeHls=video.canPlayType('application/vnd.apple.mpegurl')||video.canPlayType('application/x-mpegURL');
    if(nativeHls){
@@ -344,7 +384,8 @@ el('videoPlayer').addEventListener('loadedmetadata',()=>{
  const hasAudioTracks=video.audioTracks&&video.audioTracks.length>0;
  playerMessage('تم تحميل الفيديو. إذا لم تسمع صوتاً، فقد لا يحتوي الملف على مسار صوت؛ المشغّل لا يستطيع إضافة صوت غير موجود في الملف.');
 });
-el('videoPlayer').addEventListener('canplay',()=>playerMessage('الفيديو جاهز للتشغيل.'));
+el('videoPlayer').addEventListener('canplay',()=>{playerMessage('الفيديو جاهز للتشغيل.');if(appSettings.autoplay&&!el('videoPlayer').dataset.autoplayAttempted){el('videoPlayer').dataset.autoplayAttempted='1';el('videoPlayer').play().catch(()=>playerMessage('اضغط تشغيل لبدء الفيديو.'));}});
+el('videoPlayer').addEventListener('emptied',()=>{delete el('videoPlayer').dataset.autoplayAttempted;});
 el('videoPlayer').addEventListener('playing',()=>playerMessage('يعمل الفيديو. تأكد من مستوى صوت الجهاز والمشغّل.'));
 el('videoPlayer').addEventListener('waiting',()=>playerMessage('جارٍ تحميل المزيد من الفيديو...'));
 el('videoPlayer').addEventListener('error',()=>{
@@ -591,7 +632,7 @@ function showAdminLibrary(){
 document.querySelectorAll('.modal').forEach(modal=>modal.addEventListener('click',e=>{if(e.target===modal)modal.style.display='none';}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePlayer();document.querySelectorAll('.modal').forEach(m=>m.style.display='none');}});
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('Service worker:',err)));
-document.addEventListener('DOMContentLoaded',()=>setLanguage(currentLanguage));
+document.addEventListener('DOMContentLoaded',()=>{setLanguage(currentLanguage);applySettings();});
 db.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>refreshAccount(session),0);});
 (async()=>{const {data,error}=await db.auth.getSession();if(error)console.warn(error.message);await refreshAccount(data?.session||null);await loadMovies();})();
 </script>
