@@ -285,6 +285,16 @@ footer{gap:18px;padding:28px 16px;background:#0d0b19}
  .movie,.poster-wrap img,.quick-categories button{transition:none}
 }
 
+
+.admin-settings-group{margin-top:14px;padding:16px;border:1px solid #8b5cf6aa;border-radius:16px;background:linear-gradient(135deg,#281b45,#101c30)}
+.admin-settings-group h3{color:#ffe8a3}
+.admin-settings-note{color:#c5badb;font-size:12px;line-height:1.7;margin:0 0 12px}
+#adminPanel{margin:0;padding:0;border:0;background:transparent;box-shadow:none}
+#adminPanel h2{font-size:17px}
+#adminPanel .admin-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#adminPanel .admin-tools button{min-width:0;padding:10px 7px;font-size:12px}
+#adminPanel #adminStats{font-size:12px;line-height:1.7}
+
 </style>
 </head>
 <body>
@@ -309,17 +319,7 @@ footer{gap:18px;padding:28px 16px;background:#0d0b19}
   <button onclick="showCategory('أنمي',document.querySelector('[data-category=&quot;أنمي&quot;]'))"><span>🍥</span><b data-i18n="anime">الأنمي</b></button>
   <button onclick="showCategory('مسلسل أنمي',document.querySelector('[data-category=&quot;مسلسل أنمي&quot;]'))"><span>✨</span><b data-i18n="animeSeries">مسلسلات الأنمي</b></button>
  </section>
- <section id="adminPanel">
-  <h2>لوحة المشرف <span class="pill">ADMIN • VIP</span></h2>
-  <p style="color:#bbb;font-size:13px;line-height:1.7;margin:0">إدارة محتوى المكتبة. عمليات الحفظ والتعديل والحذف محمية بصلاحيات قاعدة البيانات.</p>
-  <div class="admin-tools">
-   <button onclick="openAddMovie()">＋ إضافة محتوى</button>
-   <button class="secondary" onclick="loadMovies()">↻ تحديث المكتبة</button>
-   <button class="secondary" onclick="showAdminLibrary()">إدارة المكتبة</button>
-   <button class="secondary" onclick="fillMissingPosters()">🖼️ جلب الأغلفة الناقصة</button>
-  </div>
-  <p id="adminStats"></p>
- </section>
+
  <div class="toolbar">
   <div class="search-wrap"><span>⌕</span><input class="search" id="search" placeholder="ابحث عن عنوان أو تصنيف..." oninput="renderMovies()" aria-label="البحث عن المحتوى"></div>
   <select class="sort" id="sortOrder" onchange="renderMovies()" aria-label="ترتيب المحتوى">
@@ -361,6 +361,21 @@ footer{gap:18px;padding:28px 16px;background:#0d0b19}
   <div class="settings-group">
    <h3 data-i18n="accessibilitySettings">إمكانية الوصول</h3>
    <label class="settings-row"><span><span data-i18n="motionLabel">تقليل الحركة</span><small data-i18n="motionHint">إيقاف الحركات والانتقالات الزخرفية</small></span><input id="motionSetting" type="checkbox" onchange="saveSettings()"></label>
+  </div>
+  <div class="settings-group admin-settings-group">
+   <h3>إدارة التطبيق</h3>
+   <p class="admin-settings-note">منطقة خاصة بالمشرف، لا تظهر إلا بعد تسجيل الدخول بحساب يحمل صلاحية ADMIN.</p>
+   <section id="adminPanel">
+    <h2>لوحة المشرف <span class="pill">ADMIN • VIP</span></h2>
+    <p style="color:#bbb;font-size:13px;line-height:1.7;margin:0">إدارة محتوى المكتبة. عمليات الحفظ والتعديل والحذف محمية بصلاحيات قاعدة البيانات.</p>
+    <div class="admin-tools">
+     <button onclick="openAddMovie()">＋ إضافة محتوى</button>
+     <button class="secondary" onclick="loadMovies()">↻ تحديث المكتبة</button>
+     <button class="secondary" onclick="showAdminLibrary()">إدارة المكتبة</button>
+     <button class="secondary" onclick="fillMissingPosters()">🖼️ جلب الأغلفة الناقصة</button>
+    </div>
+    <p id="adminStats"></p>
+   </section>
   </div>
   <div class="modal-actions"><button onclick="closeSettings()" data-i18n="done">تم</button><button class="secondary" onclick="resetSettings()" data-i18n="resetSettings">استعادة الافتراضي</button></div>
   <p id="settingsMessage" role="status" style="color:#aaa;font-size:12px;line-height:1.6"></p>
