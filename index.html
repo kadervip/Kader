@@ -186,7 +186,7 @@ function getWatchUrl(movie){
 }
 function getEmbedUrl(raw){
  try{
-  const u=new URL(raw),host=u.hostname.toLowerCase().replace(/^www\\./,'');
+  const u=new URL(raw),host=u.hostname.toLowerCase().replace(/^www\./,'');
   if(host==='youtu.be'){const id=u.pathname.split('/').filter(Boolean)[0];return id?'https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id):'';}
   if(host==='youtube.com'||host==='m.youtube.com'){
    let id=u.searchParams.get('v');
@@ -195,7 +195,7 @@ function getEmbedUrl(raw){
   }
   if(host==='vimeo.com'||host==='player.vimeo.com'){
    const id=u.pathname.split('/').filter(Boolean).pop();
-   return /^\\d+$/.test(id||'')?'https://player.vimeo.com/video/'+id:'';
+   return /^\d+$/.test(id||'')?'https://player.vimeo.com/video/'+id:'';
   }
  }catch{}
  return '';
@@ -208,7 +208,7 @@ function openWatch(movie){
  el('playerTitle').textContent=movie.title||'مشاهدة المحتوى';
  const embed=getEmbedUrl(url);
  if(embed){frame.src=embed;frame.classList.remove('hidden');}
- else if(/\\.(mp4|webm|ogg|m3u8)(?:$|[?#])/i.test(url)){video.src=url;video.classList.remove('hidden');video.load();}
+ else if(/\.(mp4|webm|ogg|m3u8)(?:$|[?#])/i.test(url)){video.src=url;video.classList.remove('hidden');video.load();}
  else{alert('الرابط غير مدعوم داخل المشغّل. استخدم MP4 أو WebM أو رابط YouTube أو Vimeo قابل للتضمين.');return;}
  el('playerModal').style.display='flex';
 }
