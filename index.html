@@ -5,12 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090909">
 <link rel="manifest" href="./manifest.webmanifest">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://macxhojwuhgvnzeykkge.supabase.co" crossorigin>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="description" content="KADER PREMIUM — مكتبتك للأفلام والمسلسلات والأنمي">
 <title>KADER PREMIUM</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest" defer></script>
 <style>
 :root{--bg:#090909;--panel:#151515;--panel2:#1d1d1d;--gold:#d4af37;--gold2:#f0d779;--muted:#aaa;--line:#303030;--danger:#a93636}
 *{box-sizing:border-box}
@@ -311,6 +313,11 @@ button:focus-visible,.search:focus-visible,.field:focus-visible,select:focus-vis
 @media(max-width:560px){.splash-k{font-size:clamp(135px,42vw,190px)}.splash-music-button{margin-top:12px}.hero-art{pointer-events:none}}
 @media(prefers-reduced-motion:reduce){.splash-glow{animation:none}.splash-screen,.splash-k,.splash-name,.splash-caption{transition:none;animation:none}}
 
+
+.load-more{display:block;margin:24px auto 8px;min-width:170px;padding:13px 24px;border-radius:30px;background:linear-gradient(110deg,#ffd166,#f6a6d7 55%,#8b5cf6);color:#100b20}
+.load-more.hidden{display:none!important}
+.movie img{content-visibility:auto}
+@media(prefers-reduced-motion:reduce){.movie:hover,button:hover{transform:none}}
 </style>
 </head>
 <body>
@@ -337,8 +344,8 @@ button:focus-visible,.search:focus-visible,.field:focus-visible,select:focus-vis
  </section>
 
  <div class="toolbar">
-  <div class="search-wrap"><span>⌕</span><input class="search" id="search" placeholder="ابحث عن عنوان أو تصنيف..." oninput="renderMovies()" aria-label="البحث عن المحتوى"></div>
-  <select class="sort" id="sortOrder" onchange="renderMovies()" aria-label="ترتيب المحتوى">
+  <div class="search-wrap"><span>⌕</span><input class="search" id="search" placeholder="ابحث عن عنوان أو تصنيف..." oninput="visibleMovieLimit=60;renderMovies()" aria-label="البحث عن المحتوى"></div>
+  <select class="sort" id="sortOrder" onchange="visibleMovieLimit=60;renderMovies()" aria-label="ترتيب المحتوى">
    <option value="newest">الأحدث أولاً</option><option value="oldest">الأقدم أولاً</option><option value="title">حسب العنوان</option><option value="year">حسب سنة الإصدار</option>
   </select>
  </div>
@@ -353,6 +360,7 @@ button:focus-visible,.search:focus-visible,.field:focus-visible,select:focus-vis
  <div class="section-head"><h2 id="sectionTitle">اكتشف المحتوى</h2><span id="resultCount" style="font-size:12px;color:#999"></span></div>
  <div id="status" role="status">جاري تحميل المحتوى...</div>
  <section class="grid" id="movies" aria-live="polite"></section>
+ <button id="loadMoreButton" class="load-more hidden" type="button" onclick="loadMoreMovies()">عرض المزيد</button>
 </main>
 <footer><span>KADER PREMIUM © 2026</span><button id="accountButton" class="footer-account" onclick="openLogin()" data-i18n="account">حسابي</button><span class="footer-note" data-i18n="footerNote">استمتع بمكتبتك أينما كنت</span><span id="accountInfo" class="hidden"></span></footer>
 
@@ -447,7 +455,8 @@ button:focus-visible,.search:focus-visible,.field:focus-visible,select:focus-vis
 const SUPABASE_URL = "https://macxhojwuhgvnzeykkge.supabase.co";
 const SUPABASE_KEY = "sb_publishable_BBRRrq7kd-HtTWIuxUMOiw_InzdG6M4";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-let allMovies=[], category='all', currentUser=null, currentRole=null, editingMovieId=null, isLoading=false;
+let allMovies=[], category='all', currentUser=null, currentRole=null, editingMovieId=null, isLoading=false, visibleMovieLimit=60;
+const MOVIES_PER_PAGE=60;
 let savedMovieIds=JSON.parse(localStorage.getItem('kader-my-list')||'[]').map(String);
 function isSaved(movie){return movie?.id!=null&&savedMovieIds.includes(String(movie.id));}
 function toggleSaved(movie){if(movie?.id==null)return;const id=String(movie.id);savedMovieIds=isSaved(movie)?savedMovieIds.filter(x=>x!==id):[...savedMovieIds,id];localStorage.setItem('kader-my-list',JSON.stringify(savedMovieIds));renderMovies();}
@@ -612,7 +621,7 @@ function closeLogin(){el('loginModal').style.display='none';}
 function closeMovieModal(){el('movieModal').style.display='none';}
 function closeDetail(){el('detailModal').style.display='none';}
 function showCategory(value,button){
- category=value;
+ category=value;visibleMovieLimit=MOVIES_PER_PAGE;
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b===button));
  el('sectionTitle').textContent=value==='all'?tr('discover'):value==='saved'?tr('myList'):displayCategory(value);
  renderMovies();
@@ -664,9 +673,10 @@ async function loadMovies(){
  if(isLoading)return;
  isLoading=true;el('status').textContent=tr('loading');
  try{
-  const pageSize=1000,allRows=[];
+  const pageSize=500,allRows=[];
+  const fields='id,title,description,poster_url,video_url,language,country,category,is_published,genre,release_year,watch_url';
   for(let offset=0;;offset+=pageSize){
-   const {data,error}=await db.from('movies').select('*')
+   const {data,error}=await db.from('movies').select(fields)
     .order('created_at',{ascending:false})
     .range(offset,offset+pageSize-1);
    if(error)throw error;
@@ -675,6 +685,7 @@ async function loadMovies(){
    if(page.length<pageSize)break;
   }
   allMovies=allRows;
+  visibleMovieLimit=MOVIES_PER_PAGE;
   el('status').textContent=allMovies.length?tr('loaded'):tr('emptyLibrary');
   updateAdminStats();renderMovies();
  }catch(error){
@@ -685,6 +696,10 @@ function updateAdminStats(){
  if(currentRole!=='admin')return;
  const count=k=>allMovies.filter(m=>getContentType(m)===k).length;
  el('adminStats').textContent='إجمالي المحتوى: '+allMovies.length+' • أفلام: '+count('فيلم')+' • مسلسلات: '+count('مسلسل')+' • أنمي: '+count('أنمي')+' • مسلسلات أنمي: '+count('مسلسل أنمي');
+}
+function loadMoreMovies(){
+ visibleMovieLimit+=MOVIES_PER_PAGE;
+ renderMovies();
 }
 function renderMovies(){
  const container=el('movies');if(!container)return;
@@ -702,25 +717,31 @@ function renderMovies(){
   return list;
  };
  rows=sortRows(rows);
+ const visibleRows=rows.slice(0,visibleMovieLimit);
  el('resultCount').textContent=rows.length+' '+tr('results');
  container.innerHTML='';
  container.style.display=category==='all'?'block':'grid';
+ const more=el('loadMoreButton');
+ if(more){
+  more.classList.toggle('hidden',rows.length<=visibleRows.length);
+  more.textContent=currentLanguage==='fr'?'Charger plus':currentLanguage==='en'?'Load more':'عرض المزيد';
+ }
  if(!rows.length){container.innerHTML='<div class="empty">'+(category==='saved'?tr('noSaved'):tr('noResults'))+'</div>';return;}
- const groups=category==='all'?['فيلم','مسلسل','أنمي','مسلسل أنمي'].map(type=>({type,items:rows.filter(m=>getContentType(m)===type)})).filter(g=>g.items.length):[{type:category,items:rows}];
+ const groups=category==='all'?['فيلم','مسلسل','أنمي','مسلسل أنمي'].map(type=>({type,items:visibleRows.filter(m=>getContentType(m)===type),total:rows.filter(m=>getContentType(m)===type).length})).filter(g=>g.items.length):[{type:category,items:visibleRows,total:rows.length}];
  groups.forEach(group=>{
   let target=container;
   if(category==='all'){
    const section=document.createElement('section');section.className='catalog-section';
    const heading=document.createElement('h2');heading.className='catalog-section-title';
    const label=document.createElement('span');label.textContent=(group.type==='فيلم'?'🎬 ':group.type==='مسلسل'?'📺 ':group.type==='مسلسل أنمي'?'🍥 ':'🍥 ')+displayCategory(group.type);
-   const count=document.createElement('small');count.textContent=group.items.length+' عنصر';
+   const count=document.createElement('small');count.textContent=group.total+' عنصر';
    heading.append(label,count);section.appendChild(heading);
    target=document.createElement('div');target.className='grid';section.appendChild(target);container.appendChild(section);
   }
   group.items.forEach(movie=>{
    const card=document.createElement('article');card.className='movie';
    const wrap=document.createElement('div');wrap.className='poster-wrap';
-   const img=document.createElement('img');img.loading='lazy';img.alt='ملصق '+(movie.title||'المحتوى');img.src=(/^https?:\/\//i.test(String(movie.poster_url||''))?movie.poster_url:fallbackPoster);
+   const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.fetchPriority='low';img.alt='ملصق '+(movie.title||'المحتوى');img.src=(/^https?:\\/\\//i.test(String(movie.poster_url||''))?movie.poster_url:fallbackPoster);
    img.onerror=()=>{img.src=fallbackPoster;};
    wrap.appendChild(img);
    const badge=document.createElement('span');badge.className='poster-badge';badge.textContent=displayCategory(getContentType(movie));wrap.appendChild(badge);
@@ -841,6 +862,7 @@ async function fillMissingPosters(){
 }
 function showAdminLibrary(){
  if(currentRole!=='admin')return;
+ visibleMovieLimit=MOVIES_PER_PAGE;
  el('search').value='';category='all';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.category==='all'));
  renderMovies();el('movies').scrollIntoView({behavior:'smooth',block:'start'});
 }
@@ -911,7 +933,7 @@ function beginKaderIntro(){
  const splash=el('splashScreen');
  tryKaderIntroAudio();
  armKaderAudioFallback();
- if(splash)setTimeout(()=>splash.classList.add('hide'),9000);
+ if(splash)setTimeout(()=>splash.classList.add('hide'),5200);
 }
 document.addEventListener('DOMContentLoaded',beginKaderIntro,{once:true});
 window.addEventListener('pageshow',()=>{
