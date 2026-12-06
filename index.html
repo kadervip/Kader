@@ -421,6 +421,14 @@ body.tv-mode .field,body.tv-mode input,body.tv-mode select{font-size:19px;min-he
      <button class="secondary" onclick="updateVerifiedPosters()">🖼️ تصحيح أغلفة المكتبة</button>
      <button id="auditButton" class="secondary" onclick="auditLibrary()">✓ فحص المكتبة</button>
     </div>
+    <div class="settings-group" style="margin-top:14px">
+     <h3>إنشاء كود تفعيل</h3>
+     <input class="field" id="newActivationCode" maxlength="80" placeholder="مثال: KADER-XXXX-2026">
+     <select class="field" id="newActivationPlan"><option value="PREMIUM">PREMIUM</option><option value="VIP">VIP</option></select>
+     <input class="field" id="newActivationDays" type="number" min="1" max="3650" value="30" placeholder="المدة بالأيام">
+     <button class="secondary" style="width:100%" onclick="createActivationCode()">إنشاء الكود</button>
+     <p id="createCodeMessage" role="status"></p>
+    </div>
     <p id="adminStats"></p>
    </section>
   </div>
@@ -436,6 +444,13 @@ body.tv-mode .field,body.tv-mode input,body.tv-mode select{font-size:19px;min-he
   <button id="signInButton" style="width:100%" onclick="signIn()">دخول</button>
   <div class="modal-actions"><button class="secondary" onclick="signUp()">إنشاء حساب</button><button class="secondary" onclick="resetPassword()">استعادة كلمة المرور</button></div>
   <button class="secondary hidden" id="signOutButton" style="width:100%" onclick="signOut()">تسجيل الخروج</button>
+  <section id="subscriptionPanel" class="settings-group hidden" style="margin-top:14px">
+   <h3>اشتراك KADER</h3>
+   <p id="subscriptionInfo" style="color:#bbb;font-size:13px">الباقة: FREE</p>
+   <input class="field" id="activationCodeInput" maxlength="80" placeholder="أدخل كود التفعيل">
+   <button id="redeemCodeButton" style="width:100%" onclick="redeemActivationCode()">تفعيل الكود</button>
+   <p id="activationMessage" role="status"></p>
+  </section>
   <button class="secondary" style="width:100%" onclick="closeLogin()">إغلاق</button>
   <p id="authMessage" role="status"></p>
  </div>
@@ -683,10 +698,49 @@ async function refreshAccount(session){
  const info=el('accountInfo');
  el('adminPanel').style.display=currentRole==='admin'?'block':'none';
  el('signOutButton').classList.toggle('hidden',!currentUser);
+ el('subscriptionPanel').classList.toggle('hidden',!currentUser);
  if(currentUser){
   info.innerHTML=escapeHtml(currentUser.email||'حساب مسجل')+(currentRole==='admin'?' <span class="pill">ADMIN • VIP</span>':currentRole==='vip'?' <span class="pill">VIP</span>':'');
- }else info.textContent='غير مسجل الدخول';
+  await refreshSubscription();
+ }else{
+  info.textContent='غير مسجل الدخول';
+  el('subscriptionInfo').textContent='الباقة: FREE';
+ }
  renderMovies();
+}
+async function refreshSubscription(){
+ if(!currentUser)return;
+ const {data,error}=await db.from('kader_subscriptions').select('plan,expires_at').eq('user_id',currentUser.id).maybeSingle();
+ if(error){console.warn('Subscription lookup failed:',error.message);el('subscriptionInfo').textContent='الباقة: FREE';return;}
+ const plan=data?.plan||'FREE';
+ if(!data?.expires_at){el('subscriptionInfo').textContent='الباقة: '+plan;return;}
+ const expiry=new Date(data.expires_at);
+ if(expiry<=new Date()){el('subscriptionInfo').textContent='الباقة: FREE — انتهى الاشتراك';return;}
+ el('subscriptionInfo').textContent='الباقة: '+plan+' — ينتهي في '+expiry.toLocaleDateString(document.documentElement.lang==='fr'?'fr-FR':'ar-DZ');
+}
+async function redeemActivationCode(){
+ if(!currentUser){setMessage('activationMessage','سجّل الدخول أولاً.');return;}
+ const code=el('activationCodeInput').value.trim();
+ if(!code){setMessage('activationMessage','أدخل كود التفعيل.');return;}
+ const button=el('redeemCodeButton');button.disabled=true;
+ setMessage('activationMessage','جارٍ التحقق من الكود...');
+ const {data,error}=await db.rpc('kader_redeem_activation_code',{p_code:code});
+ button.disabled=false;
+ if(error){const messages={invalid_code:'الكود غير صحيح.',code_already_used:'هذا الكود استُعمل من قبل.',login_required:'سجّل الدخول أولاً.',code_required:'أدخل كود التفعيل.'};setMessage('activationMessage',messages[error.message]||'تعذر تفعيل الكود. تأكد من تشغيل ملف SQL في Supabase.');return;}
+ el('activationCodeInput').value='';
+ setMessage('activationMessage','تم تفعيل '+(data?.plan||'الاشتراك')+' بنجاح.');
+ await refreshSubscription();
+}
+async function createActivationCode(){
+ if(currentRole!=='admin'){setMessage('createCodeMessage','هذه الخاصية للمشرف فقط.');return;}
+ const code=el('newActivationCode').value.trim();
+ const plan=el('newActivationPlan').value;
+ const days=Number(el('newActivationDays').value||30);
+ if(!code){setMessage('createCodeMessage','أدخل كوداً جديداً.');return;}
+ const {data,error}=await db.rpc('kader_create_activation_code',{p_code:code,p_plan:plan,p_duration_days:days});
+ if(error){const messages={admin_only:'هذه الخاصية للمشرف فقط.',code_already_exists:'هذا الكود موجود من قبل.',invalid_code_length:'يجب أن يكون طول الكود بين 8 و80 حرفاً.',invalid_plan:'نوع الاشتراك غير صالح.',invalid_duration:'مدة الاشتراك غير صالحة.'};setMessage('createCodeMessage',messages[error.message]||'تعذر إنشاء الكود. تأكد من تشغيل ملف SQL في Supabase.');return;}
+ el('newActivationCode').value='';
+ setMessage('createCodeMessage','تم إنشاء كود '+data.code+' — '+data.plan+' لمدة '+data.duration_days+' يوم.');
 }
 async function signIn(){
  const email=el('email').value.trim(),password=el('password').value;
