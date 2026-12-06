@@ -1,4 +1,4 @@
-const CACHE_NAME = "kader-shell-v17";
+const CACHE_NAME = "kader-shell-v18";
 const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./assets/kader-icon.svg"];
 
 self.addEventListener("install", event => {
