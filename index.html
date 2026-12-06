@@ -560,18 +560,23 @@ function openWatch(movie){
     video.src=url;
     playerMessage('يتم تشغيل بث HLS باستخدام مشغّل الجهاز.');
    }else if(window.Hls&&window.Hls.isSupported()){
+    const recovery={network:0,media:0};
     window.kaderHls=new Hls({enableWorker:true,lowLatencyMode:false});
     window.kaderHls.on(Hls.Events.ERROR,(_event,data)=>{
      if(!data.fatal)return;
-     if(data.type===Hls.ErrorTypes.NETWORK_ERROR){
-      playerMessage('انقطع الاتصال بمصدر الفيديو. جارٍ محاولة إعادة الاتصال...');
-      try{window.kaderHls.startLoad();}catch{}
-     }else if(data.type===Hls.ErrorTypes.MEDIA_ERROR){
-      playerMessage('حدث خطأ في فك ترميز الصوت أو الفيديو. جارٍ محاولة إصلاحه...');
-      try{window.kaderHls.recoverMediaError();}catch{}
+     const player=window.kaderHls;
+     if(!player)return;
+     if(data.type===Hls.ErrorTypes.NETWORK_ERROR&&recovery.network<2){
+      recovery.network++;
+      playerMessage('انقطع الاتصال بمصدر الفيديو. محاولة إعادة الاتصال ('+recovery.network+'/2)...');
+      try{player.startLoad();}catch{playerMessage('تعذر إعادة الاتصال بمصدر الفيديو.');}
+     }else if(data.type===Hls.ErrorTypes.MEDIA_ERROR&&recovery.media<1){
+      recovery.media++;
+      playerMessage('حدث خطأ في فك ترميز الصوت أو الفيديو. محاولة إصلاح واحدة...');
+      try{player.recoverMediaError();}catch{playerMessage('تعذر إصلاح بث الفيديو.');}
      }else{
-      playerMessage('تعذر تشغيل بث HLS. تحقق من الرابط أو توافق الترميز.');
-      window.kaderHls.destroy();window.kaderHls=null;
+      playerMessage('توقف بث HLS بعد فشل محاولات الاسترداد. تحقق من الرابط أو الترميز أو اتصال الإنترنت.');
+      player.destroy();if(window.kaderHls===player)window.kaderHls=null;
      }
     });
     window.kaderHls.loadSource(url);window.kaderHls.attachMedia(video);
