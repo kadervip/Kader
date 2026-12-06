@@ -1,0 +1,37 @@
+# KADER platform delivery plan
+
+KADER's current web application remains the shared product and Supabase backend. This repository now includes a Capacitor build scaffold for Android and iOS packaging.
+
+## Build the shared web bundle
+
+```sh
+npm install
+npm run build
+```
+
+## Generate native phone projects
+
+```sh
+npx cap add android
+npx cap add ios
+npm run cap:sync
+```
+
+Open the generated projects with Android Studio or Xcode. Android APK/AAB signing, store listing, privacy disclosures and device testing are separate release steps. iOS distribution requires Xcode on macOS and Apple Developer account access.
+
+## Television support
+
+- Android TV / Google TV: requires a dedicated Android TV launcher/Leanback manifest, D-pad focus testing, TV launcher artwork and a signed TV build. The web TV mode is an initial remote-navigation layer, not a published Android TV package.
+- Samsung Tizen: package and test a Tizen web application using Samsung's TV SDK and its remote-control APIs; publish through Samsung's developer process.
+- LG webOS: package and test a webOS TV application using the webOS TV SDK and Magic Remote/keyboard events; publish through LG's developer process.
+- Apple TV: requires a native tvOS target and tvOS-specific navigation/player integration; the iOS PWA is not an Apple TV app.
+- Other smart TVs: use the browser version only where the television browser supports the required modern web APIs and video formats.
+
+## Release requirements
+
+1. Test sign-in, session persistence, content browsing and account security on each platform.
+2. Verify playback only with media that KADER is authorized to distribute or embed. Browser/device codec support and DRM requirements vary.
+3. Add platform-specific privacy disclosures, age/content ratings, store assets and support information.
+4. Test on physical devices and remote controls before claiming compatibility.
+
+No APK, IPA, Tizen package, webOS package or tvOS binary is produced by this repository scaffold alone.
