@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090909">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./assets/kader-icon.svg">
+<link rel="apple-touch-icon" href="./assets/kader-icon.svg">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://macxhojwuhgvnzeykkge.supabase.co" crossorigin>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="KADER PREMIUM — مكتبتك للأفلام والمسلسلات والأنمي">
+<title>KADER PREMIUM</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest" defer></script>
+<style>
+:root{--bg:#090909;--panel:#151515;--panel2:#1d1d1d;--gold:#d4af37;--gold2:#f0d779;--muted:#aaa;--line:#303030;--danger:#a93636}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at top,#19160c 0,var(--bg) 44%);color:#f7f7f7;font-family:Arial,Tahoma,sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit}
+button{border:0;border-radius:10px;padding:11px 15px;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#111;font-weight:700;cursor:pointer;transition:transform .15s,filter .15s}
+button:hover{filter:brightness(1.08);transform:translateY(-1px)}
+button:disabled{opacity:.55;cursor:not-allowed;transform:none}
+button.secondary{background:#252525;color:#eee;border:1px solid #444}
+button.danger{background:#742b2b;color:#fff}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(16px,calc((100% - 1180px)/2));background:#090909ed;border-bottom:1px solid #292929;backdrop-filter:blur(12px)}
+.logo{font-size:22px;font-weight:900;letter-spacing:1px;color:var(--gold)}
+#accountInfo{font-size:12px;color:var(--muted);margin-top:5px;overflow-wrap:anywhere}
+.pill{display:inline-block;background:var(--gold);color:#111;border-radius:30px;padding:4px 9px;font-size:10px;font-weight:800;margin-inline-start:6px}
+main{max-width:1180px;margin:auto;padding:22px 16px 50px}
+.hero{padding:27px 22px;border:1px solid #4c3e17;border-radius:20px;background:linear-gradient(110deg,#241d0b,#171717 65%);box-shadow:0 15px 40px #0006}
+.hero h1{margin:0 0 9px;color:var(--gold2);font-size:clamp(24px,5vw,38px)}
+.hero p{margin:0;color:#c5c5c5;line-height:1.8}
+.toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin:22px 0 14px}
+.search-wrap{position:relative}
+.search-wrap span{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:#888}
+.search{width:100%;padding:14px 42px 14px 14px;border-radius:12px;border:1px solid #414141;background:#171717;color:#fff;outline:none}
+.search:focus,.field:focus{border-color:var(--gold);box-shadow:0 0 0 3px #d4af3722}
+.sort{min-width:135px;padding:12px;border-radius:12px;border:1px solid #414141;background:#171717;color:#fff}
+nav{display:flex;gap:8px;overflow-x:auto;padding:3px 0 14px;scrollbar-width:thin}
+nav button{white-space:nowrap;background:#222;color:#ddd;border:1px solid #383838}
+nav button.active{background:var(--gold);color:#111;border-color:var(--gold)}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0}
+.section-head h2{margin:0;color:var(--gold2);font-size:20px}
+#status{font-size:13px;color:var(--muted);padding:8px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.catalog-section{margin:18px 0 28px}.catalog-section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding-bottom:9px;border-bottom:1px solid #40371f;color:var(--gold2);font-size:19px}.catalog-section-title small{font-size:12px;color:#999;font-weight:400}.catalog-section .grid{margin:0}
+.movie{min-width:0;overflow:hidden;border:1px solid #303030;border-radius:14px;background:linear-gradient(180deg,#1b1b1b,#111);transition:border-color .2s,transform .2s}
+.movie:hover{border-color:#8c7228;transform:translateY(-3px)}
+.poster-wrap{position:relative;background:#222;aspect-ratio:2/3;overflow:hidden}
+.poster-wrap img{display:block;width:100%;height:100%;object-fit:cover}
+.poster-fallback{display:none;position:absolute;inset:0;align-items:center;justify-content:center;color:#a58a3a;font-size:15px;text-align:center;padding:12px;background:linear-gradient(145deg,#292929,#111)}
+.movie-body{padding:11px}
+.movie h3{font-size:15px;line-height:1.5;margin:0 0 7px;overflow-wrap:anywhere}
+.meta{color:var(--gold2);font-size:11px;margin-bottom:8px}
+.description{color:#aaa;font-size:12px;line-height:1.65;margin:0 0 10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.movie-actions{display:flex;gap:7px;flex-wrap:wrap}
+.movie-actions button{flex:1;padding:9px 7px;font-size:12px;min-width:70px}.movie-actions button.save-toggle{background:#242424;color:#f0d779;border:1px solid #51451f;flex:0 0 auto;min-width:42px}.movie-actions button.save-toggle.is-saved{background:#4a3b13;color:#ffe99a;border-color:#b18a28}.movie{box-shadow:0 8px 24px #0003}.poster-wrap:after{content:'';position:absolute;inset:45% 0 0;background:linear-gradient(transparent,#0009);pointer-events:none}.poster-badge{position:absolute;z-index:1;top:9px;right:9px;padding:5px 8px;border-radius:20px;background:#090909d9;color:#f4d879;font-size:10px;border:1px solid #d4af3744}.catalog-section{scroll-margin-top:85px}nav{scrollbar-width:none}nav::-webkit-scrollbar{display:none}.section-head{padding-bottom:10px;border-bottom:1px solid #302817}
+.admin-actions{display:flex;gap:6px;margin-top:8px}
+.admin-actions button{flex:1;padding:8px 5px;font-size:11px}
+#adminPanel{display:none;margin:20px 0;padding:17px;border:1px solid #806821;border-radius:16px;background:linear-gradient(130deg,#211b0b,#151515 70%)}
+#adminPanel h2{color:var(--gold2);font-size:18px;margin:0 0 8px}
+.admin-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.admin-tools button{flex:1;min-width:130px}
+#adminStats{color:#bbb;font-size:12px;line-height:1.8;margin:12px 0 0}
+.empty{grid-column:1/-1;text-align:center;color:#aaa;padding:35px 12px;border:1px dashed #444;border-radius:14px}
+footer{text-align:center;color:#777;padding:28px 12px;border-top:1px solid #252525}
+.modal{display:none;position:fixed;inset:0;z-index:20;background:#000d;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.modal-content{width:100%;max-width:470px;max-height:92vh;overflow:auto;background:#171717;border:1px solid #806821;border-radius:17px;padding:20px;box-shadow:0 20px 70px #000b}
+.modal-content h2{color:var(--gold2);margin:0 0 14px;font-size:21px}
+.field{display:block;width:100%;margin:10px 0;padding:13px;border-radius:9px;border:1px solid #414141;background:#090909;color:#fff;outline:none}
+textarea.field{min-height:95px;resize:vertical}
+ .player-content{width:100%;max-width:900px;background:#111;border:1px solid #806821;border-radius:16px;padding:14px}
+ .player-frame{width:100%;aspect-ratio:16/9;background:#000;border:0;border-radius:10px;display:block}
+ .player-title{color:var(--gold2);margin:0 0 12px;font-size:18px}
+.modal-actions{display:flex;gap:8px;margin-top:10px}
+.modal-actions button{flex:1}
+#authMessage,#adminMessage{font-size:13px;line-height:1.7;color:#e8cf76;min-height:18px}
+.detail-poster{width:100%;max-height:340px;object-fit:contain;background:#111;border-radius:10px;margin-bottom:12px}
+.detail-text{color:#ccc;line-height:1.8;white-space:pre-wrap}
+.hidden{display:none!important}
+@media(min-width:560px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:850px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}.hero{padding:36px}.toolbar{grid-template-columns:minmax(0,1fr) 180px}}
+@media(max-width:420px){header{padding:12px}.logo{font-size:18px}.toolbar{grid-template-columns:1fr}.sort{width:100%}.hero{padding:21px 17px}}
+
+.brand-wrap{display:flex;flex-direction:column;gap:3px}.brand-tagline{font-size:11px;color:#999;letter-spacing:.4px}
+.header-tools{display:flex;align-items:center;gap:7px}.menu-button{width:44px;height:42px;padding:8px;background:#1b1b1b;color:#f2d77a;border:1px solid #66531f;font-size:23px;line-height:1}.menu-pop{display:none;position:absolute;top:68px;inset-inline-end:16px;z-index:30;width:min(290px,calc(100vw - 32px));padding:10px;border:1px solid #806821;border-radius:16px;background:#151515;box-shadow:0 18px 55px #000b}.menu-pop.open{display:block}.menu-pop button{display:flex;align-items:center;gap:12px;width:100%;margin:3px 0;text-align:start;background:#202020;color:#f5e5a7;border:1px solid #343434}.menu-pop button.logout{color:#ff7777}.menu-avatar{width:28px;height:28px;display:inline-grid;place-items:center;border-radius:50%;background:#33280f;font-size:19px}.avatar-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:15px 0}.avatar-choice{aspect-ratio:1;border-radius:50%;padding:5px;border:2px solid #494949;background:radial-gradient(circle,#292929,#101010);font-size:clamp(27px,7vw,42px);display:grid;place-items:center}.avatar-choice.selected{border:3px solid var(--gold);box-shadow:0 0 18px #d4af3766}.profile-preview{width:112px;height:112px;margin:5px auto 12px;border-radius:50%;display:grid;place-items:center;font-size:64px;background:radial-gradient(circle,#43330e,#151515);border:3px solid var(--gold);box-shadow:0 0 25px #d4af3744}.profile-name{color:var(--gold2);text-align:center;font-size:19px;font-weight:800;margin:8px}.splash-screen{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(ellipse at center,#30220a 0,#090909 60%);transition:opacity .55s,visibility .55s}.splash-screen.hide{opacity:0;visibility:hidden;pointer-events:none}.splash-k{font-family:Georgia,serif;font-size:clamp(120px,30vw,210px);font-weight:900;line-height:1;color:#f5d36b;text-shadow:0 0 12px #ffdb70,0 0 45px #d4af37;animation:kaderIntro 1.7s ease both}.splash-name{font-family:Georgia,serif;font-size:clamp(30px,8vw,48px);font-weight:900;letter-spacing:9px;color:#f2d37a;text-shadow:0 0 20px #d4af37;opacity:0;animation:nameIntro .8s .65s ease forwards}.splash-caption{font-size:10px;letter-spacing:4px;color:#b99b4d;opacity:0;animation:nameIntro .8s 1s ease forwards}@keyframes kaderIntro{0%{opacity:0;transform:scale(.55) rotate(-12deg);filter:blur(12px)}65%{opacity:1;transform:scale(1.08) rotate(2deg);filter:blur(0)}100%{transform:scale(1) rotate(0)}}@keyframes nameIntro{to{opacity:1;transform:translateY(0)}}body.reduce-motion .splash-k,body.reduce-motion .splash-name,body.reduce-motion .splash-caption{animation:none;opacity:1}.language-label{font-size:18px}
+.language-select{width:100%;padding:12px;border-radius:10px;border:1px solid #57491f;background:#171717;color:#f5e5a7;outline:none}
+.settings-button{display:flex;align-items:center;gap:8px;background:#1d1d1d;color:#f4d879;border:1px solid #57491f;padding:10px 14px}
+.settings-content{max-width:520px}.settings-intro{color:#aaa;font-size:13px;line-height:1.7;margin:-4px 0 16px}
+.settings-group{padding:14px 0;border-top:1px solid #34302a}.settings-group h3{font-size:14px;color:var(--gold2);margin:0 0 10px}
+.settings-label{display:block;color:#eee;font-size:13px;margin:0 0 8px}
+.settings-row{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:9px 0;color:#eee;font-size:13px}
+.settings-row small{display:block;color:#999;font-size:11px;margin-top:4px;line-height:1.5}
+.settings-row input[type=checkbox]{width:20px;height:20px;accent-color:var(--gold);flex:0 0 auto}
+.settings-select{width:150px;max-width:45%;padding:9px;border-radius:9px;border:1px solid #414141;background:#090909;color:#fff}
+body[data-theme="ocean"]{--gold:#55b8d5;--gold2:#a3e8f7}
+body[data-theme="ocean"] .hero{border-color:#24596b;background:radial-gradient(circle at 82% 50%,#17485a 0,#142b34 24%,#171717 63%)}
+body[data-theme="ocean"] .hero-orbit{border-color:#55b8d555}
+body[data-theme="ocean"] .hero-play{background:linear-gradient(145deg,#a3e8f7,#2786a5);box-shadow:0 12px 45px #55b8d544}
+body.reduce-motion *,body.reduce-motion *:before,body.reduce-motion *:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+#accountInfo{display:none!important}
+.hero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:265px;overflow:hidden;padding:32px;border:1px solid #55451c;border-radius:22px;background:radial-gradient(circle at 82% 50%,#594313 0,#29200c 24%,#171717 63%);box-shadow:0 18px 50px #0008}
+.hero-copy{position:relative;z-index:1;max-width:620px}.hero-kicker{display:inline-block;margin-bottom:12px;color:#f0d779;font-size:12px;font-weight:700;letter-spacing:1px}
+.hero h1{margin:0 0 12px;color:#fff2bd;font-size:clamp(27px,5vw,44px);line-height:1.2}.hero p{max-width:560px;margin:0;color:#d0c9b6;line-height:1.9;font-size:14px}
+.hero-cta{margin-top:20px;padding:12px 22px;border-radius:30px}
+.hero-art{position:relative;flex:0 0 220px;height:205px;display:flex;align-items:center;justify-content:center}
+.hero-orbit{position:absolute;border:1px solid #d4af3755;border-radius:50%;transform:rotate(-25deg)}.orbit-one{width:190px;height:145px}.orbit-two{width:145px;height:190px;transform:rotate(35deg)}
+.hero-play{display:flex;align-items:center;justify-content:center;width:90px;height:90px;border:1px solid #f4d87988;border-radius:28px;background:linear-gradient(145deg,#f0d779,#a47b19);color:#17120a;font-size:32px;box-shadow:0 12px 45px #d4af3744}
+.art-label{position:absolute;color:#f5df91;font-size:10px;letter-spacing:4px;font-weight:900}.art-top{top:5px;right:25px}.art-bottom{bottom:5px;left:25px}
+.quick-categories{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:17px 0 23px}
+.quick-categories button{display:flex;align-items:center;justify-content:center;gap:9px;padding:13px 8px;background:#181818;border:1px solid #35302a;color:#eee;border-radius:13px}
+.quick-categories button span{font-size:19px}.quick-categories button b{font-size:12px}
+footer{display:flex;align-items:center;justify-content:center;gap:15px;flex-wrap:wrap}
+.footer-account{padding:8px 14px;font-size:12px}.footer-note{color:#777;font-size:11px}
+@media(max-width:560px){.hero{min-height:230px;padding:23px 19px}.hero-art{flex-basis:100px;height:140px;opacity:.7}.hero-play{width:62px;height:62px;border-radius:20px;font-size:24px}.orbit-one{width:110px;height:85px}.orbit-two{width:85px;height:110px}.art-label{display:none}.quick-categories{grid-template-columns:repeat(2,minmax(0,1fr))}.quick-categories button{justify-content:flex-start;padding-inline:13px}.brand-tagline{font-size:10px}}
+
+/* KADER black and gold premium palette */
+:root{
+  --bg:#0c0b10;--panel:#181720;--panel2:#392f19;
+  --gold:#eac97b;--gold2:#f2deb0;--muted:#d9cbab;
+  --line:#5a4b28;--danger:#c5a55c;
+  --kader-violet:#e0bf72;--kader-blue:#d1a53f;--kader-pink:#e2c684;
+}
+body{
+  background:
+    radial-gradient(ellipse at 8% 0%,#57492788 0,transparent 38%),
+    radial-gradient(ellipse at 92% 12%,#5a481e80 0,transparent 34%),
+    radial-gradient(ellipse at 50% 100%,#44381e55 0,transparent 42%),
+    var(--bg);
+}
+header{
+  background:linear-gradient(100deg,#0f0e14f2,#1a1822f2,#14181cf2);
+  border-bottom:1px solid #e0bf7255;
+  box-shadow:0 8px 30px #07070999;
+}
+.logo{
+  color:var(--gold2);
+  text-shadow:0 0 12px #eac97b88,0 0 28px #e0bf7266;
+}
+button{
+  background:linear-gradient(120deg,#efd59a 0%,#e7c36f 38%,#ebdab1 100%);
+  box-shadow:0 5px 18px #dab76630;
+}
+button.secondary,nav button{
+  background:linear-gradient(135deg,#39301a,#21272e);
+  color:#fcf9f0;border:1px solid #b1945066;
+}
+button.secondary:hover,nav button:hover{
+  border-color:#d1a53f;box-shadow:0 0 18px #d1a53f33;
+}
+nav button.active{
+  background:linear-gradient(110deg,#eac97b,#ebdab1 55%,#e0bf72);
+  color:#141219;border-color:#f2deb0;
+}
+.hero{
+  border:1px solid #eccf8a88;
+  background:
+    radial-gradient(circle at 85% 15%,#d1a53f33,transparent 35%),
+    linear-gradient(115deg,#4d4022,#1d1b26 55%,#3c3117);
+  box-shadow:0 16px 42px #c09a4133, inset 0 1px #ffffff14;
+}
+.hero h1,.section-head h2,.catalog-section-title,.modal-content h2{
+  color:var(--gold2);text-shadow:0 0 18px #eac97b44;
+}
+.search,.sort,.field{
+  background:#14131b;border-color:#7b6737;color:#ffffff;
+}
+.search:focus,.field:focus{
+  border-color:var(--kader-blue);
+  box-shadow:0 0 0 3px #d1a53f25,0 0 18px #e0bf7233;
+}
+.movie{
+  border-color:#786436;
+  background:linear-gradient(160deg,#392f19,#15141c 72%);
+  box-shadow:0 9px 26px #0b0a0d99;
+}
+.movie:hover{
+  border-color:#d1a53f;
+  box-shadow:0 10px 32px #e0bf7244,0 0 0 1px #d1a53f33;
+}
+.meta{color:#e8d5aa}
+.movie-actions button.save-toggle{
+  background:linear-gradient(135deg,#42371d,#3b311a);
+  color:#f2deb0;border-color:#e0bf7277;
+}
+.movie-actions button.save-toggle.is-saved{
+  background:linear-gradient(120deg,#87703c,#514321);
+  border-color:#d1a53f;color:#ffffff;
+}
+#adminPanel,.modal-content{
+  border-color:#e0bf72aa;
+  background:
+    radial-gradient(circle at 100% 0%,#d1a53f18,transparent 42%),
+    linear-gradient(145deg,#392f19,#15141c);
+}
+.pill,.poster-badge{
+  background:linear-gradient(110deg,#eac97b,#ebdab1);
+  color:#19151e;border-color:#f2deb0;
+}
+footer{border-top-color:#786436;color:#d1c098}
+
+
+/* KADER organized streaming layout */
+main{max-width:1320px;padding:26px clamp(14px,3vw,34px) 64px}
+header{padding:13px clamp(14px,3vw,34px)}
+.brand-wrap{min-width:0}
+.brand-tagline{color:#dacdae;margin-top:4px}
+.header-tools{position:relative}
+.menu-button{width:46px;height:44px;padding:0;border-radius:14px;font-size:23px;background:linear-gradient(135deg,#e0bf72,#d1a53f);color:#0c0b10;box-shadow:0 0 24px #e0bf7255}
+.menu-pop{border:1px solid #baa167;background:linear-gradient(145deg,#25212e,#191d23);box-shadow:0 18px 55px #000b;border-radius:16px;overflow:hidden}
+.menu-pop button{border-radius:0;box-shadow:none;background:transparent;color:#fdfaf2;text-align:right;width:100%;padding:13px 16px}
+.menu-pop button:hover{background:#e0bf7233;transform:none}
+.hero{min-height:300px;padding:clamp(22px,4vw,44px);border-radius:26px}
+.hero-copy{max-width:680px}
+.hero-kicker{padding:7px 12px;border-radius:30px;background:#e0bf7222;border:1px solid #ead29b66;color:#f7ebd0}
+.hero h1{max-width:620px;font-size:clamp(29px,5vw,50px);letter-spacing:-.5px}
+.hero p{font-size:clamp(13px,1.5vw,16px);max-width:600px}
+.hero-cta{background:linear-gradient(110deg,#eac97b,#ebdab1 52%,#e0bf72);padding:13px 24px}
+.quick-categories{gap:12px;margin:20px 0 30px}
+.quick-categories button{min-height:76px;justify-content:flex-start;padding:15px 18px;border-radius:17px;background:linear-gradient(135deg,#39301a,#21272d);border-color:#998045;box-shadow:0 8px 22px #07070966}
+.quick-categories button span{display:grid;place-items:center;width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,#e0bf7244,#d1a53f33);font-size:21px}
+.quick-categories button b{font-size:13px}
+.quick-categories button:hover{border-color:#d1a53f;box-shadow:0 8px 28px #d1a53f22,0 0 0 1px #e0bf7255;transform:translateY(-2px)}
+#adminPanel{margin:24px 0;border-radius:20px;padding:20px}
+.toolbar{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:12px;margin:26px 0 14px;padding:12px;border:1px solid #786436;border-radius:18px;background:#14131bbb;box-shadow:0 10px 30px #07070955}
+.search{height:48px;border-radius:13px}
+.sort{border-radius:13px}
+nav{gap:9px;padding:8px 2px 18px}
+nav button{padding:10px 17px;border-radius:30px;font-size:13px}
+.section-head{margin:18px 0 10px;padding:0 0 13px;border-bottom:1px solid #786436}
+.section-head h2{font-size:clamp(20px,3vw,26px)}
+#status{padding:12px 2px;color:#ded1b4}
+.catalog-section{margin:26px 0 38px;padding:0 0 8px}
+.catalog-section-title{font-size:clamp(19px,2.5vw,24px);padding:0 2px 13px;border-bottom:1px solid #786436}
+.catalog-section-title small{padding:5px 10px;border:1px solid #786436;border-radius:30px;background:#39301a;color:#eee5cf}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.catalog-section .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.movie{border-radius:17px}
+.poster-wrap{aspect-ratio:2/3}
+.poster-wrap img{transition:transform .45s ease}
+.movie:hover .poster-wrap img{transform:scale(1.045)}
+.poster-badge{top:10px;right:10px;padding:6px 10px;font-size:10px;backdrop-filter:blur(8px)}
+.movie-body{padding:13px}
+.movie h3{font-size:15px;min-height:2.8em}
+.description{min-height:2.9em}
+.movie-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.movie-actions button{min-width:0;padding:10px 7px;border-radius:10px}
+.movie-actions .save-toggle{grid-column:1/-1}
+.empty{background:#1b1a23;border-color:#ac8f4d;border-radius:18px}
+footer{gap:18px;padding:28px 16px;background:#100f15}
+@media(min-width:620px){
+ .grid,.catalog-section .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+}
+@media(min-width:960px){
+ .grid,.catalog-section .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:19px}
+ .hero{min-height:330px}
+}
+@media(min-width:1200px){
+ .grid,.catalog-section .grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}
+}
+@media(max-width:560px){
+ main{padding:17px 13px 48px}
+ header{padding:11px 13px}
+ .hero{min-height:235px;padding:22px 17px;gap:8px}
+ .hero-copy{max-width:75%}
+ .hero h1{font-size:27px}
+ .hero p{font-size:12px;line-height:1.7}
+ .hero-art{flex-basis:90px}
+ .quick-categories{gap:9px;margin:15px 0 23px}
+ .quick-categories button{min-height:67px;padding:10px;border-radius:14px;gap:8px}
+ .quick-categories button span{width:34px;height:34px;font-size:18px}
+ .quick-categories button b{font-size:11px}
+ .toolbar{grid-template-columns:minmax(0,1fr) 112px;gap:7px;padding:8px;margin:20px 0 12px}
+ .search{padding-inline:36px 10px;font-size:13px}
+ .sort{min-width:0;padding:9px 5px;font-size:11px}
+ nav button{padding:9px 13px;font-size:12px}
+ .grid,.catalog-section .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ .movie-body{padding:10px}
+ .movie h3{font-size:13px}
+ .meta{font-size:10px;line-height:1.5}
+ .description{font-size:11px}
+ .movie-actions button{font-size:10px;padding:9px 5px}
+}
+@media(prefers-reduced-motion:reduce){
+ .movie,.poster-wrap img,.quick-categories button{transition:none}
+}
+
+
+.admin-settings-group{margin-top:14px;padding:16px;border:1px solid #e0bf72aa;border-radius:16px;background:linear-gradient(135deg,#42371e,#1b1f25)}
+.admin-settings-group h3{color:#f2deb0}
+.admin-settings-note{color:#ded2b7;font-size:12px;line-height:1.7;margin:0 0 12px}
+#adminPanel{margin:0;padding:0;border:0;background:transparent;box-shadow:none}
+#adminPanel h2{font-size:17px}
+#adminPanel .admin-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#adminPanel .admin-tools button{min-width:0;padding:10px 7px;font-size:12px}
+#adminPanel #adminStats{font-size:12px;line-height:1.7}
+
+
+/* KADER cinematic intro and final responsive polish */
+.splash-screen{gap:14px;background:radial-gradient(ellipse at 50% 42%,#60502a 0%,#1b1923 34%,#0a0a0d 76%);overflow:hidden}
+.splash-glow{position:absolute;width:min(78vw,430px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#e0bf7255 0%,#d1a53f1c 42%,transparent 70%);filter:blur(12px);animation:splashPulse 2.8s ease-in-out infinite;pointer-events:none}
+.splash-k,.splash-name,.splash-caption,.splash-music-button,.splash-skip-button{position:relative;z-index:1}
+.splash-k{font-family:Arial,sans-serif;font-size:clamp(140px,34vw,230px);font-weight:1000;font-style:italic;letter-spacing:-12px;background:linear-gradient(145deg,#f6e8c6 8%,#eac97b 42%,#e2c684 72%,#e0bf72 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:0 12px 45px #e0bf7255;filter:drop-shadow(0 0 20px #eac97b66)}
+.splash-name{font-family:Arial,sans-serif;font-size:clamp(34px,9vw,54px);font-weight:1000;letter-spacing:clamp(7px,2vw,12px);color:#f6e8c6;text-shadow:0 0 28px #e0bf72aa}
+.splash-caption{color:#f1e3c2;letter-spacing:clamp(2px,1vw,5px);font-weight:700}
+.splash-music-button{margin-top:18px;padding:13px 22px;border:1px solid #ffffff55;border-radius:30px;background:linear-gradient(110deg,#eac97b,#e2c684 55%,#e0bf72);color:#141219;box-shadow:0 8px 32px #e0bf7277;font-size:13px}
+.splash-skip-button{background:transparent!important;box-shadow:none!important;border:1px solid #ffffff2b!important;color:#ebe4d4!important;font-size:12px;padding:8px 18px}
+@keyframes splashPulse{0%,100%{transform:scale(.88);opacity:.65}50%{transform:scale(1.08);opacity:1}}
+button:focus-visible,.search:focus-visible,.field:focus-visible,select:focus-visible{outline:3px solid #d1a53f;outline-offset:3px}
+.movie,button,.menu-pop,.modal-content{ -webkit-tap-highlight-color:transparent }
+@media(max-width:560px){.splash-k{font-size:clamp(135px,42vw,190px)}.splash-music-button{margin-top:12px}.hero-art{pointer-events:none}}
+@media(prefers-reduced-motion:reduce){.splash-glow{animation:none}.splash-screen,.splash-k,.splash-name,.splash-caption{transition:none;animation:none}}
+
+
+.load-more{display:block;margin:24px auto 8px;min-width:170px;padding:13px 24px;border-radius:30px;background:linear-gradient(110deg,#eac97b,#ebdab1 55%,#e0bf72);color:#141219}
+.load-more.hidden{display:none!important}
+.movie img{content-visibility:auto}
+@media(prefers-reduced-motion:reduce){.movie:hover,button:hover{transform:none}}
+
+/* KADER TV mode: remote-friendly living-room layout */
+body.tv-mode{font-size:20px}
+body.tv-mode header{padding:18px 4vw}
+body.tv-mode .logo{font-size:30px}
+body.tv-mode main{max-width:1800px;padding:30px 4vw 70px}
+body.tv-mode .hero{padding:48px 42px;min-height:280px}
+body.tv-mode .hero h1{font-size:clamp(34px,3vw,54px)}
+body.tv-mode .hero p{font-size:20px}
+body.tv-mode nav{gap:14px;padding:12px 0 24px}
+body.tv-mode nav button,body.tv-mode button{font-size:18px;padding:15px 22px;min-height:54px}
+body.tv-mode .grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:20px}
+body.tv-mode .movie h3{font-size:19px}
+body.tv-mode .meta,body.tv-mode .description{font-size:15px}
+body.tv-mode :focus-visible{outline:4px solid var(--gold2)!important;outline-offset:5px;box-shadow:0 0 0 7px #d4af3740!important}
+body.tv-mode .modal-content{max-width:760px;font-size:19px}
+body.tv-mode .field,body.tv-mode input,body.tv-mode select{font-size:19px;min-height:54px}
+@media(max-width:1100px){body.tv-mode .grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:700px){body.tv-mode .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+</style>
+</head>
+<body>
+<header>
+ <div class="brand-wrap"><div class="logo">KADER PREMIUM</div><div class="brand-tagline" data-i18n="tagline">منصتك للترفيه</div></div>
+ <div class="header-tools"><button class="menu-button" onclick="toggleMenu()" aria-label="القائمة" aria-expanded="false">☰</button><div class="menu-pop" id="mainMenu"><button onclick="openProfile()"><span class="menu-avatar" id="menuAvatar">👑</span><span>الملف الشخصي</span></button><button onclick="openSettings();closeMenu()">⚙️ <span data-i18n="settingsTitle">الإعدادات</span></button><button onclick="showCategory('saved',document.querySelector('[data-category=saved]'));closeMenu()">♡ قائمتي</button><button onclick="openAbout();closeMenu()">ⓘ حول KADER</button><button onclick="toggleTvMode();closeMenu()">📺 <span data-i18n="tvMode">وضع التلفاز</span></button><button class="logout" onclick="signOut();closeMenu()">↪ تسجيل الخروج</button></div></div>
+</header>
+<div class="splash-screen" id="splashScreen" aria-label="KADER"><div class="splash-glow" aria-hidden="true"></div><div class="splash-k">K</div><div class="splash-name">KADER</div><div class="splash-caption">MOVIES • SERIES • ANIME</div></div>
+<main>
+ <section class="hero">
+  <div class="hero-copy">
+   <span class="hero-kicker" data-i18n="heroKicker">اكتشف • شاهد • استمتع</span>
+   <h1 data-i18n="heroTitle">كل عالم الترفيه في مكان واحد</h1>
+   <p data-i18n="heroText">اكتشف الأفلام والمسلسلات والأنمي، وابحث عن قصتك القادمة واستمتع بالمشاهدة داخل KADER.</p>
+   <button class="hero-cta" onclick="document.getElementById('search').focus()" data-i18n="exploreNow">اكتشف المكتبة</button>
+  </div>
+  <div class="hero-art" aria-hidden="true"><div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div><div class="hero-play">▶</div><span class="art-label art-top">KADER</span><span class="art-label art-bottom">PREMIUM</span></div>
+ </section>
+ <section class="quick-categories" aria-label="Quick categories">
+  <button onclick="showCategory('فيلم',document.querySelector('[data-category=&quot;فيلم&quot;]'))"><span>🎬</span><b data-i18n="films">الأفلام</b></button>
+  <button onclick="showCategory('مسلسل',document.querySelector('[data-category=&quot;مسلسل&quot;]'))"><span>📺</span><b data-i18n="series">المسلسلات</b></button>
+  <button onclick="showCategory('أنمي',document.querySelector('[data-category=&quot;أنمي&quot;]'))"><span>🍥</span><b data-i18n="anime">الأنمي</b></button>
+  <button onclick="showCategory('مسلسل أنمي',document.querySelector('[data-category=&quot;مسلسل أنمي&quot;]'))"><span>✨</span><b data-i18n="animeSeries">مسلسلات الأنمي</b></button>
+ </section>
+
+ <div class="toolbar">
+  <div class="search-wrap"><span>⌕</span><input class="search" id="search" placeholder="ابحث عن عنوان أو تصنيف..." oninput="visibleMovieLimit=60;renderMovies()" aria-label="البحث عن المحتوى"></div>
+  <select class="sort" id="sortOrder" onchange="visibleMovieLimit=60;renderMovies()" aria-label="ترتيب المحتوى">
+   <option value="newest">الأحدث أولاً</option><option value="oldest">الأقدم أولاً</option><option value="title">حسب العنوان</option><option value="year">حسب سنة الإصدار</option>
+  </select>
+ </div>
+ <nav aria-label="تصنيفات المحتوى">
+  <button class="active" data-category="all" onclick="showCategory('all',this)">الكل</button>
+  <button data-category="فيلم" onclick="showCategory('فيلم',this)">الأفلام</button>
+  <button data-category="مسلسل" onclick="showCategory('مسلسل',this)">المسلسلات</button>
+  <button data-category="أنمي" onclick="showCategory('أنمي',this)">الأنمي</button>
+  <button data-category="مسلسل أنمي" onclick="showCategory('مسلسل أنمي',this)">مسلسلات الأنمي</button>
+  <button data-category="saved" onclick="showCategory('saved',this)">♡ قائمتي</button>
+ </nav>
+ <div class="section-head"><h2 id="sectionTitle">اكتشف المحتوى</h2><span id="resultCount" style="font-size:12px;color:#999"></span></div>
+ <div id="status" role="status">جاري تحميل المحتوى...</div>
+ <section class="grid" id="movies" aria-live="polite"></section>
+ <button id="loadMoreButton" class="load-more hidden" type="button" onclick="loadMoreMovies()">عرض المزيد</button>
+</main>
+<footer><span>KADER PREMIUM © 2026</span><button id="accountButton" class="footer-account" onclick="openLogin()" data-i18n="account">حسابي</button><span class="footer-note" data-i18n="footerNote">استمتع بمكتبتك أينما كنت</span><span id="accountInfo" class="hidden"></span></footer>
+
+<div class="modal" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileHeading"><div class="modal-content"><h2 id="profileHeading">حسابي الشخصي</h2><div class="profile-preview" id="profilePreview">👑</div><div class="profile-name" id="profileDisplayName">حساب KADER</div><p style="color:#999;font-size:12px;text-align:center">اختر صورتك الكرتونية وعدّل معلومات حسابك.</p><div class="avatar-grid" id="avatarGrid"><button type="button" class="avatar-choice" data-avatar="🦊" onclick="chooseAvatar(this)">🦊</button><button type="button" class="avatar-choice" data-avatar="🐼" onclick="chooseAvatar(this)">🐼</button><button type="button" class="avatar-choice" data-avatar="🦁" onclick="chooseAvatar(this)">🦁</button><button type="button" class="avatar-choice" data-avatar="🐯" onclick="chooseAvatar(this)">🐯</button><button type="button" class="avatar-choice" data-avatar="🐸" onclick="chooseAvatar(this)">🐸</button><button type="button" class="avatar-choice" data-avatar="🐨" onclick="chooseAvatar(this)">🐨</button><button type="button" class="avatar-choice" data-avatar="🐻" onclick="chooseAvatar(this)">🐻</button><button type="button" class="avatar-choice" data-avatar="🐲" onclick="chooseAvatar(this)">🐲</button></div><input class="field" id="profileNameInput" maxlength="50" placeholder="الاسم الشخصي"><input class="field" id="profileEmailInput" type="email" disabled aria-label="البريد الإلكتروني"><input class="field" id="profilePasswordInput" type="password" minlength="8" placeholder="كلمة مرور جديدة (اختياري)" autocomplete="new-password"><div class="modal-actions"><button onclick="saveProfile()">حفظ التغييرات</button><button class="secondary" onclick="closeProfile()">إغلاق</button></div><p id="profileMessage" role="status"></p></div></div><div class="modal" id="aboutModal" role="dialog" aria-modal="true"><div class="modal-content"><h2>حول KADER</h2><p class="detail-text">KADER — منصتك للأفلام والمسلسلات والأنمي.</p><button class="secondary" style="width:100%" onclick="el('aboutModal').style.display='none'">إغلاق</button></div></div>
+<div class="modal" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsHeading">
+ <div class="modal-content settings-content">
+  <h2 id="settingsHeading" data-i18n="settingsTitle">الإعدادات</h2>
+  <p class="settings-intro" data-i18n="settingsIntro">خصص تجربة KADER كما تحب. تُحفظ تفضيلاتك على هذا الجهاز.</p>
+  <div class="settings-group">
+   <h3 data-i18n="generalSettings">الإعدادات العامة</h3>
+   <label class="settings-label" for="languageSelect" data-i18n="languageLabel">لغة التطبيق</label>
+   <select id="languageSelect" class="language-select" onchange="setLanguage(this.value)" aria-label="Choose language">
+    <option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option>
+   </select>
+   <div class="settings-row"><div><span data-i18n="themeLabel">المظهر</span><small data-i18n="themeHint">اختر لون واجهة التطبيق</small></div><select id="themeSelect" class="settings-select" onchange="setTheme(this.value)"><option value="gold" data-i18n="themeGold">أسود وذهبي</option><option value="ocean" data-i18n="themeOcean">أزرق محيطي</option></select></div>
+  </div>
+  <div class="settings-group">
+   <h3 data-i18n="playbackSettings">إعدادات المشاهدة</h3>
+   <label class="settings-row"><span><span data-i18n="autoplayLabel">التشغيل التلقائي</span><small data-i18n="autoplayHint">تشغيل الفيديو المباشر تلقائياً عند جاهزيته</small></span><input id="autoplaySetting" type="checkbox" onchange="saveSettings()"></label>
+   <label class="settings-row"><span><span data-i18n="dataSaverLabel">توفير البيانات</span><small data-i18n="dataSaverHint">تقليل التحميل المسبق للفيديو</small></span><input id="dataSaverSetting" type="checkbox" onchange="saveSettings()"></label>
+  </div>
+  <div class="settings-group">
+   <h3 data-i18n="accessibilitySettings">إمكانية الوصول</h3>
+   <label class="settings-row"><span><span data-i18n="motionLabel">تقليل الحركة</span><small data-i18n="motionHint">إيقاف الحركات والانتقالات الزخرفية</small></span><input id="motionSetting" type="checkbox" onchange="saveSettings()"></label>
+  </div>
+  <div class="settings-group admin-settings-group">
+   <h3>إدارة التطبيق</h3>
+   <p class="admin-settings-note">منطقة خاصة بالمشرف، لا تظهر إلا بعد تسجيل الدخول بحساب يحمل صلاحية ADMIN.</p>
+   <section id="adminPanel">
+    <h2>لوحة المشرف <span class="pill">ADMIN • VIP</span></h2>
+    <p style="color:#bbb;font-size:13px;line-height:1.7;margin:0">إدارة محتوى المكتبة. عمليات الحفظ والتعديل والحذف محمية بصلاحيات قاعدة البيانات.</p>
+    <div class="admin-tools">
+     <button onclick="openAddMovie()">＋ إضافة محتوى</button>
+     <button class="secondary" onclick="loadMovies()">↻ تحديث المكتبة</button>
+     <button class="secondary" onclick="showAdminLibrary()">إدارة المكتبة</button>
+     <button class="secondary" onclick="updateVerifiedPosters()">🖼️ تصحيح أغلفة المكتبة</button>
+     <button id="auditButton" class="secondary" onclick="auditLibrary()">✓ فحص المكتبة</button>
+    </div>
+    <p id="adminStats"></p>
+   </section>
+  </div>
+  <div class="modal-actions"><button onclick="closeSettings()" data-i18n="done">تم</button><button class="secondary" onclick="resetSettings()" data-i18n="resetSettings">استعادة الافتراضي</button></div>
+  <p id="settingsMessage" role="status" style="color:#aaa;font-size:12px;line-height:1.6"></p>
+ </div>
+</div>
+<div class="modal" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+ <div class="modal-content">
+  <h2 id="loginTitle">حسابي</h2>
+  <input class="field" id="email" type="email" placeholder="البريد الإلكتروني" autocomplete="email">
+  <input class="field" id="password" type="password" placeholder="كلمة المرور" autocomplete="current-password">
+  <button id="signInButton" style="width:100%" onclick="signIn()">دخول</button>
+  <div class="modal-actions"><button class="secondary" onclick="signUp()">إنشاء حساب</button><button class="secondary" onclick="resetPassword()">استعادة كلمة المرور</button></div>
+  <button class="secondary hidden" id="signOutButton" style="width:100%" onclick="signOut()">تسجيل الخروج</button>
+  <button class="secondary" style="width:100%" onclick="closeLogin()">إغلاق</button>
+  <p id="authMessage" role="status"></p>
+ </div>
+</div>
+<div class="modal" id="movieModal" role="dialog" aria-modal="true" aria-labelledby="movieModalTitle">
+ <div class="modal-content">
+  <h2 id="movieModalTitle">إضافة محتوى</h2>
+  <input class="field" id="newTitle" placeholder="عنوان الفيلم أو المسلسل" maxlength="180">
+  <select class="field" id="newCategory"><option value="فيلم">فيلم</option><option value="مسلسل">مسلسل</option><option value="أنمي">أنمي</option><option value="مسلسل أنمي">مسلسل أنمي</option></select>
+  <input class="field" id="newYear" type="number" min="1888" max="2100" placeholder="سنة الإصدار">
+  <input class="field" id="newPoster" type="url" placeholder="رابط صورة الملصق (اختياري)">
+  <input class="field" id="newVideoUrl" type="url" placeholder="رابط فيديو مباشر MP4 / WebM / HLS (HTTPS)">
+  <input class="field" id="newWatchUrl" type="url" placeholder="رابط الصفحة الرسمية للمشاهدة (اختياري)">
+  <textarea class="field" id="newDescription" placeholder="وصف المحتوى (اختياري)" maxlength="3000"></textarea>
+  <div class="modal-actions"><button id="saveMovieButton" onclick="saveMovie()">حفظ المحتوى</button><button class="secondary" onclick="closeMovieModal()">إلغاء</button></div>
+  <p id="adminMessage" role="status"></p>
+ </div>
+</div>
+<div class="modal" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+ <div class="modal-content">
+  <img id="detailPoster" class="detail-poster hidden" alt="">
+  <h2 id="detailTitle"></h2><div id="detailMeta" class="meta"></div>
+  <p id="detailDescription" class="detail-text"></p>
+  <button id="detailWatchButton" style="width:100%;margin:8px 0" disabled>المشاهدة غير متاحة حالياً</button>
+  <button class="secondary" style="width:100%" onclick="closeDetail()">إغلاق</button>
+ </div>
+</div>
+<div class="modal" id="playerModal" role="dialog" aria-modal="true" aria-label="مشغل الفيديو">
+ <div class="player-content">
+  <h2 class="player-title" id="playerTitle">مشاهدة المحتوى</h2>
+  <video id="videoPlayer" class="player-frame" controls playsinline preload="metadata"></video>
+  <iframe id="embedPlayer" class="player-frame hidden" title="مشغل المحتوى" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  <p id="playerStatus" role="status" aria-live="polite" style="color:#e8cf76;font-size:13px;line-height:1.7;margin:10px 2px">اختر تشغيل الفيديو.</p>
+  <p style="color:#aaa;font-size:12px;line-height:1.7">يدعم المشغّل ملفات MP4 وWebM وOGG وHLS. يجب أن يحتوي الملف نفسه على مسار صوت حتى يُسمع الصوت.</p>
+  <button class="secondary" style="width:100%" onclick="closePlayer()">إغلاق المشغّل</button>
+ </div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://macxhojwuhgvnzeykkge.supabase.co";
+const SUPABASE_KEY = "sb_publishable_BBRRrq7kd-HtTWIuxUMOiw_InzdG6M4";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let allMovies=[], category='all', currentUser=null, currentRole=null, editingMovieId=null, isLoading=false, visibleMovieLimit=60;
+const MOVIES_PER_PAGE=60;
+let savedMovieIds=JSON.parse(localStorage.getItem('kader-my-list')||'[]').map(String);
+function isSaved(movie){return movie?.id!=null&&savedMovieIds.includes(String(movie.id));}
+function toggleSaved(movie){if(movie?.id==null)return;const id=String(movie.id);savedMovieIds=isSaved(movie)?savedMovieIds.filter(x=>x!==id):[...savedMovieIds,id];localStorage.setItem('kader-my-list',JSON.stringify(savedMovieIds));renderMovies();}
+
+const LANGS={
+ ar:{tagline:'منصتك للترفيه',heroKicker:'اكتشف • شاهد • استمتع',heroTitle:'كل عالم الترفيه في مكان واحد',heroText:'اكتشف الأفلام والمسلسلات والأنمي، وابحث عن قصتك القادمة واستمتع بالمشاهدة داخل KADER.',exploreNow:'اكتشف المكتبة',films:'الأفلام',series:'المسلسلات',anime:'الأنمي',animeSeries:'مسلسلات الأنمي',myList:'قائمتي',save:'＋ قائمتي',saved:'✓ في قائمتي',noSaved:'لم تضف أي محتوى إلى قائمتك بعد.',settingsSaved:'تم حفظ الإعدادات.',settingsReset:'تمت استعادة الإعدادات الافتراضية.',settingsTitle:'الإعدادات',settingsIntro:'خصص تجربة KADER كما تحب. تُحفظ تفضيلاتك على هذا الجهاز.',generalSettings:'الإعدادات العامة',languageLabel:'لغة التطبيق',themeLabel:'المظهر',themeHint:'اختر لون واجهة التطبيق',themeGold:'أسود وذهبي',themeOcean:'أزرق محيطي',playbackSettings:'إعدادات المشاهدة',autoplayLabel:'التشغيل التلقائي',autoplayHint:'تشغيل الفيديو المباشر تلقائياً عند جاهزيته',dataSaverLabel:'توفير البيانات',dataSaverHint:'تقليل التحميل المسبق للفيديو',accessibilitySettings:'إمكانية الوصول',motionLabel:'تقليل الحركة',motionHint:'إيقاف الحركات والانتقالات الزخرفية',done:'تم',resetSettings:'استعادة الافتراضي',account:'حسابي',footerNote:'استمتع بمكتبتك أينما كنت',search:'ابحث عن عنوان أو تصنيف...',newest:'الأحدث أولاً',oldest:'الأقدم أولاً',byTitle:'حسب العنوان',byYear:'حسب سنة الإصدار',all:'الكل',discover:'اكتشف المحتوى',results:'نتيجة',loading:'جاري تحميل المحتوى...',loaded:'تم تحميل المكتبة بنجاح.',emptyLibrary:'المكتبة فارغة حالياً.',noResults:'لا يوجد محتوى مطابق لبحثك حالياً.',details:'التفاصيل',watch:'مشاهدة داخل KADER',unavailable:'غير متاح داخل التطبيق',accountInfo:'غير مسجل الدخول',playerTitle:'مشاهدة المحتوى',close:'إغلاق المشغّل',ready:'الفيديو جاهز للتشغيل.',categoryFilm:'الأفلام',categorySeries:'المسلسلات',categoryAnime:'الأنمي',categoryAnimeSeries:'مسلسلات الأنمي',tvMode:'وضع التلفاز'},
+ fr:{tagline:'Votre plateforme de divertissement',heroKicker:'DÉCOUVRIR • REGARDER • PROFITER',heroTitle:'Tout le divertissement au même endroit',heroText:'Découvrez des films, des séries et des animés. Trouvez votre prochain coup de cœur et regardez dans KADER.',exploreNow:'Explorer la bibliothèque',films:'Films',series:'Séries',anime:'Animés',animeSeries:'Séries animées',myList:'Ma liste',save:'＋ Ma liste',saved:'✓ Dans ma liste',noSaved:'Votre liste est encore vide.',settingsSaved:'Paramètres enregistrés.',settingsReset:'Paramètres réinitialisés.',settingsTitle:'Paramètres',settingsIntro:'Personnalisez KADER. Vos préférences sont enregistrées sur cet appareil.',generalSettings:'Général',languageLabel:'Langue de l’application',themeLabel:'Apparence',themeHint:'Choisissez les couleurs de l’interface',themeGold:'Noir et or',themeOcean:'Bleu océan',playbackSettings:'Lecture',autoplayLabel:'Lecture automatique',autoplayHint:'Lancer automatiquement les vidéos directes lorsqu’elles sont prêtes',dataSaverLabel:'Économie de données',dataSaverHint:'Réduire le préchargement des vidéos',accessibilitySettings:'Accessibilité',motionLabel:'Réduire les animations',motionHint:'Désactiver les animations et transitions décoratives',done:'Terminé',resetSettings:'Réinitialiser',account:'Mon compte',footerNote:'Votre bibliothèque, partout avec vous',search:'Rechercher un titre ou une catégorie...',newest:'Plus récents',oldest:'Plus anciens',byTitle:'Par titre',byYear:'Par année',all:'Tout',discover:'Découvrir',results:'résultats',loading:'Chargement du contenu...',loaded:'Bibliothèque chargée.',emptyLibrary:'La bibliothèque est vide.',noResults:'Aucun contenu ne correspond à votre recherche.',details:'Détails',watch:'Regarder dans KADER',unavailable:'Indisponible dans l’application',accountInfo:'Non connecté',playerTitle:'Lecture du contenu',close:'Fermer le lecteur',ready:'La vidéo est prête.',categoryFilm:'Films',categorySeries:'Séries',categoryAnime:'Animés',categoryAnimeSeries:'Séries animées',tvMode:'Mode TV'},
+ en:{tagline:'Your entertainment platform',heroKicker:'DISCOVER • WATCH • ENJOY',heroTitle:'Your entertainment world in one place',heroText:'Explore movies, series and anime. Find your next favorite and enjoy watching inside KADER.',exploreNow:'Explore library',films:'Movies',series:'Series',anime:'Anime',animeSeries:'Anime series',myList:'My List',save:'＋ My List',saved:'✓ Saved',noSaved:'Your list is empty for now.',settingsSaved:'Settings saved.',settingsReset:'Settings restored to defaults.',settingsTitle:'Settings',settingsIntro:'Personalize KADER. Your preferences are saved on this device.',generalSettings:'General',languageLabel:'App language',themeLabel:'Appearance',themeHint:'Choose the interface colors',themeGold:'Black and gold',themeOcean:'Ocean blue',playbackSettings:'Playback',autoplayLabel:'Autoplay',autoplayHint:'Automatically play direct videos when ready',dataSaverLabel:'Data saver',dataSaverHint:'Reduce video preloading',accessibilitySettings:'Accessibility',motionLabel:'Reduce motion',motionHint:'Disable decorative animations and transitions',done:'Done',resetSettings:'Reset to defaults',account:'Account',footerNote:'Your library, wherever you go',search:'Search titles or categories...',newest:'Newest first',oldest:'Oldest first',byTitle:'By title',byYear:'By release year',all:'All',discover:'Discover content',results:'results',loading:'Loading content...',loaded:'Library loaded successfully.',emptyLibrary:'The library is currently empty.',noResults:'No content matches your search.',details:'Details',watch:'Watch in KADER',unavailable:'Unavailable in the app',accountInfo:'Not signed in',playerTitle:'Now playing',close:'Close player',ready:'Video is ready to play.',categoryFilm:'Movies',categorySeries:'Series',categoryAnime:'Anime',categoryAnimeSeries:'Anime series',tvMode:'TV mode'}
+};
+const AUDIT_TEXT={
+ ar:{button:'✓ فحص المكتبة',title:'تقرير فحص مكتبة KADER',total:'إجمالي العناوين',direct:'روابط فيديو مباشرة HTTPS',official:'مشغلات رسمية مدعومة داخل التطبيق',missing:'عناوين بلا مشاهدة قابلة للتشغيل داخل التطبيق',posters:'أغلفة مفقودة أو روابطها غير صالحة',unpublished:'عناوين غير منشورة',invalid:'روابط الفيديو أو المشاهدة غير صالحة أو ليست HTTPS',examples:'أمثلة لعناوين تحتاج رابط مشاهدة',none:'لا توجد عناوين ضمن هذه الفئة.',noTitle:'بدون عنوان',uncategorized:'غير مصنف',summary:'نتيجة الفحص: {total} عنواناً • بلا مشاهدة داخلية: {missing} • بلا غلاف صالح: {posters} • غير منشور: {unpublished}',adminOnly:'هذه العملية للمشرف فقط.'},
+ fr:{button:'✓ Vérifier la bibliothèque',title:'Rapport de vérification KADER',total:'Titres au total',direct:'Liens vidéo HTTPS directs',official:'Lecteurs officiels intégrés compatibles',missing:'Titres sans lecture disponible dans l’application',posters:'Affiches manquantes ou liens invalides',unpublished:'Titres non publiés',invalid:'Liens vidéo ou de lecture non HTTPS ou invalides',examples:'Exemples de titres sans lien de lecture',none:'Aucun titre dans cette catégorie.',noTitle:'Sans titre',uncategorized:'Non classé',summary:'Vérification : {total} titres • sans lecture : {missing} • sans affiche valide : {posters} • non publiés : {unpublished}',adminOnly:'Cette opération est réservée à l’administrateur.'},
+ en:{button:'✓ Audit library',title:'KADER library audit report',total:'Total titles',direct:'Direct HTTPS video links',official:'Supported official in-app players',missing:'Titles without playable in-app links',posters:'Missing posters or invalid poster links',unpublished:'Unpublished titles',invalid:'Non-HTTPS or invalid video/watch links',examples:'Examples of titles needing a watch link',none:'No titles in this category.',noTitle:'Untitled',uncategorized:'Uncategorized',summary:'Audit result: {total} titles • without in-app playback: {missing} • without valid poster: {posters} • unpublished: {unpublished}',adminOnly:'This action is restricted to the administrator.'}
+};
+function auditLabel(key){return (AUDIT_TEXT[currentLanguage]||AUDIT_TEXT.ar)[key]||AUDIT_TEXT.ar[key]||key;}
+let currentLanguage=localStorage.getItem('kader-language')||'ar';
+function tr(key){return (LANGS[currentLanguage]||LANGS.ar)[key]||LANGS.ar[key]||key;}
+function displayCategory(value){const map={'فيلم':'categoryFilm','مسلسل':'categorySeries','أنمي':'categoryAnime','مسلسل أنمي':'categoryAnimeSeries'};return map[value]?tr(map[value]):value;}
+function openSettings(){closeMenu();el('settingsModal').style.display='flex';}
+function toggleMenu(){const m=el('mainMenu');m.classList.toggle('open');document.querySelector('.menu-button').setAttribute('aria-expanded',String(m.classList.contains('open')));}
+function closeMenu(){const m=el('mainMenu');if(m)m.classList.remove('open');const b=document.querySelector('.menu-button');if(b)b.setAttribute('aria-expanded','false');}
+function openAbout(){el('aboutModal').style.display='flex';}
+let selectedAvatar='👑';
+function openProfile(){closeMenu();if(!currentUser){openLogin();setMessage('authMessage','سجّل الدخول أولاً لفتح ملفك الشخصي.');return;}const meta=currentUser.user_metadata||{};selectedAvatar=meta.avatar_emoji||'👑';el('profilePreview').textContent=selectedAvatar;el('profileNameInput').value=meta.full_name||meta.name||'';el('profileEmailInput').value=currentUser.email||'';el('profilePasswordInput').value='';el('profileDisplayName').textContent=meta.full_name||meta.name||'حساب KADER';document.querySelectorAll('.avatar-choice').forEach(b=>b.classList.toggle('selected',b.dataset.avatar===selectedAvatar));setMessage('profileMessage','');el('profileModal').style.display='flex';}
+function closeProfile(){el('profileModal').style.display='none';}
+function chooseAvatar(button){selectedAvatar=button.dataset.avatar;el('profilePreview').textContent=selectedAvatar;document.querySelectorAll('.avatar-choice').forEach(b=>b.classList.toggle('selected',b===button));}
+async function saveProfile(){if(!currentUser){setMessage('profileMessage','سجّل الدخول أولاً.');return;}const name=el('profileNameInput').value.trim(),password=el('profilePasswordInput').value;if(name.length<2){setMessage('profileMessage','اكتب اسماً من حرفين على الأقل.');return;}if(password&&password.length<8){setMessage('profileMessage','كلمة المرور يجب أن تكون 8 أحرف على الأقل.');return;}const update={data:{...(currentUser.user_metadata||{}),full_name:name,avatar_emoji:selectedAvatar}};if(password)update.password=password;const {data,error}=await db.auth.updateUser(update);if(error){setMessage('profileMessage','تعذر حفظ التغييرات: '+error.message);return;}currentUser=data.user||currentUser;renderProfileAvatar();el('profileDisplayName').textContent=name;el('profilePasswordInput').value='';setMessage('profileMessage',password?'تم حفظ الملف وتحديث كلمة المرور.':'تم حفظ الملف الشخصي.');}
+function renderProfileAvatar(){const avatar=currentUser?.user_metadata?.avatar_emoji||'👑';el('menuAvatar').textContent=avatar;const name=currentUser?.user_metadata?.full_name||currentUser?.user_metadata?.name||'الملف الشخصي';document.querySelector('.menu-pop button:first-child span:last-child').textContent=name;}
+function closeSettings(){el('settingsModal').style.display='none';}
+let appSettings={theme:localStorage.getItem('kader-theme')||'gold',autoplay:localStorage.getItem('kader-autoplay')==='true',dataSaver:localStorage.getItem('kader-data-saver')==='true',reduceMotion:localStorage.getItem('kader-reduce-motion')==='true'};
+function applySettings(){document.body.dataset.theme=appSettings.theme;document.body.classList.toggle('reduce-motion',appSettings.reduceMotion);el('themeSelect').value=appSettings.theme;el('autoplaySetting').checked=appSettings.autoplay;el('dataSaverSetting').checked=appSettings.dataSaver;el('motionSetting').checked=appSettings.reduceMotion;el('videoPlayer').preload=appSettings.dataSaver?'none':'metadata';}
+function saveSettings(){appSettings={theme:el('themeSelect').value,autoplay:el('autoplaySetting').checked,dataSaver:el('dataSaverSetting').checked,reduceMotion:el('motionSetting').checked};localStorage.setItem('kader-theme',appSettings.theme);localStorage.setItem('kader-autoplay',String(appSettings.autoplay));localStorage.setItem('kader-data-saver',String(appSettings.dataSaver));localStorage.setItem('kader-reduce-motion',String(appSettings.reduceMotion));applySettings();el('settingsMessage').textContent=tr('settingsSaved');}
+function setTheme(theme){appSettings.theme=theme==='ocean'?'ocean':'gold';saveSettings();}
+function resetSettings(){localStorage.removeItem('kader-theme');localStorage.removeItem('kader-autoplay');localStorage.removeItem('kader-data-saver');localStorage.removeItem('kader-reduce-motion');appSettings={theme:'gold',autoplay:false,dataSaver:false,reduceMotion:false};applySettings();setLanguage('ar');el('settingsMessage').textContent=tr('settingsReset');}
+function setLanguage(language){
+ currentLanguage=LANGS[language]?language:'ar';localStorage.setItem('kader-language',currentLanguage);
+ const rtl=currentLanguage==='ar';document.documentElement.lang=currentLanguage;document.documentElement.dir=rtl?'rtl':'ltr';
+ el('languageSelect').value=currentLanguage;
+ const auditButton=el('auditButton');if(auditButton)auditButton.textContent=auditLabel('button');
+ document.querySelectorAll('[data-i18n]').forEach(node=>{const key=node.dataset.i18n;if(key)node.textContent=tr(key);});
+ el('search').placeholder=tr('search');
+ const options=el('sortOrder').options;options[0].textContent=tr('newest');options[1].textContent=tr('oldest');options[2].textContent=tr('byTitle');options[3].textContent=tr('byYear');
+ const categoryLabels={all:'all','فيلم':'films','مسلسل':'series','أنمي':'anime','مسلسل أنمي':'animeSeries',saved:'myList'};
+ document.querySelectorAll('nav [data-category]').forEach(button=>{button.textContent=tr(categoryLabels[button.dataset.category]||'all');});
+ el('sectionTitle').textContent=category==='all'?tr('discover'):category==='saved'?tr('myList'):displayCategory(category);
+ renderMovies();
+}
+
+const el=id=>document.getElementById(id);
+const fallbackPoster='data:image/svg+xml;charset=UTF-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600"><rect width="100%" height="100%" fill="#202020"/><text x="50%" y="48%" fill="#d4af37" font-size="30" text-anchor="middle" font-family="Arial">KADER</text><text x="50%" y="56%" fill="#aaa" font-size="18" text-anchor="middle" font-family="Arial">PREMIUM</text></svg>');
+function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function setMessage(id,text){el(id).textContent=text;}
+function getContentType(movie){
+ const raw=String(movie?.category||'').trim();
+ const value=raw.toLowerCase().replaceAll('أ','ا');
+ if(value==='مسلسل انمي'||value==='انمي مسلسل'||value==='anime series'||value==='anime tv')return 'مسلسل أنمي';
+ if(value==='انمي'||value==='anime')return 'أنمي';
+ if(value==='مسلسل'||value==='series'||value==='tv')return 'مسلسل';
+ if(value==='فيلم'||value==='movie'||!value)return 'فيلم';
+ return raw;
+}
+function getGenre(movie){return String(movie?.genre||'').trim();}
+function validHttpsUrl(raw){
+ try{const u=new URL(String(raw||'').trim());return u.protocol==='https:'?u.href:'';}catch{return '';}
+}
+function getVideoUrl(movie){return validHttpsUrl(movie?.video_url);}
+function getOfficialUrl(movie){return validHttpsUrl(movie?.watch_url);}
+function hasWatchOption(movie){const direct=getVideoUrl(movie),official=getOfficialUrl(movie);return !!(direct||(official&&getEmbedUrl(official)));}
+function getEmbedUrl(raw){
+ try{
+  const u=new URL(raw),host=u.hostname.toLowerCase().replace(/^www\./,'');
+  if(host==='youtu.be'){const id=u.pathname.split('/').filter(Boolean)[0];return id?'https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id):'';}
+  if(host==='youtube.com'||host==='m.youtube.com'){
+   let id=u.searchParams.get('v');
+   if(!id){const p=u.pathname.split('/').filter(Boolean);if(['embed','shorts','live'].includes(p[0]))id=p[1];}
+   return id?'https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id):'';
+  }
+  if(host==='vimeo.com'||host==='player.vimeo.com'){
+   const id=u.pathname.split('/').filter(Boolean).pop();
+   return /^\d+$/.test(id||'')?'https://player.vimeo.com/video/'+id:'';
+  }
+ }catch{}
+ return '';
+}
+function playerMessage(message){el('playerStatus').textContent=message;}
+function isHlsUrl(raw){
+ try{return /\.m3u8$/i.test(new URL(raw).pathname);}catch{return false;}
+}
+function openWatch(movie){
+ const direct=getVideoUrl(movie),official=getOfficialUrl(movie);
+ const url=direct||((official&&getEmbedUrl(official))?official:'');if(!url){playerMessage('المشاهدة داخل KADER غير متاحة لهذا العنوان حالياً.');return;}
+ const video=el('videoPlayer'),frame=el('embedPlayer');
+ closePlayer(false);
+ el('playerTitle').textContent=movie.title||tr('playerTitle');
+ const embed=getEmbedUrl(url);
+ if(embed){
+  frame.src=embed;frame.classList.remove('hidden');
+  playerMessage('يعمل المشغّل داخل KADER. اضغط تشغيل إذا لم يبدأ تلقائياً.');
+ }else if(direct){
+  frame.src='about:blank';frame.classList.add('hidden');video.classList.remove('hidden');
+  video.muted=false;video.volume=1;video.controls=true;video.preload=appSettings.dataSaver?'none':'metadata';
+  if(isHlsUrl(url)){
+   const nativeHls=video.canPlayType('application/vnd.apple.mpegurl')||video.canPlayType('application/x-mpegURL');
+   if(nativeHls){
+    video.src=url;
+    playerMessage('يتم تشغيل بث HLS باستخدام مشغّل الجهاز.');
+   }else if(window.Hls&&window.Hls.isSupported()){
+    const recovery={network:0,media:0};
+    window.kaderHls=new Hls({enableWorker:true,lowLatencyMode:false});
+    window.kaderHls.on(Hls.Events.ERROR,(_event,data)=>{
+     if(!data.fatal)return;
+     const player=window.kaderHls;
+     if(!player)return;
+     if(data.type===Hls.ErrorTypes.NETWORK_ERROR&&recovery.network<2){
+      recovery.network++;
+      playerMessage('انقطع الاتصال بمصدر الفيديو. محاولة إعادة الاتصال ('+recovery.network+'/2)...');
+      try{player.startLoad();}catch{playerMessage('تعذر إعادة الاتصال بمصدر الفيديو.');}
+     }else if(data.type===Hls.ErrorTypes.MEDIA_ERROR&&recovery.media<1){
+      recovery.media++;
+      playerMessage('حدث خطأ في فك ترميز الصوت أو الفيديو. محاولة إصلاح واحدة...');
+      try{player.recoverMediaError();}catch{playerMessage('تعذر إصلاح بث الفيديو.');}
+     }else{
+      playerMessage('توقف بث HLS بعد فشل محاولات الاسترداد. تحقق من الرابط أو الترميز أو اتصال الإنترنت.');
+      player.destroy();if(window.kaderHls===player)window.kaderHls=null;
+     }
+    });
+    window.kaderHls.loadSource(url);window.kaderHls.attachMedia(video);
+    playerMessage('جارٍ تحميل بث HLS...');
+   }else{
+    playerMessage('هذا الجهاز لا يدعم بث HLS بهذا المصدر.');
+    video.classList.add('hidden');
+   }
+  }else{
+   video.src=url;video.load();
+   playerMessage('جارٍ تحميل الفيديو والصوت إن كانا موجودين في الملف.');
+  }
+ }else{
+  alert('لا يوجد فيديو قابل للتشغيل داخل KADER لهذا العنوان. يلزم إضافة رابط فيديو مباشر أو مشغّل مضمّن مرخّص.');
+  return;
+ }
+ el('playerModal').style.display='flex';
+}
+function closePlayer(hideModal=true){
+ const video=el('videoPlayer');
+ if(video){
+  video.pause();video.removeAttribute('src');
+  while(video.firstChild)video.removeChild(video.firstChild);
+  video.load();
+ }
+ if(window.kaderHls){window.kaderHls.destroy();window.kaderHls=null;}
+ const frame=el('embedPlayer');
+ if(frame){frame.src='about:blank';frame.classList.add('hidden');}
+ if(video)video.classList.add('hidden');
+ if(el('playerStatus'))playerMessage(tr('ready'));
+ if(hideModal)el('playerModal').style.display='none';
+}
+el('videoPlayer').addEventListener('loadstart',()=>playerMessage('جارٍ الاتصال بمصدر الفيديو...'));
+el('videoPlayer').addEventListener('loadedmetadata',()=>{
+ const video=el('videoPlayer');
+ const hasAudioTracks=video.audioTracks&&video.audioTracks.length>0;
+ playerMessage('تم تحميل الفيديو. إذا لم تسمع صوتاً، فقد لا يحتوي الملف على مسار صوت؛ المشغّل لا يستطيع إضافة صوت غير موجود في الملف.');
+});
+el('videoPlayer').addEventListener('canplay',()=>{playerMessage('الفيديو جاهز للتشغيل.');if(appSettings.autoplay&&!el('videoPlayer').dataset.autoplayAttempted){el('videoPlayer').dataset.autoplayAttempted='1';el('videoPlayer').play().catch(()=>playerMessage('اضغط تشغيل لبدء الفيديو.'));}});
+el('videoPlayer').addEventListener('emptied',()=>{delete el('videoPlayer').dataset.autoplayAttempted;});
+el('videoPlayer').addEventListener('playing',()=>playerMessage('يعمل الفيديو. تأكد من مستوى صوت الجهاز والمشغّل.'));
+el('videoPlayer').addEventListener('waiting',()=>playerMessage('جارٍ تحميل المزيد من الفيديو...'));
+el('videoPlayer').addEventListener('error',()=>{
+ const mediaError=el('videoPlayer').error;
+ const messages={1:'تم إيقاف تحميل الفيديو.',2:'تعذر الاتصال بمصدر الفيديو. تحقق من الإنترنت والرابط.',3:'تعذر فك ترميز الفيديو أو الصوت. قد يكون الترميز غير مدعوم.',4:'صيغة الفيديو أو مصدره غير مدعوم.'};
+ playerMessage(messages[mediaError?.code]||'حدث خطأ غير معروف أثناء تشغيل الفيديو.');
+});
+function openLogin(){el('loginModal').style.display='flex';}
+function closeLogin(){el('loginModal').style.display='none';}
+function closeMovieModal(){el('movieModal').style.display='none';}
+function closeDetail(){el('detailModal').style.display='none';}
+function showCategory(value,button){
+ category=value;visibleMovieLimit=MOVIES_PER_PAGE;
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b===button));
+ el('sectionTitle').textContent=value==='all'?tr('discover'):value==='saved'?tr('myList'):displayCategory(value);
+ renderMovies();
+}
+async function refreshAccount(session){
+ currentUser=session?.user||null;currentRole=null;
+ if(currentUser){
+  const {data,error}=await db.from('user_roles').select('role').eq('user_id',currentUser.id).maybeSingle();
+  if(!error&&data) currentRole=data.role;
+  else if(error) console.warn('Role lookup failed:',error.message);
+ }
+ renderProfileAvatar();
+ const info=el('accountInfo');
+ el('adminPanel').style.display=currentRole==='admin'?'block':'none';
+ el('signOutButton').classList.toggle('hidden',!currentUser);
+ if(currentUser){
+  info.innerHTML=escapeHtml(currentUser.email||'حساب مسجل')+(currentRole==='admin'?' <span class="pill">ADMIN • VIP</span>':currentRole==='vip'?' <span class="pill">VIP</span>':'');
+ }else info.textContent='غير مسجل الدخول';
+ renderMovies();
+}
+async function signIn(){
+ const email=el('email').value.trim(),password=el('password').value;
+ if(!email||!password){setMessage('authMessage','أدخل البريد الإلكتروني وكلمة المرور.');return;}
+ el('signInButton').disabled=true;setMessage('authMessage','جارٍ تسجيل الدخول...');
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ el('signInButton').disabled=false;
+ if(error){setMessage('authMessage',error.message);return;}
+ await refreshAccount(data.session);setMessage('authMessage','تم تسجيل الدخول بنجاح.');
+}
+async function signUp(){
+ const email=el('email').value.trim(),password=el('password').value;
+ if(!email||!password){setMessage('authMessage','أدخل البريد الإلكتروني وكلمة المرور.');return;}
+ if(password.length<8){setMessage('authMessage','كلمة المرور يجب أن تكون 8 أحرف على الأقل.');return;}
+ const {data,error}=await db.auth.signUp({email,password});
+ setMessage('authMessage',error?error.message:(data.session?'تم إنشاء الحساب وتسجيل الدخول.':'تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتأكيده.'));
+}
+async function resetPassword(){
+ const email=el('email').value.trim();
+ if(!email){setMessage('authMessage','اكتب بريدك الإلكتروني أولاً.');return;}
+ const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+ setMessage('authMessage',error?error.message:'إذا كان البريد مسجلاً، فسيصلك رابط استعادة كلمة المرور.');
+}
+async function signOut(){
+ const {error}=await db.auth.signOut();
+ if(error){setMessage('authMessage',error.message);return;}
+ await refreshAccount(null);setMessage('authMessage','تم تسجيل الخروج.');
+}
+async function loadMovies(){
+ if(isLoading)return;
+ isLoading=true;el('status').textContent=tr('loading');
+ try{
+  const pageSize=500,allRows=[];
+  const fields='id,title,description,poster_url,video_url,language,country,category,is_published,genre,release_year,watch_url';
+  for(let offset=0;;offset+=pageSize){
+   const {data,error}=await db.from('movies').select(fields)
+    .order('created_at',{ascending:false})
+    .range(offset,offset+pageSize-1);
+   if(error)throw error;
+   const page=data||[];
+   allRows.push(...page);
+   if(page.length<pageSize)break;
+  }
+  allMovies=allRows;
+  visibleMovieLimit=MOVIES_PER_PAGE;
+  el('status').textContent=allMovies.length?tr('loaded'):tr('emptyLibrary');
+  updateAdminStats();renderMovies();
+ }catch(error){
+  el('status').textContent='تعذر تحميل المحتوى. '+(error?.message||'خطأ غير معروف');
+ }finally{isLoading=false;}
+}
+function auditLibrary(){
+ if(currentRole!=='admin'){alert(auditLabel('adminOnly'));return;}
+ const total=allMovies.length;
+ const missingVideo=allMovies.filter(m=>!getVideoUrl(m)&&!(getOfficialUrl(m)&&getEmbedUrl(getOfficialUrl(m))));
+ const missingPoster=allMovies.filter(m=>!validHttpsUrl(m.poster_url));
+ const unpublished=allMovies.filter(m=>m.is_published===false);
+ const direct=allMovies.filter(m=>!!getVideoUrl(m));
+ const official=allMovies.filter(m=>!getVideoUrl(m)&&!!(getOfficialUrl(m)&&getEmbedUrl(getOfficialUrl(m))));
+ const brokenCandidates=allMovies.filter(m=>{
+  const video=String(m.video_url||'').trim(),watch=String(m.watch_url||'').trim();
+  return (video&&!validHttpsUrl(video))||(watch&&!validHttpsUrl(watch));
+ });
+ const pct=n=>total?Math.round(n*100/total):0;
+ const examples=missingVideo.slice(0,18).map(m=>'• '+String(m.title||auditLabel('noTitle'))+' ['+String(currentLanguage==='ar'?(m.category||auditLabel('uncategorized')):(displayCategory(m.category)||auditLabel('uncategorized')))+']').join('\n');
+ const report=[
+  auditLabel('title'),
+  auditLabel('total')+': '+total,
+  auditLabel('direct')+': '+direct.length+' ('+pct(direct.length)+'%)',
+  auditLabel('official')+': '+official.length,
+  auditLabel('missing')+': '+missingVideo.length,
+  auditLabel('posters')+': '+missingPoster.length,
+  auditLabel('unpublished')+': '+unpublished.length,
+  auditLabel('invalid')+': '+brokenCandidates.length,
+  '',
+  auditLabel('examples')+':',
+  examples||auditLabel('none')
+ ].join('\n');
+ el('adminStats').textContent=auditLabel('summary').replace('{total}',total).replace('{missing}',missingVideo.length).replace('{posters}',missingPoster.length).replace('{unpublished}',unpublished.length);
+ alert(report);
+}
+function updateAdminStats(){
+ if(currentRole!=='admin')return;
+ const count=k=>allMovies.filter(m=>getContentType(m)===k).length;
+ el('adminStats').textContent='إجمالي المحتوى: '+allMovies.length+' • أفلام: '+count('فيلم')+' • مسلسلات: '+count('مسلسل')+' • أنمي: '+count('أنمي')+' • مسلسلات أنمي: '+count('مسلسل أنمي');
+}
+function loadMoreMovies(){
+ visibleMovieLimit+=MOVIES_PER_PAGE;
+ renderMovies();
+}
+function renderMovies(){
+ const container=el('movies');if(!container)return;
+ const q=el('search').value.trim().toLocaleLowerCase();
+ let rows=allMovies.filter(m=>{
+  if(currentRole!=='admin'&&m.is_published===false)return false;
+  const title=String(m.title||'').toLocaleLowerCase(),desc=String(m.description||'').toLocaleLowerCase(),cat=getContentType(m),genre=getGenre(m).toLocaleLowerCase(),language=String(m.language||'').toLocaleLowerCase();
+  return (!q||title.includes(q)||desc.includes(q)||cat.toLocaleLowerCase().includes(q)||genre.includes(q)||language.includes(q))&&(category==='all'||(category==='saved'?isSaved(m):cat===category));
+ });
+ const sort=el('sortOrder').value;
+ const sortRows=list=>{
+  if(sort==='title')list.sort((a,b)=>String(a.title||'').localeCompare(String(b.title||''),'ar'));
+  else if(sort==='year')list.sort((a,b)=>(Number(b.release_year)||0)-(Number(a.release_year)||0));
+  else if(sort==='oldest')list.reverse();
+  return list;
+ };
+ rows=sortRows(rows);
+ const visibleRows=rows.slice(0,visibleMovieLimit);
+ el('resultCount').textContent=rows.length+' '+tr('results');
+ container.innerHTML='';
+ container.style.display=category==='all'?'block':'grid';
+ const more=el('loadMoreButton');
+ if(more){
+  more.classList.toggle('hidden',rows.length<=visibleRows.length);
+  more.textContent=currentLanguage==='fr'?'Charger plus':currentLanguage==='en'?'Load more':'عرض المزيد';
+ }
+ if(!rows.length){container.innerHTML='<div class="empty">'+(category==='saved'?tr('noSaved'):tr('noResults'))+'</div>';return;}
+ const groups=category==='all'?['فيلم','مسلسل','أنمي','مسلسل أنمي'].map(type=>({type,items:visibleRows.filter(m=>getContentType(m)===type),total:rows.filter(m=>getContentType(m)===type).length})).filter(g=>g.items.length):[{type:category,items:visibleRows,total:rows.length}];
+ groups.forEach(group=>{
+  let target=container;
+  if(category==='all'){
+   const section=document.createElement('section');section.className='catalog-section';
+   const heading=document.createElement('h2');heading.className='catalog-section-title';
+   const label=document.createElement('span');label.textContent=(group.type==='فيلم'?'🎬 ':group.type==='مسلسل'?'📺 ':group.type==='مسلسل أنمي'?'🍥 ':'🍥 ')+displayCategory(group.type);
+   const count=document.createElement('small');count.textContent=group.total+' عنصر';
+   heading.append(label,count);section.appendChild(heading);
+   target=document.createElement('div');target.className='grid';section.appendChild(target);container.appendChild(section);
+  }
+  group.items.forEach(movie=>{
+   const card=document.createElement('article');card.className='movie';
+   const wrap=document.createElement('div');wrap.className='poster-wrap';
+   const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.fetchPriority='low';img.alt='ملصق '+(movie.title||'المحتوى');img.src=(/^https?:\/\//i.test(String(movie.poster_url||''))?movie.poster_url:fallbackPoster);
+   img.onerror=()=>{img.src=fallbackPoster;};
+   wrap.appendChild(img);
+   const badge=document.createElement('span');badge.className='poster-badge';badge.textContent=displayCategory(getContentType(movie));wrap.appendChild(badge);
+   const body=document.createElement('div');body.className='movie-body';
+   const title=document.createElement('h3');title.textContent=movie.title||'بدون عنوان';
+   const meta=document.createElement('div');meta.className='meta';meta.textContent=[displayCategory(getContentType(movie)),getGenre(movie),movie.release_year,movie.language].filter(Boolean).join(' • ');
+   const desc=document.createElement('p');desc.className='description';desc.textContent=movie.description||'لا يوجد وصف لهذا المحتوى.';
+   const actions=document.createElement('div');actions.className='movie-actions';
+   const details=document.createElement('button');details.textContent=tr('details');details.onclick=()=>openDetails(movie);actions.appendChild(details);
+   const watch=document.createElement('button');watch.textContent=hasWatchOption(movie)?tr('watch'):tr('unavailable');watch.disabled=!hasWatchOption(movie);if(!watch.disabled)watch.onclick=()=>openWatch(movie);actions.appendChild(watch);
+   const save=document.createElement('button');save.className='save-toggle'+(isSaved(movie)?' is-saved':'');save.textContent=isSaved(movie)?tr('saved'):tr('save');save.setAttribute('aria-label',save.textContent);save.onclick=()=>toggleSaved(movie);actions.appendChild(save);
+   body.append(title,meta,desc,actions);
+   if(currentRole==='admin'&&movie.id){
+    const admin=document.createElement('div');admin.className='admin-actions';
+    const edit=document.createElement('button');edit.className='secondary';edit.textContent='تعديل';edit.onclick=()=>editMovie(movie);
+    const del=document.createElement('button');del.className='danger';del.textContent='حذف';del.onclick=()=>deleteMovie(movie);
+    admin.append(edit,del);body.appendChild(admin);
+   }
+   card.append(wrap,body);target.appendChild(card);
+  });
+ });
+}
+function openDetails(movie){
+ const img=el('detailPoster');
+ if(/^https?:\/\//i.test(String(movie.poster_url||''))){img.src=movie.poster_url;img.classList.remove('hidden');img.onerror=()=>img.classList.add('hidden');}
+ else img.classList.add('hidden');
+ el('detailTitle').textContent=movie.title||'بدون عنوان';
+ el('detailMeta').textContent=[getContentType(movie),getGenre(movie),movie.release_year,movie.language,movie.country].filter(Boolean).join(' • ');
+ el('detailDescription').textContent=movie.description||'لا يوجد وصف متاح.';
+ const watchButton=el('detailWatchButton'),canWatch=hasWatchOption(movie);
+ watchButton.disabled=!canWatch;watchButton.textContent=canWatch?'▶ مشاهدة داخل KADER':'المشاهدة داخل KADER غير متاحة حالياً';
+ watchButton.onclick=()=>openWatch(movie);
+ el('detailModal').style.display='flex';
+}
+function openAddMovie(){
+ if(currentRole!=='admin')return;
+ editingMovieId=null;el('movieModalTitle').textContent='إضافة محتوى جديد';el('saveMovieButton').textContent='حفظ المحتوى';
+ ['newTitle','newYear','newPoster','newVideoUrl','newWatchUrl','newDescription'].forEach(id=>el(id).value='');el('newCategory').value='فيلم';
+ setMessage('adminMessage','');el('movieModal').style.display='flex';
+}
+function editMovie(movie){
+ if(currentRole!=='admin'||!movie?.id)return;
+ editingMovieId=movie.id;el('movieModalTitle').textContent='تعديل المحتوى';el('saveMovieButton').textContent='حفظ التعديلات';
+ el('newTitle').value=movie.title||'';el('newCategory').value=movie.category||'فيلم';el('newYear').value=movie.release_year||'';
+ el('newPoster').value=movie.poster_url||'';el('newVideoUrl').value=movie.video_url||'';el('newWatchUrl').value=movie.watch_url||'';el('newDescription').value=movie.description||'';
+ setMessage('adminMessage','');el('movieModal').style.display='flex';
+}
+async function saveMovie(){
+ if(currentRole!=='admin'){setMessage('adminMessage','هذه العملية للمشرف فقط.');return;}
+ const title=el('newTitle').value.trim(),cat=el('newCategory').value,year=el('newYear').value.trim(),poster=el('newPoster').value.trim(),videoUrl=el('newVideoUrl').value.trim(),watchUrl=el('newWatchUrl').value.trim(),description=el('newDescription').value.trim();
+ if(!title){setMessage('adminMessage','أدخل عنوان المحتوى.');return;}
+ if(year&&(!Number.isInteger(Number(year))||Number(year)<1888||Number(year)>2100)){setMessage('adminMessage','أدخل سنة إصدار صحيحة.');return;}
+ if(poster){try{const u=new URL(poster);if(!['http:','https:'].includes(u.protocol))throw 0;}catch{setMessage('adminMessage','رابط الصورة غير صالح.');return;}}
+ if(videoUrl){try{const u=new URL(videoUrl);if(u.protocol!=='https:')throw 0;}catch{setMessage('adminMessage','رابط الفيديو يجب أن يبدأ بـ HTTPS.');return;}}
+ if(watchUrl){try{const u=new URL(watchUrl);if(u.protocol!=='https:')throw 0;}catch{setMessage('adminMessage','رابط المصدر الرسمي يجب أن يبدأ بـ HTTPS.');return;}}
+ const record={title,category:cat,description,poster_url:poster||null,video_url:videoUrl||null,watch_url:watchUrl||null};
+ if(year)record.release_year=Number(year);
+ if(!editingMovieId)record.is_published=true;
+ el('saveMovieButton').disabled=true;setMessage('adminMessage','جارٍ حفظ البيانات...');
+ let result;
+ if(editingMovieId)result=await db.from('movies').update(record).eq('id',editingMovieId);
+ else result=await db.from('movies').insert(record);
+ el('saveMovieButton').disabled=false;
+ if(result.error){setMessage('adminMessage','تعذر الحفظ: '+result.error.message);return;}
+ editingMovieId=null;setMessage('adminMessage','تم الحفظ بنجاح.');
+ await loadMovies();setTimeout(closeMovieModal,650);
+}
+async function deleteMovie(movie){
+ if(currentRole!=='admin'||!movie?.id)return;
+ if(!confirm('هل تريد حذف «'+(movie.title||'هذا المحتوى')+'» نهائياً؟'))return;
+ const {error}=await db.from('movies').delete().eq('id',movie.id);
+ if(error){alert('تعذر الحذف: '+error.message);return;}
+ await loadMovies();
+}
+async function updateVerifiedPosters(){
+ if(currentRole!=='admin'){alert('هذه العملية للمشرف فقط.');return;}
+ if(!allMovies.length){alert('حمّل المكتبة أولاً.');return;}
+ const targets=allMovies.filter(m=>m.id&&String(m.title||'').trim());
+ if(!targets.length){alert('لا توجد عناوين لمراجعتها.');return;}
+ if(!confirm('سيتم فحص '+targets.length+' عنواناً. لن تُغيّر الصورة إلا إذا عُثر على صفحة موسوعية يطابق عنوانها اسم العمل تماماً. قد تبقى بعض الصور دون تغيير إذا لم يوجد تطابق موثوق. هل تريد المتابعة؟'))return;
+ const button=[...document.querySelectorAll('.admin-tools button')].find(b=>b.textContent.includes('تصحيح أغلفة'));
+ if(button)button.disabled=true;
+ let updated=0,skipped=0,failed=0;const samples=[];
+ const normalize=v=>String(v||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase().replace(/[^a-z0-9\u0600-\u06FF]+/g,' ').trim().replace(/\s+/g,' ');
+ const api=async(params)=>{
+  const url='https://en.wikipedia.org/w/api.php?'+new URLSearchParams({...params,format:'json',origin:'*'}).toString();
+  const response=await fetch(url);
+  if(!response.ok)throw new Error('خدمة الصور HTTP '+response.status);
+  const data=await response.json();
+  if(data.error)throw new Error(data.error.info||data.error.code);
+  return data;
+ };
+ for(let i=0;i<targets.length;i++){
+  const movie=targets[i],title=String(movie.title||'').trim(),expected=normalize(title);
+  el('adminStats').textContent='مراجعة الأغلفة المطابقة: '+(i+1)+' / '+targets.length+' • تم التصحيح '+updated;
+  try{
+   const type=getContentType(movie);
+   const suffix=type==='أنمي'||type==='مسلسل أنمي'?' anime':type==='مسلسل'?' television series':' film';
+   const terms=['"'+title+'"'+suffix,'"'+title+'"'];
+   let image='';
+   for(const term of terms){
+    const search=await api({action:'query',list:'search',srsearch:term,srlimit:'8'});
+    const candidates=(search.query?.search||[]).filter(p=>normalize(p.title)===expected);
+    if(!candidates.length)continue;
+    const detail=await api({action:'query',pageids:candidates.map(p=>p.pageid).join('|'),prop:'pageimages',piprop:'thumbnail',pithumbsize:'700'});
+    const found=Object.values(detail.query?.pages||{}).find(p=>normalize(p.title)===expected&&p.thumbnail?.source);
+    if(found){image=found.thumbnail.source;break;}
+   }
+   if(!image){skipped++;continue;}
+   if(image===movie.poster_url){skipped++;continue;}
+   const {error}=await db.from('movies').update({poster_url:image}).eq('id',movie.id);
+   if(error)throw new Error('حفظ الصورة: '+error.message);
+   movie.poster_url=image;updated++;
+  }catch(error){
+   failed++;if(samples.length<4)samples.push(title+': '+String(error.message||error));
+   console.warn('Verified poster update failed:',title,error);
+  }
+  if(i%4===3)await new Promise(resolve=>setTimeout(resolve,180));
+ }
+ if(button)button.disabled=false;
+ updateAdminStats();renderMovies();
+ el('adminStats').textContent+=' • صور صُححت: '+updated+' • لم يوجد تطابق دقيق: '+skipped+' • أخطاء: '+failed;
+ alert('انتهت مراجعة الصور. تم تصحيح '+updated+' صورة. لم يوجد تطابق دقيق لـ '+skipped+' عنواناً، وأخطاء: '+failed+'. الصور غير المؤكدة تُركت كما هي.'+(samples.length?'\nأمثلة الأخطاء: '+samples.join(' | '):''));
+}
+function showAdminLibrary(){
+ if(currentRole!=='admin')return;
+ visibleMovieLimit=MOVIES_PER_PAGE;
+ el('search').value='';category='all';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.category==='all'));
+ renderMovies();el('movies').scrollIntoView({behavior:'smooth',block:'start'});
+}
+document.querySelectorAll('.modal').forEach(modal=>modal.addEventListener('click',e=>{if(e.target===modal)modal.style.display='none';}));
+document.addEventListener('click',e=>{if(!e.target.closest('.header-tools'))closeMenu();});
+let kaderAudioContext=null,kaderIntroTimer=null,kaderAudioStarted=false,kaderAudioStarting=false;
+function finishKaderIntro(){
+ const splash=el('splashScreen');if(splash)splash.classList.add('hide');
+ if(kaderIntroTimer){clearTimeout(kaderIntroTimer);kaderIntroTimer=null;}
+}
+async function startKaderIntro(){
+ if(kaderAudioStarted||kaderAudioStarting)return;
+ kaderAudioStarting=true;
+ try{
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;
+  if(!AudioCtx)return;
+  kaderAudioContext=kaderAudioContext||new AudioCtx();
+  if(kaderAudioContext.state==='suspended')await kaderAudioContext.resume();
+  if(kaderAudioContext.state!=='running')return;
+  kaderAudioStarted=true;
+  const ctx=kaderAudioContext,now=ctx.currentTime;
+  const master=ctx.createGain();
+  master.gain.setValueAtTime(0.0001,now);
+  master.gain.exponentialRampToValueAtTime(0.16,now+0.35);
+  master.gain.setValueAtTime(0.16,now+3.45);
+  master.gain.exponentialRampToValueAtTime(0.0001,now+4.25);
+  master.connect(ctx.destination);
+  const melody=[523.25,659.25,783.99,659.25,587.33,698.46,880,783.99,523.25,659.25,783.99,1046.5,880,783.99,659.25,523.25];
+  melody.forEach((frequency,index)=>{
+   const at=now+0.12+index*0.235,duration=0.31;
+   const osc=ctx.createOscillator(),gain=ctx.createGain();
+   osc.type='triangle';osc.frequency.setValueAtTime(frequency,at);
+   gain.gain.setValueAtTime(0.0001,at);
+   gain.gain.exponentialRampToValueAtTime(0.22,at+0.035);
+   gain.gain.exponentialRampToValueAtTime(0.0001,at+duration);
+   osc.connect(gain);gain.connect(master);osc.start(at);osc.stop(at+duration+0.02);
+  });
+  [[130.81,0],[164.81,0.95],[196,1.9],[146.83,2.85]].forEach(([frequency,offset])=>{
+   const at=now+offset,osc=ctx.createOscillator(),gain=ctx.createGain();
+   osc.type='sine';osc.frequency.value=frequency;
+   gain.gain.setValueAtTime(0.0001,at);
+   gain.gain.linearRampToValueAtTime(0.11,at+0.25);
+   gain.gain.setValueAtTime(0.11,at+0.72);
+   gain.gain.linearRampToValueAtTime(0.0001,at+1.05);
+   osc.connect(gain);gain.connect(master);osc.start(at);osc.stop(at+1.08);
+  });
+  kaderIntroTimer=setTimeout(finishKaderIntro,4700);
+ }catch(error){
+  console.warn('KADER intro audio:',error);
+ }finally{
+  kaderAudioStarting=false;
+ }
+}
+function tryKaderIntroAudio(){
+ if(kaderAudioStarted||kaderAudioStarting)return;
+ startKaderIntro().catch(error=>console.warn('KADER intro audio:',error));
+}
+function armKaderAudioFallback(){
+ if(kaderAudioStarted)return;
+ const retryAfterInteraction=()=>{
+  if(!kaderAudioStarted)tryKaderIntroAudio();
+ };
+ window.addEventListener('pointerdown',retryAfterInteraction,{once:true,passive:true});
+ window.addEventListener('touchend',retryAfterInteraction,{once:true,passive:true});
+ window.addEventListener('keydown',retryAfterInteraction,{once:true});
+}
+function beginKaderIntro(){
+ const splash=el('splashScreen');
+ tryKaderIntroAudio();
+ armKaderAudioFallback();
+ if(splash)setTimeout(()=>splash.classList.add('hide'),5200);
+}
+document.addEventListener('DOMContentLoaded',beginKaderIntro,{once:true});
+window.addEventListener('pageshow',()=>{
+ if(!kaderAudioStarted&&document.visibilityState==='visible')tryKaderIntroAudio();
+});
+document.addEventListener('visibilitychange',()=>{
+ if(!kaderAudioStarted&&document.visibilityState==='visible')tryKaderIntroAudio();
+});
+
+const TV_MODE_KEY='kader-tv-mode';
+function isTelevisionDevice(){
+ const ua=navigator.userAgent||'';
+ return /Android TV|GoogleTV|SMART-TV|SmartTV|Tizen|Web0S|webOS|HbbTV|AppleTV/i.test(ua);
+}
+function applyTvMode(enabled){
+ document.body.classList.toggle('tv-mode',!!enabled);
+ try{localStorage.setItem(TV_MODE_KEY,enabled?'1':'0');}catch{}
+ const button=document.querySelector('#mainMenu [onclick*="toggleTvMode"]');
+ if(button)button.setAttribute('aria-pressed',enabled?'true':'false');
+}
+function toggleTvMode(){
+ applyTvMode(!document.body.classList.contains('tv-mode'));
+ if(document.body.classList.contains('tv-mode')){
+  const first=document.querySelector('header button, main button, main a, main input');
+  if(first)first.focus();
+ }
+}
+function tvRemoteNavigation(event){
+ if(!document.body.classList.contains('tv-mode'))return;
+ if(event.altKey||event.ctrlKey||event.metaKey)return;
+ const active=document.activeElement;
+ if(active&&(/INPUT|TEXTAREA|SELECT/.test(active.tagName)||active.isContentEditable))return;
+ if(event.key==='Escape'||event.key==='Backspace'){
+  const openModal=[...document.querySelectorAll('.modal')].find(m=>getComputedStyle(m).display!=='none');
+  if(openModal){openModal.style.display='none';event.preventDefault();return;}
+  const player=el('playerModal');
+  if(player&&getComputedStyle(player).display!=='none'){closePlayer();event.preventDefault();return;}
+ }
+ const keys={ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowDown:[0,1],ArrowUp:[0,-1]};
+ const direction=keys[event.key];if(!direction)return;
+ const candidates=[...document.querySelectorAll('button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),[tabindex="0"]')]
+  .filter(node=>node.getClientRects().length&&getComputedStyle(node).visibility!=='hidden');
+ if(!candidates.length)return;
+ const current=candidates.includes(active)?active:null;
+ if(!current){candidates[0].focus();event.preventDefault();return;}
+ const a=current.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;
+ let best=null,bestScore=Infinity;
+ for(const node of candidates){if(node===current)continue;const b=node.getBoundingClientRect(),dx=b.left+b.width/2-ax,dy=b.top+b.height/2-ay;
+  const primary=direction[0]?dx*direction[0]:dy*direction[1];if(primary<=8)continue;
+  const secondary=direction[0]?Math.abs(dy):Math.abs(dx);
+  const score=primary+secondary*2.4;if(score<bestScore){best=node;bestScore=score;}
+ }
+ if(best){best.focus();event.preventDefault();}
+}
+document.addEventListener('keydown',tvRemoteNavigation);
+document.addEventListener('DOMContentLoaded',()=>{
+ let saved=false;try{saved=localStorage.getItem(TV_MODE_KEY)==='1';}catch{}
+ applyTvMode(saved||new URLSearchParams(location.search).get('tv')==='1'||isTelevisionDevice());
+},{once:true});
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePlayer();document.querySelectorAll('.modal').forEach(m=>m.style.display='none');}});
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('Service worker:',err)));
+document.addEventListener('DOMContentLoaded',()=>{setLanguage(currentLanguage);applySettings();});
+db.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>refreshAccount(session),0);});
+(async()=>{const {data,error}=await db.auth.getSession();if(error)console.warn(error.message);await refreshAccount(data?.session||null);await loadMovies();})();
+</script>
+</body>
+</html>
