@@ -463,6 +463,7 @@ body.tv-mode .field,body.tv-mode input,body.tv-mode select{font-size:19px;min-he
   <input class="field" id="newYear" type="number" min="1888" max="2100" placeholder="سنة الإصدار">
   <input class="field" id="newPoster" type="url" placeholder="رابط صورة الملصق (اختياري)">
   <input class="field" id="newVideoUrl" type="url" placeholder="رابط فيديو مباشر MP4 / WebM / HLS (HTTPS)">
+  <div class="settings-group" style="margin-top:10px"><h3>رفع فيديو خاص إلى KADER</h3><input class="field" id="privateVideoFile" type="file" accept="video/mp4,video/webm,video/ogg,.m3u8"><button class="secondary" id="uploadPrivateVideoButton" style="width:100%" onclick="uploadPrivateVideo()">رفع الفيديو للمحتوى المحفوظ</button><p id="privateVideoMessage" role="status" style="color:#bbb;font-size:12px;line-height:1.6">احفظ المحتوى أولاً، ثم افتح تعديله وارفع ملفاً تملك حق استخدامه. الحد الأقصى 2GB.</p></div>
   <input class="field" id="newWatchUrl" type="url" placeholder="رابط الصفحة الرسمية للمشاهدة (اختياري)">
   <textarea class="field" id="newDescription" placeholder="وصف المحتوى (اختياري)" maxlength="3000"></textarea>
   <div class="modal-actions"><button id="saveMovieButton" onclick="saveMovie()">حفظ المحتوى</button><button class="secondary" onclick="closeMovieModal()">إلغاء</button></div>
@@ -920,15 +921,40 @@ function openDetails(movie){
 function openAddMovie(){
  if(currentRole!=='admin')return;
  editingMovieId=null;el('movieModalTitle').textContent='إضافة محتوى جديد';el('saveMovieButton').textContent='حفظ المحتوى';
- ['newTitle','newYear','newPoster','newVideoUrl','newWatchUrl','newDescription'].forEach(id=>el(id).value='');el('newCategory').value='فيلم';
+ ['newTitle','newYear','newPoster','newVideoUrl','newWatchUrl','newDescription'].forEach(id=>el(id).value='');el('privateVideoFile').value='';setMessage('privateVideoMessage','احفظ المحتوى أولاً، ثم افتح تعديله لرفع الفيديو.');el('newCategory').value='فيلم';
  setMessage('adminMessage','');el('movieModal').style.display='flex';
 }
 function editMovie(movie){
  if(currentRole!=='admin'||!movie?.id)return;
  editingMovieId=movie.id;el('movieModalTitle').textContent='تعديل المحتوى';el('saveMovieButton').textContent='حفظ التعديلات';
  el('newTitle').value=movie.title||'';el('newCategory').value=movie.category||'فيلم';el('newYear').value=movie.release_year||'';
- el('newPoster').value=movie.poster_url||'';el('newVideoUrl').value=movie.video_url||'';el('newWatchUrl').value=movie.watch_url||'';el('newDescription').value=movie.description||'';
+ el('newPoster').value=movie.poster_url||'';el('newVideoUrl').value=movie.video_url||'';el('newWatchUrl').value=movie.watch_url||'';el('newDescription').value=movie.description||''; el('privateVideoFile').value='';setMessage('privateVideoMessage',movie.video_storage_path?'يوجد فيديو خاص مربوط بهذا المحتوى. رفع ملف جديد سيضيف مساراً جديداً.':'اختر ملفاً لرفعه إلى المخزن الخاص.');
  setMessage('adminMessage','');el('movieModal').style.display='flex';
+}
+async function uploadPrivateVideo(){
+ if(currentRole!=='admin'){setMessage('privateVideoMessage','هذه العملية للمشرف فقط.');return;}
+ if(!editingMovieId){setMessage('privateVideoMessage','احفظ المحتوى أولاً، ثم افتح خيار تعديله لرفع الفيديو.');return;}
+ const file=el('privateVideoFile').files?.[0];
+ if(!file){setMessage('privateVideoMessage','اختر ملف فيديو أولاً.');return;}
+ if(file.size>2*1024*1024*1024){setMessage('privateVideoMessage','حجم الملف يتجاوز الحد الأقصى 2GB.');return;}
+ const allowed=['video/mp4','video/webm','video/ogg','application/vnd.apple.mpegurl','application/x-mpegurl'];
+ const ext=(file.name.split('.').pop()||'').toLowerCase();
+ if(!allowed.includes(file.type)&&!['mp4','webm','ogg','m3u8'].includes(ext)){setMessage('privateVideoMessage','صيغة الملف غير مدعومة. استخدم MP4 أو WebM أو OGG أو HLS.');return;}
+ const safeName=(file.name||'video').normalize('NFKD').replace(/[^a-zA-Z0-9._-]+/g,'-').slice(-100)||'video';
+ const objectPath=String(editingMovieId)+'/'+Date.now()+'-'+safeName;
+ const button=el('uploadPrivateVideoButton');button.disabled=true;
+ setMessage('privateVideoMessage','جارٍ رفع الفيديو إلى المخزن الخاص...');
+ try{
+  const {error:uploadError}=await db.storage.from('kader-videos').upload(objectPath,file,{contentType:file.type||undefined,upsert:false});
+  if(uploadError)throw uploadError;
+  const {error:updateError}=await db.from('movies').update({video_storage_path:objectPath,video_url:null}).eq('id',editingMovieId);
+  if(updateError)throw updateError;
+  setMessage('privateVideoMessage','تم رفع الفيديو وربطه بالمحتوى. حدّث المكتبة للتحقق من ظهوره.');
+  el('privateVideoFile').value='';
+  await loadMovies();
+ }catch(error){
+  setMessage('privateVideoMessage','تعذر رفع الفيديو: '+(error?.message||'خطأ غير معروف'));
+ }finally{button.disabled=false;}
 }
 async function saveMovie(){
  if(currentRole!=='admin'){setMessage('adminMessage','هذه العملية للمشرف فقط.');return;}
