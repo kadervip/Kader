@@ -320,12 +320,32 @@ button:focus-visible,.search:focus-visible,.field:focus-visible,select:focus-vis
 .load-more.hidden{display:none!important}
 .movie img{content-visibility:auto}
 @media(prefers-reduced-motion:reduce){.movie:hover,button:hover{transform:none}}
+
+/* KADER TV mode: remote-friendly living-room layout */
+body.tv-mode{font-size:20px}
+body.tv-mode header{padding:18px 4vw}
+body.tv-mode .logo{font-size:30px}
+body.tv-mode main{max-width:1800px;padding:30px 4vw 70px}
+body.tv-mode .hero{padding:48px 42px;min-height:280px}
+body.tv-mode .hero h1{font-size:clamp(34px,3vw,54px)}
+body.tv-mode .hero p{font-size:20px}
+body.tv-mode nav{gap:14px;padding:12px 0 24px}
+body.tv-mode nav button,body.tv-mode button{font-size:18px;padding:15px 22px;min-height:54px}
+body.tv-mode .grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:20px}
+body.tv-mode .movie h3{font-size:19px}
+body.tv-mode .meta,body.tv-mode .description{font-size:15px}
+body.tv-mode :focus-visible{outline:4px solid var(--gold2)!important;outline-offset:5px;box-shadow:0 0 0 7px #d4af3740!important}
+body.tv-mode .modal-content{max-width:760px;font-size:19px}
+body.tv-mode .field,body.tv-mode input,body.tv-mode select{font-size:19px;min-height:54px}
+@media(max-width:1100px){body.tv-mode .grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:700px){body.tv-mode .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
 <header>
  <div class="brand-wrap"><div class="logo">KADER PREMIUM</div><div class="brand-tagline" data-i18n="tagline">منصتك للترفيه</div></div>
- <div class="header-tools"><button class="menu-button" onclick="toggleMenu()" aria-label="القائمة" aria-expanded="false">☰</button><div class="menu-pop" id="mainMenu"><button onclick="openProfile()"><span class="menu-avatar" id="menuAvatar">👑</span><span>الملف الشخصي</span></button><button onclick="openSettings();closeMenu()">⚙️ <span data-i18n="settingsTitle">الإعدادات</span></button><button onclick="showCategory('saved',document.querySelector('[data-category=saved]'));closeMenu()">♡ قائمتي</button><button onclick="openAbout();closeMenu()">ⓘ حول KADER</button><button class="logout" onclick="signOut();closeMenu()">↪ تسجيل الخروج</button></div></div>
+ <div class="header-tools"><button class="menu-button" onclick="toggleMenu()" aria-label="القائمة" aria-expanded="false">☰</button><div class="menu-pop" id="mainMenu"><button onclick="openProfile()"><span class="menu-avatar" id="menuAvatar">👑</span><span>الملف الشخصي</span></button><button onclick="openSettings();closeMenu()">⚙️ <span data-i18n="settingsTitle">الإعدادات</span></button><button onclick="showCategory('saved',document.querySelector('[data-category=saved]'));closeMenu()">♡ قائمتي</button><button onclick="openAbout();closeMenu()">ⓘ حول KADER</button><button onclick="toggleTvMode();closeMenu()">📺 <span data-i18n="tvMode">وضع التلفاز</span></button><button class="logout" onclick="signOut();closeMenu()">↪ تسجيل الخروج</button></div></div>
 </header>
 <div class="splash-screen" id="splashScreen" aria-label="KADER"><div class="splash-glow" aria-hidden="true"></div><div class="splash-k">K</div><div class="splash-name">KADER</div><div class="splash-caption">MOVIES • SERIES • ANIME</div></div>
 <main>
@@ -993,6 +1013,58 @@ window.addEventListener('pageshow',()=>{
 document.addEventListener('visibilitychange',()=>{
  if(!kaderAudioStarted&&document.visibilityState==='visible')tryKaderIntroAudio();
 });
+
+const TV_MODE_KEY='kader-tv-mode';
+function isTelevisionDevice(){
+ const ua=navigator.userAgent||'';
+ return /Android TV|GoogleTV|SMART-TV|SmartTV|Tizen|Web0S|webOS|HbbTV|AppleTV/i.test(ua);
+}
+function applyTvMode(enabled){
+ document.body.classList.toggle('tv-mode',!!enabled);
+ try{localStorage.setItem(TV_MODE_KEY,enabled?'1':'0');}catch{}
+ const button=document.querySelector('#mainMenu [onclick*="toggleTvMode"]');
+ if(button)button.setAttribute('aria-pressed',enabled?'true':'false');
+}
+function toggleTvMode(){
+ applyTvMode(!document.body.classList.contains('tv-mode'));
+ if(document.body.classList.contains('tv-mode')){
+  const first=document.querySelector('header button, main button, main a, main input');
+  if(first)first.focus();
+ }
+}
+function tvRemoteNavigation(event){
+ if(!document.body.classList.contains('tv-mode'))return;
+ if(event.altKey||event.ctrlKey||event.metaKey)return;
+ const active=document.activeElement;
+ if(active&&(/INPUT|TEXTAREA|SELECT/.test(active.tagName)||active.isContentEditable))return;
+ if(event.key==='Escape'||event.key==='Backspace'){
+  const openModal=[...document.querySelectorAll('.modal')].find(m=>getComputedStyle(m).display!=='none');
+  if(openModal){openModal.style.display='none';event.preventDefault();return;}
+  const player=el('playerModal');
+  if(player&&getComputedStyle(player).display!=='none'){closePlayer();event.preventDefault();return;}
+ }
+ const keys={ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowDown:[0,1],ArrowUp:[0,-1]};
+ const direction=keys[event.key];if(!direction)return;
+ const candidates=[...document.querySelectorAll('button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),[tabindex="0"]')]
+  .filter(node=>node.getClientRects().length&&getComputedStyle(node).visibility!=='hidden');
+ if(!candidates.length)return;
+ const current=candidates.includes(active)?active:null;
+ if(!current){candidates[0].focus();event.preventDefault();return;}
+ const a=current.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;
+ let best=null,bestScore=Infinity;
+ for(const node of candidates){if(node===current)continue;const b=node.getBoundingClientRect(),dx=b.left+b.width/2-ax,dy=b.top+b.height/2-ay;
+  const primary=direction[0]?dx*direction[0]:dy*direction[1];if(primary<=8)continue;
+  const secondary=direction[0]?Math.abs(dy):Math.abs(dx);
+  const score=primary+secondary*2.4;if(score<bestScore){best=node;bestScore=score;}
+ }
+ if(best){best.focus();event.preventDefault();}
+}
+document.addEventListener('keydown',tvRemoteNavigation);
+document.addEventListener('DOMContentLoaded',()=>{
+ let saved=false;try{saved=localStorage.getItem(TV_MODE_KEY)==='1';}catch{}
+ applyTvMode(saved||new URLSearchParams(location.search).get('tv')==='1'||isTelevisionDevice());
+},{once:true});
+
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePlayer();document.querySelectorAll('.modal').forEach(m=>m.style.display='none');}});
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('Service worker:',err)));
 document.addEventListener('DOMContentLoaded',()=>{setLanguage(currentLanguage);applySettings();});
