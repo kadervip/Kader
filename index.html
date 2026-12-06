@@ -1036,10 +1036,13 @@ async function updateVerifiedPosters(){
  alert('انتهت مراجعة الصور. تم تصحيح '+updated+' صورة. لم يوجد تطابق دقيق لـ '+skipped+' عنواناً، وأخطاء: '+failed+'. الصور غير المؤكدة تُركت كما هي.'+(samples.length?'\nأمثلة الأخطاء: '+samples.join(' | '):''));
 }
 function showAdminLibrary(){
- if(currentRole!=='admin')return;
+ if(currentRole!=='admin'){alert('هذه الصفحة مخصصة للمشرف فقط.');return;}
+ closeSettings();
  visibleMovieLimit=MOVIES_PER_PAGE;
  el('search').value='';category='all';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.category==='all'));
- renderMovies();el('movies').scrollIntoView({behavior:'smooth',block:'start'});
+ renderMovies();
+ const movieSection=el('movies');
+ if(movieSection)requestAnimationFrame(()=>movieSection.scrollIntoView({behavior:'smooth',block:'start'}));
 }
 document.querySelectorAll('.modal').forEach(modal=>modal.addEventListener('click',e=>{if(e.target===modal)modal.style.display='none';}));
 document.addEventListener('click',e=>{if(!e.target.closest('.header-tools'))closeMenu();});
