@@ -583,7 +583,11 @@ function playerMessage(message){el('playerStatus').textContent=message;}
 function isHlsUrl(raw){
  try{return /\.m3u8$/i.test(new URL(raw).pathname);}catch{return false;}
 }
-function openWatch(movie){
+async function openWatch(movie){
+ if(!movie?.id){playerMessage('تعذر التحقق من صلاحية هذا العنوان.');return;}
+ playerMessage('جارٍ التحقق من صلاحية المشاهدة...');
+ const {data:canWatch,error:accessError}=await db.rpc('kader_can_access_movie',{p_movie_id:movie.id});
+ if(accessError||canWatch!==true){playerMessage('هذا العنوان غير متاح لاشتراكك الحالي أو تعذر التحقق من الصلاحية.');return;}
  const direct=getVideoUrl(movie),official=getOfficialUrl(movie);
  const url=direct||((official&&getEmbedUrl(official))?official:'');if(!url){playerMessage('المشاهدة داخل KADER غير متاحة لهذا العنوان حالياً.');return;}
  const video=el('videoPlayer'),frame=el('embedPlayer');
