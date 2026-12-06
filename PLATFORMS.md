@@ -39,6 +39,13 @@ npm run build
 - Apple TV: requires a native tvOS target and tvOS-specific navigation/player integration. The iOS Simulator app is not an Apple TV app.
 - Other smart TVs: browser support depends on the TV's browser, codecs and media APIs.
 
+## Activation codes
+
+- The app now has an account activation-code field and an admin-only code creation form.
+- Backend migration: run `supabase/activation-codes.sql` in Supabase SQL Editor after `supabase/kader-roles-setup.sql`.
+- Codes are single-use and support PREMIUM or VIP plans with a configurable duration (default 30 days).
+- The app reads the resulting subscription and shows its plan/expiry. Catalogue access restrictions by plan still need to be connected and tested; do not treat the subscription label alone as enforcement.
+
 ## Release and content requirements
 
 1. Test sign-in, session persistence, browsing, profile/settings and admin access on each target platform.
