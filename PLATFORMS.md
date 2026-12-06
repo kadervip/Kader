@@ -25,7 +25,7 @@ Open the generated projects with Android Studio or Xcode. Android APK/AAB signin
 
 ## Television support
 
-- Android TV / Google TV: requires a dedicated Android TV launcher/Leanback manifest, D-pad focus testing, TV launcher artwork and a signed TV build. The web TV mode is an initial remote-navigation layer, not a published Android TV package.
+- Android TV / Google TV: the automated Android build now adds a Leanback launcher category, marks touchscreen hardware optional and supplies a KADER TV banner. The APK still needs physical D-pad/focus and playback testing; a signed store release and final TV artwork are separate steps. The web TV mode remains an initial remote-navigation layer.
 - Samsung Tizen: package and test a Tizen web application using Samsung's TV SDK and its remote-control APIs; publish through Samsung's developer process.
 - LG webOS: package and test a webOS TV application using the webOS TV SDK and Magic Remote/keyboard events; publish through LG's developer process.
 - Apple TV: requires a native tvOS target and tvOS-specific navigation/player integration; the iOS PWA is not an Apple TV app.
