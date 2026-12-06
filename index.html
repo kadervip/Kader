@@ -397,6 +397,7 @@ button:focus-visible,.search:focus-visible,.field:focus-visible,select:focus-vis
      <button class="secondary" onclick="loadMovies()">↻ تحديث المكتبة</button>
      <button class="secondary" onclick="showAdminLibrary()">إدارة المكتبة</button>
      <button class="secondary" onclick="updateVerifiedPosters()">🖼️ تصحيح أغلفة المكتبة</button>
+     <button class="secondary" onclick="auditLibrary()">✓ فحص المكتبة</button>
     </div>
     <p id="adminStats"></p>
    </section>
@@ -691,6 +692,36 @@ async function loadMovies(){
  }catch(error){
   el('status').textContent='تعذر تحميل المحتوى. '+(error?.message||'خطأ غير معروف');
  }finally{isLoading=false;}
+}
+function auditLibrary(){
+ if(currentRole!=='admin'){alert('هذه العملية للمشرف فقط.');return;}
+ const total=allMovies.length;
+ const missingVideo=allMovies.filter(m=>!getVideoUrl(m)&&!(getOfficialUrl(m)&&getEmbedUrl(getOfficialUrl(m))));
+ const missingPoster=allMovies.filter(m=>!validHttpsUrl(m.poster_url));
+ const unpublished=allMovies.filter(m=>m.is_published===false);
+ const direct=allMovies.filter(m=>!!getVideoUrl(m));
+ const official=allMovies.filter(m=>!getVideoUrl(m)&&!!(getOfficialUrl(m)&&getEmbedUrl(getOfficialUrl(m))));
+ const brokenCandidates=allMovies.filter(m=>{
+  const raw=String(m.video_url||'').trim();
+  return raw&&!validHttpsUrl(raw);
+ });
+ const pct=n=>total?Math.round(n*100/total):0;
+ const examples=missingVideo.slice(0,18).map(m=>'• '+String(m.title||'بدون عنوان')+' ['+String(m.category||'غير مصنف')+']').join('\\n');
+ const report=[
+  'تقرير فحص مكتبة KADER',
+  'إجمالي العناوين: '+total,
+  'روابط فيديو مباشرة HTTPS: '+direct.length+' ('+pct(direct.length)+'%)',
+  'مشغلات رسمية مدعومة داخل التطبيق: '+official.length,
+  'لا يوجد رابط مشاهدة قابل للتشغيل داخل التطبيق: '+missingVideo.length,
+  'أغلفة مفقودة أو روابطها غير صالحة: '+missingPoster.length,
+  'عناوين غير منشورة: '+unpublished.length,
+  'روابط فيديو ليست HTTPS أو غير صالحة: '+brokenCandidates.length,
+  '',
+  'أمثلة لعناوين تحتاج رابط مشاهدة:',
+  examples||'لا توجد عناوين ضمن هذه الفئة.'
+ ].join('\\n');
+ el('adminStats').textContent='نتيجة الفحص: '+total+' عنواناً • بلا مشاهدة داخلية: '+missingVideo.length+' • بلا غلاف صالح: '+missingPoster.length+' • غير منشور: '+unpublished.length;
+ alert(report);
 }
 function updateAdminStats(){
  if(currentRole!=='admin')return;
