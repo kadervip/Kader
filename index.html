@@ -471,6 +471,16 @@ body.tv-mode .field,body.tv-mode input,body.tv-mode select{font-size:19px;min-he
   <p id="adminMessage" role="status"></p>
  </div>
 </div>
+<div class="modal" id="adminLibraryModal" role="dialog" aria-modal="true" aria-labelledby="adminLibraryHeading">
+ <div class="modal-content" style="width:min(920px,96vw);max-height:88vh;overflow:auto">
+  <h2 id="adminLibraryHeading">إدارة مكتبة KADER</h2>
+  <p style="color:#aaa;font-size:13px">ابحث في العناوين، ثم عدّل المحتوى أو احذفه. التغييرات تُحفظ في قاعدة البيانات.</p>
+  <input class="field" id="adminLibrarySearch" type="search" placeholder="ابحث عن عنوان أو تصنيف..." oninput="renderAdminLibrary()">
+  <p id="adminLibraryCount" role="status" style="color:#d8b45a;font-size:13px"></p>
+  <div id="adminLibraryList" style="display:grid;gap:9px"></div>
+  <div class="modal-actions"><button class="secondary" onclick="closeAdminLibrary()">إغلاق</button></div>
+ </div>
+</div>
 <div class="modal" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
  <div class="modal-content">
   <img id="detailPoster" class="detail-poster hidden" alt="">
@@ -1070,11 +1080,40 @@ async function updateVerifiedPosters(){
 function showAdminLibrary(){
  if(currentRole!=='admin'){alert('هذه الصفحة مخصصة للمشرف فقط.');return;}
  closeSettings();
- visibleMovieLimit=MOVIES_PER_PAGE;
- el('search').value='';category='all';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.category==='all'));
- renderMovies();
- const movieSection=el('movies');
- if(movieSection)requestAnimationFrame(()=>movieSection.scrollIntoView({behavior:'smooth',block:'start'}));
+ el('adminLibrarySearch').value='';
+ renderAdminLibrary();
+ el('adminLibraryModal').style.display='flex';
+}
+function closeAdminLibrary(){el('adminLibraryModal').style.display='none';}
+function adminLibraryEscape(value){
+ return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+function renderAdminLibrary(){
+ const list=el('adminLibraryList');if(!list)return;
+ const q=(el('adminLibrarySearch')?.value||'').trim().toLocaleLowerCase();
+ const rows=allMovies.filter(m=>!q||[m.title,m.category,m.release_year,m.genre].some(v=>String(v??'').toLocaleLowerCase().includes(q)));
+ el('adminLibraryCount').textContent='إجمالي العناوين: '+allMovies.length+' • نتائج البحث: '+rows.length;
+ if(!rows.length){list.innerHTML='<p style="color:#aaa;text-align:center;padding:18px">لا توجد نتائج مطابقة.</p>';return;}
+ list.innerHTML=rows.slice(0,250).map(m=>{
+  const id=Number(m.id),title=adminLibraryEscape(m.title||'بدون عنوان');
+  const categoryName=adminLibraryEscape(m.category||'غير مصنف'),year=adminLibraryEscape(m.release_year||'—');
+  const watch=m.video_storage_path||getVideoUrl(m)||getOfficialUrl(m),status=watch?'متاح رابط مشاهدة':'لا يوجد رابط مشاهدة';
+  return '<article style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px;border:1px solid #39332a;border-radius:12px;background:#111">'
+   +'<div style="min-width:180px;flex:1"><strong style="color:#f1d58a">'+title+'</strong><div style="font-size:12px;color:#aaa;margin-top:5px">'+categoryName+' • '+year+' • '+status+' • ID '+id+'</div></div>'
+   +'<div style="display:flex;gap:7px"><button type="button" class="secondary" onclick="editAdminLibraryItem('+id+')">تعديل</button><button type="button" class="secondary" onclick="deleteAdminLibraryItem('+id+')" style="border-color:#704040;color:#ffaaaa">حذف</button></div></article>';
+ }).join('');
+ if(rows.length>250)list.insertAdjacentHTML('beforeend','<p style="color:#aaa;text-align:center">يتم عرض أول 250 نتيجة. استخدم البحث لتحديد العنوان.</p>');
+}
+function editAdminLibraryItem(id){
+ const movie=allMovies.find(m=>Number(m.id)===Number(id));if(!movie)return;
+ closeAdminLibrary();editMovie(movie);
+}
+async function deleteAdminLibraryItem(id){
+ const movie=allMovies.find(m=>Number(m.id)===Number(id));if(!movie)return;
+ if(!confirm('هل تريد حذف «'+(movie.title||'هذا المحتوى')+'» نهائياً؟'))return;
+ const {error}=await db.from('movies').delete().eq('id',movie.id);
+ if(error){alert('تعذر الحذف: '+error.message);return;}
+ await loadMovies();renderAdminLibrary();
 }
 document.querySelectorAll('.modal').forEach(modal=>modal.addEventListener('click',e=>{if(e.target===modal)modal.style.display='none';}));
 document.addEventListener('click',e=>{if(!e.target.closest('.header-tools'))closeMenu();});
