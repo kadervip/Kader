@@ -1,6 +1,13 @@
-# KADER platform delivery plan
+# KADER platform delivery status
 
-KADER's current web application remains the shared product and Supabase backend. This repository now includes a Capacitor build scaffold for Android and iOS packaging.
+KADER's shared web application is built from the repository root and deployed automatically to GitHub Pages. The Capacitor scaffold packages the same web bundle for Android and iOS testing.
+
+## Web app
+
+- Live site: https://kadervip.github.io/Kader/
+- Workflow: `.github/workflows/deploy-pages.yml`
+- Every push to `main` builds `dist/` and deploys it to the `gh-pages` branch.
+- Latest deployment check: successful; the deployed `gh-pages/index.html` was fetched and verified.
 
 ## Build the shared web bundle
 
@@ -9,33 +16,35 @@ npm install
 npm run build
 ```
 
-## Automated Android debug build
+## Android
 
-The repository includes a GitHub Actions workflow at `.github/workflows/android-debug.yml`. It is configured to run on relevant pushes to `main` or manually from the repository's **Actions** tab using **Android debug APK** → **Run workflow**. A successful run uploads an artifact named `KADER-Android-debug` containing a debug APK. The artifact is temporary (14-day retention) and is for testing only; it is not a signed Play Store release.
+- Workflow: `.github/workflows/android-debug.yml`
+- Produces an artifact named `KADER-Android-debug` containing a debug APK.
+- The APK built successfully and was checked as an Android package.
+- Android TV metadata is included: Leanback launcher category, optional touchscreen and TV banner.
+- This is a testing APK, not a production-signed Play Store release. Physical phone/TV, D-pad, playback and account testing remain required.
 
-## Generate native phone projects
+## iOS
 
-```sh
-npx cap add android
-npx cap add ios
-npm run cap:sync
-```
+- Workflow: `.github/workflows/ios-simulator.yml`
+- The iOS Simulator app built successfully and was uploaded as `KADER-iOS-Simulator`.
+- The artifact contains `App.app` for the iOS Simulator. It is not an IPA and cannot be installed directly on a physical iPhone.
+- Physical iPhone distribution requires macOS/Xcode signing and Apple Developer provisioning. A signed archive and device testing are still outstanding.
 
-Open the generated projects with Android Studio or Xcode. Android APK/AAB signing, store listing, privacy disclosures and device testing are separate release steps. iOS distribution requires Xcode on macOS and Apple Developer account access.
+## Television platforms
 
-## Television support
+- Android TV / Google TV: an Android debug build with Leanback metadata exists; test remote focus, navigation and playback on physical devices before release.
+- Samsung Tizen: requires a Tizen TV project, Samsung TV SDK packaging, remote-control integration and device testing.
+- LG webOS: requires a webOS TV project, webOS SDK packaging, Magic Remote integration and device testing.
+- Apple TV: requires a native tvOS target and tvOS-specific navigation/player integration. The iOS Simulator app is not an Apple TV app.
+- Other smart TVs: browser support depends on the TV's browser, codecs and media APIs.
 
-- Android TV / Google TV: the automated Android build now adds a Leanback launcher category, marks touchscreen hardware optional and supplies a KADER TV banner. The APK still needs physical D-pad/focus and playback testing; a signed store release and final TV artwork are separate steps. The web TV mode remains an initial remote-navigation layer.
-- Samsung Tizen: package and test a Tizen web application using Samsung's TV SDK and its remote-control APIs; publish through Samsung's developer process.
-- LG webOS: package and test a webOS TV application using the webOS TV SDK and Magic Remote/keyboard events; publish through LG's developer process.
-- Apple TV: requires a native tvOS target and tvOS-specific navigation/player integration; the iOS PWA is not an Apple TV app.
-- Other smart TVs: use the browser version only where the television browser supports the required modern web APIs and video formats.
+## Release and content requirements
 
-## Release requirements
+1. Test sign-in, session persistence, browsing, profile/settings and admin access on each target platform.
+2. Verify playback only with media KADER is authorized to distribute or embed. Device codec and DRM support vary; a title record or poster does not mean the video is playable.
+3. Check posters against the exact title and language/version; do not use guessed or unrelated artwork.
+4. Add platform privacy disclosures, content ratings, store artwork, support details and signed release builds.
+5. Run physical-device and remote-control tests before claiming platform compatibility.
 
-1. Test sign-in, session persistence, content browsing and account security on each platform.
-2. Verify playback only with media that KADER is authorized to distribute or embed. Browser/device codec support and DRM requirements vary.
-3. Add platform-specific privacy disclosures, age/content ratings, store assets and support information.
-4. Test on physical devices and remote controls before claiming compatibility.
-
-No APK, IPA, Tizen package, webOS package or tvOS binary is produced by this repository scaffold alone.
+No signed iPhone IPA, Tizen package, webOS package or tvOS binary is currently produced.
