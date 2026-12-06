@@ -706,7 +706,7 @@ function auditLibrary(){
   return raw&&!validHttpsUrl(raw);
  });
  const pct=n=>total?Math.round(n*100/total):0;
- const examples=missingVideo.slice(0,18).map(m=>'• '+String(m.title||'بدون عنوان')+' ['+String(m.category||'غير مصنف')+']').join('\\n');
+ const examples=missingVideo.slice(0,18).map(m=>'• '+String(m.title||'بدون عنوان')+' ['+String(m.category||'غير مصنف')+']').join('\n');
  const report=[
   'تقرير فحص مكتبة KADER',
   'إجمالي العناوين: '+total,
@@ -719,7 +719,7 @@ function auditLibrary(){
   '',
   'أمثلة لعناوين تحتاج رابط مشاهدة:',
   examples||'لا توجد عناوين ضمن هذه الفئة.'
- ].join('\\n');
+ ].join('\n');
  el('adminStats').textContent='نتيجة الفحص: '+total+' عنواناً • بلا مشاهدة داخلية: '+missingVideo.length+' • بلا غلاف صالح: '+missingPoster.length+' • غير منشور: '+unpublished.length;
  alert(report);
 }
