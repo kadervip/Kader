@@ -581,6 +581,17 @@ function openWatch(movie){
  }else if(direct){
   frame.src='about:blank';frame.classList.add('hidden');video.classList.remove('hidden');
   video.muted=false;video.volume=1;video.controls=true;video.preload=appSettings.dataSaver?'none':'metadata';
+  // Optional WebVTT subtitle track. The subtitle file must be hosted over HTTPS.
+  const subtitleUrl=validHttpsUrl(movie?.subtitles_url);
+  if(subtitleUrl && /\.vtt(?:$|\?)/i.test(subtitleUrl)){
+   const track=document.createElement('track');
+   track.kind='subtitles';
+   track.src=subtitleUrl;
+   track.srclang=/^[a-z]{2,3}(-[A-Z]{2})?$/.test(movie?.subtitle_language||'')?movie.subtitle_language:'ar';
+   track.label=movie?.subtitle_label||'العربية';
+   track.default=true;
+   video.appendChild(track);
+  }
   if(isHlsUrl(url)){
    const nativeHls=video.canPlayType('application/vnd.apple.mpegurl')||video.canPlayType('application/x-mpegURL');
    if(nativeHls){
