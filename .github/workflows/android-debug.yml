@@ -52,6 +52,9 @@ jobs:
       - name: Sync Capacitor
         run: npx cap sync android
 
+      - name: Configure Android TV launcher support
+        run: node scripts/configure-android-tv.mjs
+
       - name: Build debug APK
         working-directory: android
         run: |
