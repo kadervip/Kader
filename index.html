@@ -730,6 +730,7 @@ async function redeemActivationCode(){
  el('activationCodeInput').value='';
  setMessage('activationMessage','تم تفعيل '+(data?.plan||'الاشتراك')+' بنجاح.');
  await refreshSubscription();
+ await loadMovies();
 }
 async function createActivationCode(){
  if(currentRole!=='admin'){setMessage('createCodeMessage','هذه الخاصية للمشرف فقط.');return;}
@@ -774,7 +775,7 @@ async function loadMovies(){
  isLoading=true;el('status').textContent=tr('loading');
  try{
   const pageSize=500,allRows=[];
-  const fields='id,title,description,poster_url,video_url,language,country,category,is_published,genre,release_year,watch_url';
+  const fields='id,title,description,poster_url,video_url,language,country,category,is_published,genre,release_year,watch_url,subtitles_url,subtitle_language,subtitle_label';
   for(let offset=0;;offset+=pageSize){
    const {data,error}=await db.from('movies').select(fields)
     .order('created_at',{ascending:false})
