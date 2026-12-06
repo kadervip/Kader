@@ -39,12 +39,15 @@ await writeFile(manifestPath, updated, "utf8");
 
 const drawablePath = join("android", "app", "src", "main", "res", "drawable", "tv_banner.xml");
 await mkdir(dirname(drawablePath), { recursive: true });
-await writeFile(drawablePath, \`<?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <corners android:radius="8dp" />
-    <gradient android:startColor="#090909" android:centerColor="#191919" android:endColor="#090909" android:angle="0" />
-    <stroke android:width="2dp" android:color="#D8B45A" />
-</shape>
-\`, "utf8");
+const drawable = [
+  '<?xml version="1.0" encoding="utf-8"?>',
+  '<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">',
+  '    <corners android:radius="8dp" />',
+  '    <gradient android:startColor="#090909" android:centerColor="#191919" android:endColor="#090909" android:angle="0" />',
+  '    <stroke android:width="2dp" android:color="#D8B45A" />',
+  '</shape>',
+  ''
+].join("\n");
+await writeFile(drawablePath, drawable, "utf8");
 
 console.log("Android TV launcher metadata and KADER banner configured.");
