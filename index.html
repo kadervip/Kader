@@ -588,7 +588,13 @@ async function openWatch(movie){
  playerMessage('جارٍ التحقق من صلاحية المشاهدة...');
  const {data:canWatch,error:accessError}=await db.rpc('kader_can_access_movie',{p_movie_id:movie.id});
  if(accessError||canWatch!==true){playerMessage('هذا العنوان غير متاح لاشتراكك الحالي أو تعذر التحقق من الصلاحية.');return;}
- const direct=getVideoUrl(movie),official=getOfficialUrl(movie);
+ let direct=getVideoUrl(movie);const storagePath=String(movie?.video_storage_path||'').trim();
+ if(storagePath){
+  const {data:signed,error:signedError}=await db.storage.from('kader-videos').createSignedUrl(storagePath,300);
+  if(signedError||!signed?.signedUrl){playerMessage('تعذر إنشاء رابط مشاهدة آمن. تحقق من إعداد مخزن الفيديو الخاص.');return;}
+  direct=validHttpsUrl(signed.signedUrl);
+ }
+ const official=getOfficialUrl(movie);
  const url=direct||((official&&getEmbedUrl(official))?official:'');if(!url){playerMessage('المشاهدة داخل KADER غير متاحة لهذا العنوان حالياً.');return;}
  const video=el('videoPlayer'),frame=el('embedPlayer');
  closePlayer(false);
@@ -779,7 +785,7 @@ async function loadMovies(){
  isLoading=true;el('status').textContent=tr('loading');
  try{
   const pageSize=500,allRows=[];
-  const fields='id,title,description,poster_url,video_url,language,country,category,is_published,genre,release_year,watch_url,subtitles_url,subtitle_language,subtitle_label';
+  const fields='id,title,description,poster_url,video_url,language,country,category,is_published,genre,release_year,watch_url,subtitles_url,subtitle_language,subtitle_label,video_storage_path';
   for(let offset=0;;offset+=pageSize){
    const {data,error}=await db.from('movies').select(fields)
     .order('created_at',{ascending:false})
