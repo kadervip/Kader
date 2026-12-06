@@ -399,7 +399,7 @@ button:focus-visible,.search:focus-visible,.field:focus-visible,select:focus-vis
      <button class="secondary" onclick="loadMovies()">↻ تحديث المكتبة</button>
      <button class="secondary" onclick="showAdminLibrary()">إدارة المكتبة</button>
      <button class="secondary" onclick="updateVerifiedPosters()">🖼️ تصحيح أغلفة المكتبة</button>
-     <button class="secondary" onclick="auditLibrary()">✓ فحص المكتبة</button>
+     <button id="auditButton" class="secondary" onclick="auditLibrary()">✓ فحص المكتبة</button>
     </div>
     <p id="adminStats"></p>
    </section>
@@ -469,6 +469,12 @@ const LANGS={
  fr:{tagline:'Votre plateforme de divertissement',heroKicker:'DÉCOUVRIR • REGARDER • PROFITER',heroTitle:'Tout le divertissement au même endroit',heroText:'Découvrez des films, des séries et des animés. Trouvez votre prochain coup de cœur et regardez dans KADER.',exploreNow:'Explorer la bibliothèque',films:'Films',series:'Séries',anime:'Animés',animeSeries:'Séries animées',myList:'Ma liste',save:'＋ Ma liste',saved:'✓ Dans ma liste',noSaved:'Votre liste est encore vide.',settingsSaved:'Paramètres enregistrés.',settingsReset:'Paramètres réinitialisés.',settingsTitle:'Paramètres',settingsIntro:'Personnalisez KADER. Vos préférences sont enregistrées sur cet appareil.',generalSettings:'Général',languageLabel:'Langue de l’application',themeLabel:'Apparence',themeHint:'Choisissez les couleurs de l’interface',themeGold:'Noir et or',themeOcean:'Bleu océan',playbackSettings:'Lecture',autoplayLabel:'Lecture automatique',autoplayHint:'Lancer automatiquement les vidéos directes lorsqu’elles sont prêtes',dataSaverLabel:'Économie de données',dataSaverHint:'Réduire le préchargement des vidéos',accessibilitySettings:'Accessibilité',motionLabel:'Réduire les animations',motionHint:'Désactiver les animations et transitions décoratives',done:'Terminé',resetSettings:'Réinitialiser',account:'Mon compte',footerNote:'Votre bibliothèque, partout avec vous',search:'Rechercher un titre ou une catégorie...',newest:'Plus récents',oldest:'Plus anciens',byTitle:'Par titre',byYear:'Par année',all:'Tout',discover:'Découvrir',results:'résultats',loading:'Chargement du contenu...',loaded:'Bibliothèque chargée.',emptyLibrary:'La bibliothèque est vide.',noResults:'Aucun contenu ne correspond à votre recherche.',details:'Détails',watch:'Regarder dans KADER',unavailable:'Indisponible dans l’application',accountInfo:'Non connecté',playerTitle:'Lecture du contenu',close:'Fermer le lecteur',ready:'La vidéo est prête.',categoryFilm:'Films',categorySeries:'Séries',categoryAnime:'Animés',categoryAnimeSeries:'Séries animées'},
  en:{tagline:'Your entertainment platform',heroKicker:'DISCOVER • WATCH • ENJOY',heroTitle:'Your entertainment world in one place',heroText:'Explore movies, series and anime. Find your next favorite and enjoy watching inside KADER.',exploreNow:'Explore library',films:'Movies',series:'Series',anime:'Anime',animeSeries:'Anime series',myList:'My List',save:'＋ My List',saved:'✓ Saved',noSaved:'Your list is empty for now.',settingsSaved:'Settings saved.',settingsReset:'Settings restored to defaults.',settingsTitle:'Settings',settingsIntro:'Personalize KADER. Your preferences are saved on this device.',generalSettings:'General',languageLabel:'App language',themeLabel:'Appearance',themeHint:'Choose the interface colors',themeGold:'Black and gold',themeOcean:'Ocean blue',playbackSettings:'Playback',autoplayLabel:'Autoplay',autoplayHint:'Automatically play direct videos when ready',dataSaverLabel:'Data saver',dataSaverHint:'Reduce video preloading',accessibilitySettings:'Accessibility',motionLabel:'Reduce motion',motionHint:'Disable decorative animations and transitions',done:'Done',resetSettings:'Reset to defaults',account:'Account',footerNote:'Your library, wherever you go',search:'Search titles or categories...',newest:'Newest first',oldest:'Oldest first',byTitle:'By title',byYear:'By release year',all:'All',discover:'Discover content',results:'results',loading:'Loading content...',loaded:'Library loaded successfully.',emptyLibrary:'The library is currently empty.',noResults:'No content matches your search.',details:'Details',watch:'Watch in KADER',unavailable:'Unavailable in the app',accountInfo:'Not signed in',playerTitle:'Now playing',close:'Close player',ready:'Video is ready to play.',categoryFilm:'Movies',categorySeries:'Series',categoryAnime:'Anime',categoryAnimeSeries:'Anime series'}
 };
+const AUDIT_TEXT={
+ ar:{button:'✓ فحص المكتبة',title:'تقرير فحص مكتبة KADER',total:'إجمالي العناوين',direct:'روابط فيديو مباشرة HTTPS',official:'مشغلات رسمية مدعومة داخل التطبيق',missing:'عناوين بلا مشاهدة قابلة للتشغيل داخل التطبيق',posters:'أغلفة مفقودة أو روابطها غير صالحة',unpublished:'عناوين غير منشورة',invalid:'روابط فيديو ليست HTTPS أو غير صالحة',examples:'أمثلة لعناوين تحتاج رابط مشاهدة',none:'لا توجد عناوين ضمن هذه الفئة.',noTitle:'بدون عنوان',uncategorized:'غير مصنف',summary:'نتيجة الفحص: {total} عنواناً • بلا مشاهدة داخلية: {missing} • بلا غلاف صالح: {posters} • غير منشور: {unpublished}',adminOnly:'هذه العملية للمشرف فقط.'},
+ fr:{button:'✓ Vérifier la bibliothèque',title:'Rapport de vérification KADER',total:'Titres au total',direct:'Liens vidéo HTTPS directs',official:'Lecteurs officiels intégrés compatibles',missing:'Titres sans lecture disponible dans l’application',posters:'Affiches manquantes ou liens invalides',unpublished:'Titres non publiés',invalid:'Liens vidéo non HTTPS ou invalides',examples:'Exemples de titres sans lien de lecture',none:'Aucun titre dans cette catégorie.',noTitle:'Sans titre',uncategorized:'Non classé',summary:'Vérification : {total} titres • sans lecture : {missing} • sans affiche valide : {posters} • non publiés : {unpublished}',adminOnly:'Cette opération est réservée à l’administrateur.'},
+ en:{button:'✓ Audit library',title:'KADER library audit report',total:'Total titles',direct:'Direct HTTPS video links',official:'Supported official in-app players',missing:'Titles without playable in-app links',posters:'Missing posters or invalid poster links',unpublished:'Unpublished titles',invalid:'Non-HTTPS or invalid video links',examples:'Examples of titles needing a watch link',none:'No titles in this category.',noTitle:'Untitled',uncategorized:'Uncategorized',summary:'Audit result: {total} titles • without in-app playback: {missing} • without valid poster: {posters} • unpublished: {unpublished}',adminOnly:'This action is restricted to the administrator.'}
+};
+function auditLabel(key){return (AUDIT_TEXT[currentLanguage]||AUDIT_TEXT.ar)[key]||AUDIT_TEXT.ar[key]||key;}
 let currentLanguage=localStorage.getItem('kader-language')||'ar';
 function tr(key){return (LANGS[currentLanguage]||LANGS.ar)[key]||LANGS.ar[key]||key;}
 function displayCategory(value){const map={'فيلم':'categoryFilm','مسلسل':'categorySeries','أنمي':'categoryAnime','مسلسل أنمي':'categoryAnimeSeries'};return map[value]?tr(map[value]):value;}
@@ -492,6 +498,7 @@ function setLanguage(language){
  currentLanguage=LANGS[language]?language:'ar';localStorage.setItem('kader-language',currentLanguage);
  const rtl=currentLanguage==='ar';document.documentElement.lang=currentLanguage;document.documentElement.dir=rtl?'rtl':'ltr';
  el('languageSelect').value=currentLanguage;
+ const auditButton=el('auditButton');if(auditButton)auditButton.textContent=auditLabel('button');
  document.querySelectorAll('[data-i18n]').forEach(node=>{const key=node.dataset.i18n;if(key)node.textContent=tr(key);});
  el('search').placeholder=tr('search');
  const options=el('sortOrder').options;options[0].textContent=tr('newest');options[1].textContent=tr('oldest');options[2].textContent=tr('byTitle');options[3].textContent=tr('byYear');
@@ -701,7 +708,7 @@ async function loadMovies(){
  }finally{isLoading=false;}
 }
 function auditLibrary(){
- if(currentRole!=='admin'){alert('هذه العملية للمشرف فقط.');return;}
+ if(currentRole!=='admin'){alert(auditLabel('adminOnly'));return;}
  const total=allMovies.length;
  const missingVideo=allMovies.filter(m=>!getVideoUrl(m)&&!(getOfficialUrl(m)&&getEmbedUrl(getOfficialUrl(m))));
  const missingPoster=allMovies.filter(m=>!validHttpsUrl(m.poster_url));
@@ -713,21 +720,21 @@ function auditLibrary(){
   return raw&&!validHttpsUrl(raw);
  });
  const pct=n=>total?Math.round(n*100/total):0;
- const examples=missingVideo.slice(0,18).map(m=>'• '+String(m.title||'بدون عنوان')+' ['+String(m.category||'غير مصنف')+']').join('\n');
+ const examples=missingVideo.slice(0,18).map(m=>'• '+String(m.title||auditLabel('noTitle'))+' ['+String(currentLanguage==='ar'?(m.category||auditLabel('uncategorized')):(displayCategory(m.category)||auditLabel('uncategorized')))+']').join('\n');
  const report=[
-  'تقرير فحص مكتبة KADER',
-  'إجمالي العناوين: '+total,
-  'روابط فيديو مباشرة HTTPS: '+direct.length+' ('+pct(direct.length)+'%)',
-  'مشغلات رسمية مدعومة داخل التطبيق: '+official.length,
-  'لا يوجد رابط مشاهدة قابل للتشغيل داخل التطبيق: '+missingVideo.length,
-  'أغلفة مفقودة أو روابطها غير صالحة: '+missingPoster.length,
-  'عناوين غير منشورة: '+unpublished.length,
-  'روابط فيديو ليست HTTPS أو غير صالحة: '+brokenCandidates.length,
+  auditLabel('title'),
+  auditLabel('total')+': '+total,
+  auditLabel('direct')+': '+direct.length+' ('+pct(direct.length)+'%)',
+  auditLabel('official')+': '+official.length,
+  auditLabel('missing')+': '+missingVideo.length,
+  auditLabel('posters')+': '+missingPoster.length,
+  auditLabel('unpublished')+': '+unpublished.length,
+  auditLabel('invalid')+': '+brokenCandidates.length,
   '',
-  'أمثلة لعناوين تحتاج رابط مشاهدة:',
-  examples||'لا توجد عناوين ضمن هذه الفئة.'
+  auditLabel('examples')+':',
+  examples||auditLabel('none')
  ].join('\n');
- el('adminStats').textContent='نتيجة الفحص: '+total+' عنواناً • بلا مشاهدة داخلية: '+missingVideo.length+' • بلا غلاف صالح: '+missingPoster.length+' • غير منشور: '+unpublished.length;
+ el('adminStats').textContent=auditLabel('summary').replace('{total}',total).replace('{missing}',missingVideo.length).replace('{posters}',missingPoster.length).replace('{unpublished}',unpublished.length);
  alert(report);
 }
 function updateAdminStats(){
