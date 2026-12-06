@@ -14,6 +14,7 @@
 <meta name="description" content="KADER PREMIUM — مكتبتك للأفلام والمسلسلات والأنمي">
 <title>KADER PREMIUM</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/tus-js-client@latest/dist/tus.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@latest" defer></script>
 <style>
 :root{--bg:#090909;--panel:#151515;--panel2:#1d1d1d;--gold:#d4af37;--gold2:#f0d779;--muted:#aaa;--line:#303030;--danger:#a93636}
@@ -945,10 +946,33 @@ async function uploadPrivateVideo(){
  const safeName=(file.name||'video').normalize('NFKD').replace(/[^a-zA-Z0-9._-]+/g,'-').slice(-100)||'video';
  const objectPath=String(editingMovieId)+'/'+Date.now()+'-'+safeName;
  const button=el('uploadPrivateVideoButton');button.disabled=true;
- setMessage('privateVideoMessage','جارٍ رفع الفيديو إلى المخزن الخاص...');
  try{
-  const {error:uploadError}=await db.storage.from('kader-videos').upload(objectPath,file,{contentType:file.type||undefined,upsert:false});
-  if(uploadError)throw uploadError;
+  if(file.size>6*1024*1024){
+   if(!window.tus?.Upload)throw new Error('مكتبة الرفع المتدرج لم تُحمّل. حدّث الصفحة وحاول مجدداً.');
+   const {data:{session},error:sessionError}=await db.auth.getSession();
+   if(sessionError)throw sessionError;
+   if(!session?.access_token)throw new Error('انتهت الجلسة. سجّل الدخول مجدداً.');
+   setMessage('privateVideoMessage','جارٍ تجهيز الرفع المتدرج...');
+   await new Promise((resolve,reject)=>{
+    const upload=new window.tus.Upload(file,{
+     endpoint:'https://macxhojwuhgvnzeykkge.storage.supabase.co/storage/v1/upload/resumable',
+     retryDelays:[0,3000,5000,10000,20000],
+     headers:{authorization:'Bearer '+session.access_token,apikey:SUPABASE_KEY},
+     metadata:{bucketName:'kader-videos',objectName:objectPath,contentType:file.type||'application/octet-stream',cacheControl:'3600'},
+     chunkSize:6*1024*1024,
+     uploadDataDuringCreation:true,
+     removeFingerprintOnSuccess:true,
+     onProgress:(sent,total)=>setMessage('privateVideoMessage','جارٍ رفع الفيديو: '+Math.round(sent/total*100)+'%'),
+     onError:reject,
+     onSuccess:resolve
+    });
+    upload.start();
+   });
+  }else{
+   setMessage('privateVideoMessage','جارٍ رفع الفيديو...');
+   const {error:uploadError}=await db.storage.from('kader-videos').upload(objectPath,file,{contentType:file.type||undefined,upsert:false});
+   if(uploadError)throw uploadError;
+  }
   const {error:updateError}=await db.from('movies').update({video_storage_path:objectPath,video_url:null}).eq('id',editingMovieId);
   if(updateError)throw updateError;
   setMessage('privateVideoMessage','تم رفع الفيديو وربطه بالمحتوى. حدّث المكتبة للتحقق من ظهوره.');
