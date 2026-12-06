@@ -563,7 +563,15 @@ function validHttpsUrl(raw){
  try{const u=new URL(String(raw||'').trim());return u.protocol==='https:'?u.href:'';}catch{return '';}
 }
 function getVideoUrl(movie){return validHttpsUrl(movie?.video_url);}
-function getOfficialUrl(movie){return validHttpsUrl(movie?.watch_url);}
+function getOfficialUrl(movie){
+ const saved=validHttpsUrl(movie?.watch_url);if(saved)return saved;
+ const title=String(movie?.title||'').trim().toLowerCase();
+ const openMovieSources={
+  'big buck bunny':'https://www.youtube.com/watch?v=YE7VzlLtp-4',
+  'elephants dream':'https://www.youtube.com/watch?v=TLkA0RELQ1g'
+ };
+ return openMovieSources[title]||'';
+}
 function hasWatchOption(movie){const direct=getVideoUrl(movie),official=getOfficialUrl(movie),privatePath=String(movie?.video_storage_path||'').trim();return !!(direct||privatePath||(official&&getEmbedUrl(official)));}
 function getEmbedUrl(raw){
  try{
