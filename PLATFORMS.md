@@ -9,6 +9,10 @@ npm install
 npm run build
 ```
 
+## Automated Android debug build
+
+The repository includes a GitHub Actions workflow at `.github/workflows/android-debug.yml`. It is configured to run on relevant pushes to `main` or manually from the repository's **Actions** tab using **Android debug APK** → **Run workflow**. A successful run uploads an artifact named `KADER-Android-debug` containing a debug APK. The artifact is temporary (14-day retention) and is for testing only; it is not a signed Play Store release.
+
 ## Generate native phone projects
 
 ```sh
