@@ -16,6 +16,7 @@ values (
     'video/mp4',
     'video/webm',
     'video/ogg',
+    'video/quicktime',
     'application/vnd.apple.mpegurl',
     'application/x-mpegURL'
   ]
