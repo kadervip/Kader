@@ -53,12 +53,13 @@ Apply and verify database migrations in the target Supabase project; repository 
 
 1. Run `supabase/kader-roles-setup.sql` only after confirming the existing `user_roles` table and policies; retain exactly one intended admin.
 2. Run `supabase/activation-codes.sql` after the role helper exists. Its renewal logic extends a currently active subscription only when the redeemed code matches the existing plan; a plan change starts a new term.
-3. Run `supabase/add-subtitles-support.sql` if subtitle tracks are needed.
-4. Before running `supabase/private-video-storage.sql`, verify that the live database has the RPC `public.kader_can_access_movie(bigint)` with the intended FREE/PREMIUM/VIP entitlement rules. This repository does not currently include the definition of that RPC, so the storage policy cannot be considered verified from source alone.
+3. Run `supabase/movie-access-control.sql` to add the `movies.is_free` flag and define `kader_can_access_movie(bigint)`. This function allows admins all titles, permits anonymous/FREE users to watch only published titles marked `is_free`, and permits active PREMIUM/VIP subscriptions to watch all published titles.
+4. Run `supabase/add-subtitles-support.sql` if subtitle tracks are needed.
+5. Run `supabase/private-video-storage.sql` after the access-control migration so the private storage policy can call the entitlement function.
 
 The web app now falls back to the original movie columns if optional subtitle/private-video columns are absent, so an unapplied optional migration should not prevent the catalogue itself from loading. Features that depend on those columns remain unavailable until the corresponding migration is applied.
 
-Do not claim the 0.5% FREE catalogue limit is enforced until the live `kader_can_access_movie` function is inspected and tested against representative FREE, PREMIUM, VIP, expired and anonymous accounts.
+The FREE catalogue is curated by admins using `movies.is_free`; the migration does not automatically calculate 0.5%. To target 0.5%, admins must mark only the chosen sample (roughly 0.5% of the published catalogue) as free, then verify access using FREE, PREMIUM, VIP, expired and anonymous accounts.
 
 ## Private video storage
 
