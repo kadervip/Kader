@@ -122,11 +122,20 @@ begin
   values (v_user, v_row.plan, now(), now() + make_interval(days => v_row.duration_days), now())
   on conflict (user_id) do update
     set plan = excluded.plan,
-        starts_at = now(),
-        expires_at = greatest(
-          coalesce(public.kader_subscriptions.expires_at, now()),
-          now()
-        ) + make_interval(days => v_row.duration_days),
+        starts_at = case
+          when public.kader_subscriptions.plan = excluded.plan
+            and public.kader_subscriptions.expires_at > now()
+          then public.kader_subscriptions.starts_at
+          else now()
+        end,
+        expires_at = case
+          -- Extend only an active subscription of the same plan. A different
+          -- plan starts a fresh term instead of inheriting the old plan's time.
+          when public.kader_subscriptions.plan = excluded.plan
+            and public.kader_subscriptions.expires_at > now()
+          then public.kader_subscriptions.expires_at + make_interval(days => v_row.duration_days)
+          else now() + make_interval(days => v_row.duration_days)
+        end,
         updated_at = now()
   returning expires_at into v_expiry;
 
