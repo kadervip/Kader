@@ -1096,6 +1096,23 @@ async function updateVerifiedPosters(){
   }
   throw lastError||new Error('تعذر الوصول إلى خدمة الصور بعد عدة محاولات.');
  };
+ const exact=(a,b)=>normalize(a)===normalize(b);
+ const fallbackImage=async(title,type)=>{
+  if(type==='أنمي'||type==='مسلسل أنمي'){
+   const query='query ($search:String) { Media(search:$search,type:ANIME) { title { romaji english native } coverImage { extraLarge large } } }';
+   const response=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query,variables:{search:title}})});
+   if(response.status===429||response.status>=500)throw new Error('AniList HTTP '+response.status);
+   if(!response.ok)return '';
+   const data=await response.json(),media=data.data?.Media,t=media?.title||{};
+   if(media&&[t.romaji,t.english,t.native].some(v=>v&&exact(v,title)))return media.coverImage?.extraLarge||media.coverImage?.large||'';
+  }
+  if(type==='مسلسل'){
+   const response=await fetch('https://api.tvmaze.com/singlesearch/shows?q='+encodeURIComponent(title));
+   if(response.status===429||response.status>=500)throw new Error('TVMaze HTTP '+response.status);
+   if(response.ok){const show=await response.json();if(show?.name&&exact(show.name,title))return show.image?.original||show.image?.medium||'';}
+  }
+  return '';
+ };
  for(let i=0;i<targets.length;i++){
   const movie=targets[i],title=String(movie.title||'').trim(),expected=normalize(title);
   el('adminStats').textContent='مراجعة الأغلفة المطابقة: '+(i+1)+' / '+targets.length+' • تم التصحيح '+updated;
@@ -1111,6 +1128,7 @@ async function updateVerifiedPosters(){
     const found=pages.find(p=>normalize(p.title)===expected&&p.thumbnail?.source);
     if(found){image=found.thumbnail.source;break;}
    }
+   if(!image){const alternative=await fallbackImage(title,type);if(alternative)image=alternative;}
    if(!image){skipped++;continue;}
    if(image===movie.poster_url){skipped++;continue;}
    const {error}=await db.from('movies').update({poster_url:image}).eq('id',movie.id);
