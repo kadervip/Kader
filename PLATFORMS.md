@@ -47,6 +47,19 @@ npm run build
 - The app reads the resulting subscription and shows its plan/expiry. Catalogue access restrictions by plan still need to be connected and tested; do not treat the subscription label alone as enforcement.
 
 
+## Supabase migration prerequisites
+
+Apply and verify database migrations in the target Supabase project; repository commits do not run SQL automatically.
+
+1. Run `supabase/kader-roles-setup.sql` only after confirming the existing `user_roles` table and policies; retain exactly one intended admin.
+2. Run `supabase/activation-codes.sql` after the role helper exists. Its renewal logic extends a currently active subscription only when the redeemed code matches the existing plan; a plan change starts a new term.
+3. Run `supabase/add-subtitles-support.sql` if subtitle tracks are needed.
+4. Before running `supabase/private-video-storage.sql`, verify that the live database has the RPC `public.kader_can_access_movie(bigint)` with the intended FREE/PREMIUM/VIP entitlement rules. This repository does not currently include the definition of that RPC, so the storage policy cannot be considered verified from source alone.
+
+The web app now falls back to the original movie columns if optional subtitle/private-video columns are absent, so an unapplied optional migration should not prevent the catalogue itself from loading. Features that depend on those columns remain unavailable until the corresponding migration is applied.
+
+Do not claim the 0.5% FREE catalogue limit is enforced until the live `kader_can_access_movie` function is inspected and tested against representative FREE, PREMIUM, VIP, expired and anonymous accounts.
+
 ## Private video storage
 
 - Migration: `supabase/private-video-storage.sql`.
