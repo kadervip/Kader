@@ -1097,18 +1097,41 @@ async function updateVerifiedPosters(){
   throw lastError||new Error('تعذر الوصول إلى خدمة الصور بعد عدة محاولات.');
  };
  const exact=(a,b)=>normalize(a)===normalize(b);
+ let lastFallbackRequestAt=0;
+ const fallbackFetch=async(url,options)=>{
+  let lastError;
+  for(let attempt=0;attempt<5;attempt++){
+   const now=Date.now();
+   if(now-lastFallbackRequestAt<650)await sleep(650-(now-lastFallbackRequestAt));
+   lastFallbackRequestAt=Date.now();
+   try{
+    const response=await fetch(url,options);
+    if(response.status===429||response.status===502||response.status===503||response.status===504){
+     const retryAfter=Number(response.headers.get('Retry-After')||0);
+     await sleep(Math.max(retryAfter*1000,Math.min(30000,1200*Math.pow(2,attempt))));
+     lastError=new Error('خدمة الصور HTTP '+response.status+' بعد إعادة المحاولة '+(attempt+1));
+     continue;
+    }
+    return response;
+   }catch(error){
+    lastError=error;
+    if(attempt===4||!(/Failed to fetch|NetworkError|timeout/i.test(String(error.message||error))))throw error;
+    await sleep(Math.min(30000,1200*Math.pow(2,attempt)));
+   }
+  }
+  throw lastError||new Error('تعذر الوصول إلى مصدر الصور البديل.');
+ };
  const fallbackImage=async(title,type)=>{
   if(type==='أنمي'||type==='مسلسل أنمي'){
    const query='query ($search:String) { Media(search:$search,type:ANIME) { title { romaji english native } coverImage { extraLarge large } } }';
-   const response=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query,variables:{search:title}})});
-   if(response.status===429||response.status>=500)throw new Error('AniList HTTP '+response.status);
+   const response=await fallbackFetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({query,variables:{search:title}})});
    if(!response.ok)return '';
    const data=await response.json(),media=data.data?.Media,t=media?.title||{};
    if(media&&[t.romaji,t.english,t.native].some(v=>v&&exact(v,title)))return media.coverImage?.extraLarge||media.coverImage?.large||'';
   }
   if(type==='مسلسل'){
-   const response=await fetch('https://api.tvmaze.com/singlesearch/shows?q='+encodeURIComponent(title));
-   if(response.status===429||response.status>=500)throw new Error('TVMaze HTTP '+response.status);
+   const response=await fallbackFetch('https://api.tvmaze.com/singlesearch/shows?q='+encodeURIComponent(title));
+   if(response.status===404)return '';
    if(response.ok){const show=await response.json();if(show?.name&&exact(show.name,title))return show.image?.original||show.image?.medium||'';}
   }
   return '';
