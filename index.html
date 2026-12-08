@@ -807,23 +807,27 @@ async function loadMovies(){
  try{
   const pageSize=500,allRows=[];
   let fields='id,title,description,poster_url,video_url,language,country,category,is_published,is_free,genre,release_year,watch_url,subtitles_url,subtitle_language,subtitle_label,video_storage_path';
+  const freeFields='id,title,description,poster_url,video_url,language,country,category,is_published,is_free,genre,release_year,watch_url';
   const legacyFields='id,title,description,poster_url,video_url,language,country,category,is_published,genre,release_year,watch_url';
-  let usingLegacyFields=false;
   for(let offset=0;;offset+=pageSize){
    let {data,error}=await db.from('movies').select(fields)
     .order('created_at',{ascending:false})
     .range(offset,offset+pageSize-1);
-   // Optional video/subtitle migrations may not have been applied yet. Keep
-   // the catalogue usable with the original schema while clearly disabling
-   // features that depend on those optional columns.
-   if(error&&!usingLegacyFields&&
+   // Optional subtitle/private-video fields may not exist yet. Keep is_free
+   // when that migration exists; otherwise fall back to the original schema.
+   if(error&&
       (error.code==='42703'||error.code==='PGRST204')&&
       /column|schema cache|could not find/i.test(String(error.message||''))){
-    fields=legacyFields;
-    usingLegacyFields=true;
+    fields=freeFields;
     ({data,error}=await db.from('movies').select(fields)
      .order('created_at',{ascending:false})
      .range(offset,offset+pageSize-1));
+    if(error&&/is_free/i.test(String(error.message||''))){
+     fields=legacyFields;
+     ({data,error}=await db.from('movies').select(fields)
+      .order('created_at',{ascending:false})
+      .range(offset,offset+pageSize-1));
+    }
    }
    if(error)throw error;
    const page=data||[];
