@@ -6,7 +6,7 @@ const output = new URL('../dist/', import.meta.url);
 await mkdir(output, { recursive: true });
 
 const html = await readFile(new URL('index.html', root), 'utf8');
-const inlineScripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+const inlineScripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
   .map(match => match[1])
   .filter(source => source.trim());
 
