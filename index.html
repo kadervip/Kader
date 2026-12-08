@@ -1077,12 +1077,28 @@ async function updateVerifiedPosters(){
  el('adminStats').textContent+=' • صور صُححت: '+updated+' • لم يوجد تطابق دقيق: '+skipped+' • أخطاء: '+failed;
  alert('انتهت مراجعة الصور. تم تصحيح '+updated+' صورة. لم يوجد تطابق دقيق لـ '+skipped+' عنواناً، وأخطاء: '+failed+'. الصور غير المؤكدة تُركت كما هي.'+(samples.length?'\nأمثلة الأخطاء: '+samples.join(' | '):''));
 }
-function showAdminLibrary(){
+async function showAdminLibrary(){
  if(currentRole!=='admin'){alert('هذه الصفحة مخصصة للمشرف فقط.');return;}
  closeSettings();
- el('adminLibrarySearch').value='';
- renderAdminLibrary();
- el('adminLibraryModal').style.display='flex';
+ const modal=el('adminLibraryModal');
+ const count=el('adminLibraryCount');
+ const list=el('adminLibraryList');
+ if(!modal||!count||!list){alert('تعذر فتح إدارة المكتبة: عناصر الواجهة غير مكتملة. حدّث الصفحة وحاول مجدداً.');return;}
+ modal.style.display='flex';
+ count.textContent='جارٍ تحميل المكتبة...';
+ list.innerHTML='<p style="color:#aaa;text-align:center;padding:18px">جارٍ تحميل العناوين...</p>';
+ try{
+  if(!allMovies.length&&!isLoading)await loadMovies();
+  el('adminLibrarySearch').value='';
+  renderAdminLibrary();
+  if(!allMovies.length){
+   count.textContent='لم يتم تحميل أي عنوان. راجع اتصال قاعدة البيانات وصلاحيات قراءة جدول movies.';
+   list.innerHTML='<p style="color:#ffcc88;text-align:center;padding:18px">المكتبة فارغة أو تعذّر تحميل بياناتها. راجع رسالة الحالة أعلى الصفحة.</p>';
+  }
+ }catch(error){
+  count.textContent='تعذر تحميل المكتبة.';
+  list.textContent=String(error?.message||error||'خطأ غير معروف');
+ }
 }
 function closeAdminLibrary(){el('adminLibraryModal').style.display='none';}
 function adminLibraryEscape(value){
