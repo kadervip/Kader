@@ -1124,7 +1124,7 @@ function editAdminLibraryItem(id){
  const movie=allMovies.find(m=>Number(m.id)===Number(id));if(!movie)return;
  closeAdminLibrary();editMovie(movie);
 }
-async function deleteAdminLibraryItem(id){
+async async function deleteAdminLibraryItem(id){
  const movie=allMovies.find(m=>Number(m.id)===Number(id));if(!movie)return;
  if(!confirm('هل تريد حذف «'+(movie.title||'هذا المحتوى')+'» نهائياً؟'))return;
  const {error}=await db.from('movies').delete().eq('id',movie.id);
