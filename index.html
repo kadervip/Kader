@@ -466,6 +466,7 @@ body.tv-mode .field,body.tv-mode input,body.tv-mode select{font-size:19px;min-he
   <input class="field" id="newVideoUrl" type="url" placeholder="رابط فيديو مباشر MP4 / WebM / HLS (HTTPS)">
   <div class="settings-group" style="margin-top:10px"><h3>رفع فيديو خاص إلى KADER</h3><input class="field" id="privateVideoFile" type="file" accept="video/mp4,video/webm,video/ogg,video/quicktime,.mp4,.webm,.ogg,.mov,.m3u8"><button class="secondary" id="uploadPrivateVideoButton" style="width:100%" onclick="uploadPrivateVideo()">رفع الفيديو للمحتوى المحفوظ</button><p id="privateVideoMessage" role="status" style="color:#bbb;font-size:12px;line-height:1.6">احفظ المحتوى أولاً، ثم افتح تعديله وارفع ملفاً تملك حق استخدامه. الحد الأقصى 2GB.</p></div>
   <input class="field" id="newWatchUrl" type="url" placeholder="رابط الصفحة الرسمية للمشاهدة (اختياري)">
+  <label class="settings-group" style="display:flex;align-items:center;gap:10px;margin:10px 0;color:#e8cf76"><input id="newIsFree" type="checkbox" style="width:18px;height:18px;accent-color:#d8b45a"> متاح مجاناً (ضمن عينة المحتوى المجاني)</label>
   <textarea class="field" id="newDescription" placeholder="وصف المحتوى (اختياري)" maxlength="3000"></textarea>
   <div class="modal-actions"><button id="saveMovieButton" onclick="saveMovie()">حفظ المحتوى</button><button class="secondary" onclick="closeMovieModal()">إلغاء</button></div>
   <p id="adminMessage" role="status"></p>
@@ -805,7 +806,7 @@ async function loadMovies(){
  isLoading=true;el('status').textContent=tr('loading');
  try{
   const pageSize=500,allRows=[];
-  let fields='id,title,description,poster_url,video_url,language,country,category,is_published,genre,release_year,watch_url,subtitles_url,subtitle_language,subtitle_label,video_storage_path';
+  let fields='id,title,description,poster_url,video_url,language,country,category,is_published,is_free,genre,release_year,watch_url,subtitles_url,subtitle_language,subtitle_label,video_storage_path';
   const legacyFields='id,title,description,poster_url,video_url,language,country,category,is_published,genre,release_year,watch_url';
   let usingLegacyFields=false;
   for(let offset=0;;offset+=pageSize){
@@ -956,14 +957,14 @@ function openDetails(movie){
 function openAddMovie(){
  if(currentRole!=='admin')return;
  editingMovieId=null;el('movieModalTitle').textContent='إضافة محتوى جديد';el('saveMovieButton').textContent='حفظ المحتوى';
- ['newTitle','newYear','newPoster','newVideoUrl','newWatchUrl','newDescription'].forEach(id=>el(id).value='');el('privateVideoFile').value='';setMessage('privateVideoMessage','احفظ المحتوى أولاً، ثم افتح تعديله لرفع الفيديو.');el('newCategory').value='فيلم';
+ ['newTitle','newYear','newPoster','newVideoUrl','newWatchUrl','newDescription'].forEach(id=>el(id).value='');el('newIsFree').checked=false;el('privateVideoFile').value='';setMessage('privateVideoMessage','احفظ المحتوى أولاً، ثم افتح تعديله لرفع الفيديو.');el('newCategory').value='فيلم';
  setMessage('adminMessage','');el('movieModal').style.display='flex';
 }
 function editMovie(movie){
  if(currentRole!=='admin'||!movie?.id)return;
  editingMovieId=movie.id;el('movieModalTitle').textContent='تعديل المحتوى';el('saveMovieButton').textContent='حفظ التعديلات';
  el('newTitle').value=movie.title||'';el('newCategory').value=movie.category||'فيلم';el('newYear').value=movie.release_year||'';
- el('newPoster').value=movie.poster_url||'';el('newVideoUrl').value=movie.video_url||'';el('newWatchUrl').value=movie.watch_url||'';el('newDescription').value=movie.description||''; el('privateVideoFile').value='';setMessage('privateVideoMessage',movie.video_storage_path?'يوجد فيديو خاص مربوط بهذا المحتوى. رفع ملف جديد سيضيف مساراً جديداً.':'اختر ملفاً لرفعه إلى المخزن الخاص.');
+ el('newPoster').value=movie.poster_url||'';el('newVideoUrl').value=movie.video_url||'';el('newWatchUrl').value=movie.watch_url||'';el('newDescription').value=movie.description||'';el('newIsFree').checked=movie.is_free===true; el('privateVideoFile').value='';setMessage('privateVideoMessage',movie.video_storage_path?'يوجد فيديو خاص مربوط بهذا المحتوى. رفع ملف جديد سيضيف مساراً جديداً.':'اختر ملفاً لرفعه إلى المخزن الخاص.');
  setMessage('adminMessage','');el('movieModal').style.display='flex';
 }
 async function uploadPrivateVideo(){
@@ -1022,7 +1023,7 @@ async function saveMovie(){
  if(poster){try{const u=new URL(poster);if(!['http:','https:'].includes(u.protocol))throw 0;}catch{setMessage('adminMessage','رابط الصورة غير صالح.');return;}}
  if(videoUrl){try{const u=new URL(videoUrl);if(u.protocol!=='https:')throw 0;}catch{setMessage('adminMessage','رابط الفيديو يجب أن يبدأ بـ HTTPS.');return;}}
  if(watchUrl){try{const u=new URL(watchUrl);if(u.protocol!=='https:')throw 0;}catch{setMessage('adminMessage','رابط المصدر الرسمي يجب أن يبدأ بـ HTTPS.');return;}}
- const record={title,category:cat,description,poster_url:poster||null,video_url:videoUrl||null,watch_url:watchUrl||null};
+ const record={title,category:cat,description,poster_url:poster||null,video_url:videoUrl||null,watch_url:watchUrl||null,is_free:el('newIsFree').checked};
  if(year)record.release_year=Number(year);
  if(!editingMovieId)record.is_published=true;
  el('saveMovieButton').disabled=true;setMessage('adminMessage','جارٍ حفظ البيانات...');
@@ -1030,6 +1031,18 @@ async function saveMovie(){
  if(editingMovieId)result=await db.from('movies').update(record).eq('id',editingMovieId);
  else result=await db.from('movies').insert(record);
  el('saveMovieButton').disabled=false;
+ if(result.error&&record.is_free!==undefined&&
+    (result.error.code==='42703'||result.error.code==='PGRST204')&&
+    /is_free|column|schema cache/i.test(String(result.error.message||''))){
+  const legacyRecord={...record};delete legacyRecord.is_free;
+  if(editingMovieId)result=await db.from('movies').update(legacyRecord).eq('id',editingMovieId);
+  else result=await db.from('movies').insert(legacyRecord);
+  el('saveMovieButton').disabled=false;
+  if(result.error){setMessage('adminMessage','تعذر الحفظ: '+result.error.message);return;}
+  setMessage('adminMessage','تم حفظ المحتوى، لكن خيار المجاني لم يُحفظ. شغّل supabase/movie-access-control.sql أولاً.');
+  await loadMovies();
+  return;
+ }
  if(result.error){setMessage('adminMessage','تعذر الحفظ: '+result.error.message);return;}
  editingMovieId=null;setMessage('adminMessage','تم الحفظ بنجاح.');
  await loadMovies();setTimeout(closeMovieModal,650);
