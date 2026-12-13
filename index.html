@@ -1170,17 +1170,28 @@ async function updateVerifiedPosters(){
 }
 async function showAdminLibrary(){
  if(currentRole!=='admin'){alert('هذه الصفحة مخصصة للمشرف فقط.');return;}
- closeSettings();
  const modal=el('adminLibraryModal');
  const count=el('adminLibraryCount');
  const list=el('adminLibraryList');
  if(!modal||!count||!list){alert('تعذر فتح إدارة المكتبة: عناصر الواجهة غير مكتملة. حدّث الصفحة وحاول مجدداً.');return;}
+ closeSettings();
  modal.style.display='flex';
+ modal.style.zIndex='25';
  count.textContent='جارٍ تحميل المكتبة...';
  list.innerHTML='<p style="color:#aaa;text-align:center;padding:18px">جارٍ تحميل العناوين...</p>';
  try{
+  // If the admin opens this panel while the first catalogue request is still
+  // running, wait for it instead of rendering an empty list prematurely.
+  if(!allMovies.length&&isLoading){
+   let attempts=0;
+   while(isLoading&&attempts<150){
+    await new Promise(resolve=>setTimeout(resolve,100));
+    attempts++;
+   }
+  }
   if(!allMovies.length&&!isLoading)await loadMovies();
-  el('adminLibrarySearch').value='';
+  const search=el('adminLibrarySearch');
+  if(search)search.value='';
   renderAdminLibrary();
   if(!allMovies.length){
    count.textContent='لم يتم تحميل أي عنوان. راجع اتصال قاعدة البيانات وصلاحيات قراءة جدول movies.';
