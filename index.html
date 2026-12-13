@@ -476,7 +476,7 @@ body.tv-mode .field,body.tv-mode input,body.tv-mode select{font-size:19px;min-he
  <div class="modal-content" style="width:min(920px,96vw);max-height:88vh;overflow:auto">
   <h2 id="adminLibraryHeading">إدارة مكتبة KADER</h2>
   <p style="color:#aaa;font-size:13px">ابحث في العناوين، ثم عدّل المحتوى أو احذفه. التغييرات تُحفظ في قاعدة البيانات.</p>
-  <input class="field" id="adminLibrarySearch" type="search" placeholder="ابحث عن عنوان أو تصنيف..." oninput="renderAdminLibrary()">
+  <input class="field" id="adminLibrarySearch" type="search" placeholder="ابحث عن عنوان أو تصنيف..." oninput="adminLibraryLimit=250;renderAdminLibrary()">
   <p id="adminLibraryCount" role="status" style="color:#d8b45a;font-size:13px"></p>
   <div id="adminLibraryList" style="display:grid;gap:9px"></div>
   <div class="modal-actions"><button class="secondary" onclick="closeAdminLibrary()">إغلاق</button></div>
@@ -506,7 +506,7 @@ body.tv-mode .field,body.tv-mode input,body.tv-mode select{font-size:19px;min-he
 const SUPABASE_URL = "https://macxhojwuhgvnzeykkge.supabase.co";
 const SUPABASE_KEY = "sb_publishable_BBRRrq7kd-HtTWIuxUMOiw_InzdG6M4";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-let allMovies=[], category='all', currentUser=null, currentRole=null, editingMovieId=null, isLoading=false, visibleMovieLimit=60;
+let allMovies=[], category='all', currentUser=null, currentRole=null, editingMovieId=null, isLoading=false, visibleMovieLimit=60, adminLibraryLimit=250;
 const MOVIES_PER_PAGE=60;
 let savedMovieIds=JSON.parse(localStorage.getItem('kader-my-list')||'[]').map(String);
 function isSaved(movie){return movie?.id!=null&&savedMovieIds.includes(String(movie.id));}
@@ -1177,6 +1177,7 @@ async function showAdminLibrary(){
  closeSettings();
  modal.style.display='flex';
  modal.style.zIndex='25';
+ adminLibraryLimit=250;
  count.textContent='جارٍ تحميل المكتبة...';
  list.innerHTML='<p style="color:#aaa;text-align:center;padding:18px">جارٍ تحميل العناوين...</p>';
  try{
@@ -1209,10 +1210,11 @@ function adminLibraryEscape(value){
 function renderAdminLibrary(){
  const list=el('adminLibraryList');if(!list)return;
  const q=(el('adminLibrarySearch')?.value||'').trim().toLocaleLowerCase();
- const rows=allMovies.filter(m=>!q||[m.title,m.category,m.release_year,m.genre].some(v=>String(v??'').toLocaleLowerCase().includes(q)));
+ const rows=allMovies.filter(m=>!q||[m.title,m.category,m.release_year,m.genre,m.language,m.country,m.description].some(v=>String(v??'').toLocaleLowerCase().includes(q)));
  el('adminLibraryCount').textContent='إجمالي العناوين: '+allMovies.length+' • نتائج البحث: '+rows.length;
  if(!rows.length){list.innerHTML='<p style="color:#aaa;text-align:center;padding:18px">لا توجد نتائج مطابقة.</p>';return;}
- list.innerHTML=rows.slice(0,250).map(m=>{
+ const visibleRows=rows.slice(0,adminLibraryLimit);
+ list.innerHTML=visibleRows.map(m=>{
   const id=Number(m.id),title=adminLibraryEscape(m.title||'بدون عنوان');
   const categoryName=adminLibraryEscape(m.category||'غير مصنف'),year=adminLibraryEscape(m.release_year||'—');
   const watch=m.video_storage_path||getVideoUrl(m)||getOfficialUrl(m),status=watch?'متاح رابط مشاهدة':'لا يوجد رابط مشاهدة';
@@ -1220,8 +1222,9 @@ function renderAdminLibrary(){
    +'<div style="min-width:180px;flex:1"><strong style="color:#f1d58a">'+title+'</strong><div style="font-size:12px;color:#aaa;margin-top:5px">'+categoryName+' • '+year+' • '+status+' • ID '+id+'</div></div>'
    +'<div style="display:flex;gap:7px"><button type="button" class="secondary" onclick="editAdminLibraryItem('+id+')">تعديل</button><button type="button" class="secondary" onclick="deleteAdminLibraryItem('+id+')" style="border-color:#704040;color:#ffaaaa">حذف</button></div></article>';
  }).join('');
- if(rows.length>250)list.insertAdjacentHTML('beforeend','<p style="color:#aaa;text-align:center">يتم عرض أول 250 نتيجة. استخدم البحث لتحديد العنوان.</p>');
+ if(rows.length>visibleRows.length)list.insertAdjacentHTML('beforeend','<button type="button" class="secondary" onclick="loadMoreAdminLibrary()" style="width:100%;margin-top:8px">تحميل 250 عنواناً إضافياً ('+(rows.length-visibleRows.length)+' متبقية)</button>');
 }
+function loadMoreAdminLibrary(){adminLibraryLimit+=250;renderAdminLibrary();}
 function editAdminLibraryItem(id){
  const movie=allMovies.find(m=>Number(m.id)===Number(id));if(!movie)return;
  closeAdminLibrary();editMovie(movie);
