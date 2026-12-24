@@ -420,6 +420,11 @@ footer{max-width:1240px;margin:0 auto;padding:20px 16px 30px;border-top:1px soli
 .auth-gate-foot{margin-top:16px;padding-top:14px;border-top:1px solid #393123;color:#777;text-align:center;font-size:10px;line-height:1.7}
 @media(max-height:650px){.auth-gate{align-items:flex-start}.auth-gate-card{margin:auto 0}}
 
+
+.pending-verification{max-width:1320px;margin:16px auto 0;padding:14px 18px;border:1px solid #b99a53;border-radius:14px;background:linear-gradient(120deg,#332912,#17151b);color:#f3e2b8;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.pending-verification span{flex:1 1 100%;color:#d7c9a8;font-size:13px;line-height:1.7}
+.pending-verification button{margin-inline-start:auto}
+#gateSignupFields .field,#gateConfirmPasswordField .field{margin-top:7px}
 </style>
 </head>
 <body>
@@ -434,10 +439,20 @@ footer{max-width:1240px;margin:0 auto;padding:20px 16px 30px;border-top:1px soli
   <div class="auth-gate-brand"><span class="auth-gate-mark">K</span><div><strong>KADER</strong><small>PREMIUM ENTERTAINMENT</small></div></div>
   <div class="auth-gate-intro"><span>أهلاً بك في عالم KADER</span><h1 id="authGateTitle">ابدأ رحلتك الترفيهية</h1><p>سجّل الدخول إلى حسابك أو أنشئ حساباً جديداً للمتابعة.</p></div>
   <div class="auth-gate-tabs"><button type="button" id="gateLoginTab" class="active" onclick="setAuthGateMode('login')">تسجيل الدخول</button><button type="button" id="gateSignupTab" onclick="setAuthGateMode('signup')">إنشاء حساب</button></div>
+  <div id="gateSignupFields" class="hidden">
+   <label class="auth-gate-label" for="gateFirstName">الاسم</label>
+   <input class="field" id="gateFirstName" type="text" maxlength="60" placeholder="الاسم" autocomplete="given-name">
+   <label class="auth-gate-label" for="gateLastName">اللقب</label>
+   <input class="field" id="gateLastName" type="text" maxlength="60" placeholder="اللقب" autocomplete="family-name">
+  </div>
   <label class="auth-gate-label" for="gateEmail">البريد الإلكتروني</label>
   <input class="field" id="gateEmail" type="email" placeholder="name@example.com" autocomplete="email" inputmode="email">
   <label class="auth-gate-label" for="gatePassword">كلمة المرور</label>
   <input class="field" id="gatePassword" type="password" placeholder="8 أحرف على الأقل" autocomplete="current-password">
+  <div id="gateConfirmPasswordField" class="hidden">
+   <label class="auth-gate-label" for="gateConfirmPassword">تأكيد كلمة المرور</label>
+   <input class="field" id="gateConfirmPassword" type="password" placeholder="أعد كتابة كلمة المرور" autocomplete="new-password">
+  </div>
   <button id="gateSubmit" class="auth-gate-submit" type="button" onclick="submitAuthGate()">دخول إلى KADER</button>
   <button id="adminCodeToggle" class="auth-gate-reset" type="button" onclick="toggleAdminCodeLogin()">دخول المشرف بالكود فقط</button>
   <div id="adminCodePanel" class="plan-code">
@@ -471,6 +486,11 @@ footer{max-width:1240px;margin:0 auto;padding:20px 16px 30px;border-top:1px soli
  </div>
 </div>
 
+<div id="pendingVerificationBanner" class="pending-verification hidden" role="status" aria-live="polite">
+ <strong>حسابك في انتظار توثيق البريد الإلكتروني</strong>
+ <span>يمكنك تصفح المحتوى المجاني مؤقتاً. افتح رسالة KADER في بريدك واضغط رابط التأكيد، ثم سجّل الدخول لتفعيل حسابك والاشتراكات.</span>
+ <button type="button" class="secondary" onclick="setAuthGateMode('login');document.getElementById('authGate').classList.add('visible');">تسجيل الدخول بعد التوثيق</button>
+</div>
 <main>
  <section class="hero">
   <div class="hero-copy">
@@ -866,26 +886,50 @@ function setAuthGateMode(mode){
  el('gateSignupTab').classList.toggle('active',authGateMode==='signup');
  el('gateSubmit').textContent=authGateMode==='login'?'دخول إلى KADER':'إنشاء حساب';
  el('gatePassword').autocomplete=authGateMode==='login'?'current-password':'new-password';
+ el('gateSignupFields').classList.toggle('hidden',authGateMode!=='signup');
+ el('gateConfirmPasswordField').classList.toggle('hidden',authGateMode!=='signup');
+ el('gateEmail').autocomplete=authGateMode==='login'?'username':'email';
  el('gateReset').style.display=authGateMode==='login'?'block':'none';
  setMessage('gateAuthMessage','');
 }
 async function submitAuthGate(){
  const email=el('gateEmail').value.trim(),password=el('gatePassword').value;
  if(!email||!password){setMessage('gateAuthMessage','أدخل البريد الإلكتروني وكلمة المرور.');return;}
- if(authGateMode==='signup'&&password.length<8){setMessage('gateAuthMessage','كلمة المرور يجب أن تكون 8 أحرف على الأقل.');return;}
+ if(authGateMode==='signup'){
+  const firstName=el('gateFirstName').value.trim(),lastName=el('gateLastName').value.trim();
+  const confirmPassword=el('gateConfirmPassword').value;
+  if(!firstName||!lastName){setMessage('gateAuthMessage','أدخل الاسم واللقب.');return;}
+  if(password.length<8){setMessage('gateAuthMessage','كلمة المرور يجب أن تكون 8 أحرف على الأقل.');return;}
+  if(password!==confirmPassword){setMessage('gateAuthMessage','تأكيد كلمة المرور غير مطابق.');return;}
+ }
  const button=el('gateSubmit');button.disabled=true;
  setMessage('gateAuthMessage',authGateMode==='login'?'جارٍ تسجيل الدخول...':'جارٍ إنشاء الحساب...');
  try{
   if(authGateMode==='login'){
    const {data,error}=await db.auth.signInWithPassword({email,password});
    if(error)throw error;
+   try{sessionStorage.removeItem('kader-pending-verification');}catch{}
    await refreshAccount(data.session);
    setMessage('gateAuthMessage','تم تسجيل الدخول بنجاح.');
   }else{
-   const {data,error}=await db.auth.signUp({email,password});
+   const firstName=el('gateFirstName').value.trim(),lastName=el('gateLastName').value.trim();
+   const {data,error}=await db.auth.signUp({
+    email,password,
+    options:{
+     data:{first_name:firstName,last_name:lastName,full_name:(firstName+' '+lastName).trim()},
+     emailRedirectTo:location.origin+location.pathname
+    }
+   });
    if(error)throw error;
-   if(data.session){await refreshAccount(data.session);setMessage('gateAuthMessage','تم إنشاء الحساب بنجاح.');}
-   else setMessage('gateAuthMessage','تم إنشاء الحساب. افتح بريدك الإلكتروني واضغط رابط التأكيد، ثم سجّل الدخول.');
+   if(data.session){
+    try{sessionStorage.removeItem('kader-pending-verification');}catch{}
+    await refreshAccount(data.session);
+    setMessage('gateAuthMessage','تم إنشاء الحساب وتسجيل الدخول بنجاح.');
+   }else{
+    try{sessionStorage.setItem('kader-pending-verification',JSON.stringify({email,createdAt:Date.now()}));}catch{}
+    updateAuthGate();
+    setMessage('gateAuthMessage','تم إنشاء حسابك. أرسلنا رابط التوثيق إلى بريدك الإلكتروني. يمكنك تصفح القسم المجاني الآن، لكن يلزم توثيق البريد ثم تسجيل الدخول لتفعيل حسابك والاشتراكات.');
+   }
   }
  }catch(error){setMessage('gateAuthMessage',error.message||'تعذر إكمال العملية. حاول مرة أخرى.');}
  finally{button.disabled=false;}
@@ -898,8 +942,12 @@ async function resetAuthGatePassword(){
 }
 function updateAuthGate(){
  const gate=el('authGate');if(!gate)return;
- gate.classList.toggle('visible',!currentUser);
- if(!currentUser){document.body.classList.add('auth-required');}
+ let pendingVerification=false;
+ try{pendingVerification=!!sessionStorage.getItem('kader-pending-verification');}catch{}
+ const pendingBanner=el('pendingVerificationBanner');
+ if(pendingBanner)pendingBanner.classList.toggle('hidden',!pendingVerification||!!currentUser);
+ gate.classList.toggle('visible',!currentUser&&!pendingVerification);
+ if(!currentUser&&!pendingVerification){document.body.classList.add('auth-required');}
  else document.body.classList.remove('auth-required');
 }
 
@@ -915,6 +963,7 @@ function showCategory(value,button){
 }
 async function refreshAccount(session){
  currentUser=session?.user||null;currentRole=null;
+ if(currentUser){try{sessionStorage.removeItem('kader-pending-verification');}catch{}}
  updateAuthGate();
  if(currentUser){
   const {data,error}=await db.from('user_roles').select('role').eq('user_id',currentUser.id).maybeSingle();
