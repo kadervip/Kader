@@ -4,7 +4,7 @@ The browser already calls the Supabase Edge Function `admin-code-login` and veri
 
 ## 1. Apply the database migration
 
-Run `supabase/migrations/202612240001_owner_code_login_rate_limit.sql` in the Supabase SQL Editor for the KADER project.
+Owner previously reported a successful run of `supabase/migrations/202612240001_owner_code_login_rate_limit.sql` in the KADER SQL Editor. Verify the table, function, and service-role grant with [`docs/VERIFY_SUPABASE_OWNER_LOGIN.sql`](./VERIFY_SUPABASE_OWNER_LOGIN.sql). If any check is false, run the migration file in the SQL Editor.
 
 The migration creates a private attempt log and a service-role-only function that limits an address fingerprint to five attempts per 15 minutes. The Edge Function fails closed if this limiter is unavailable.
 
@@ -31,7 +31,7 @@ Test a wrong code (must fail), then the owner code (must create a valid Auth ses
 
 - Edge Function source committed.
 - Rate-limit SQL migration committed.
-- Live SQL migration: **not applied / unverified**.
+- Live SQL migration: **reported successful by owner; verify with the read-only query before deployment**.
 - Supabase secrets: **not configured / unverified**.
 - Edge Function deployment: **not deployed / unverified**.
 - Owner code is intentionally not stored in this repository.
