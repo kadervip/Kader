@@ -10,10 +10,10 @@ const helper = html.match(/function getVideoUrl\(movie\)\s*\{([\s\S]*?)\n\}/);
 if (!helper || !/return\s+''\s*;/.test(helper[1])) {
   failures.push('getVideoUrl must fail closed and return an empty source.');
 }
-if (!/db\.rpc\(['"]kader_can_access_movie['"]/.test(html)) {
+if (!html.includes("db.rpc('kader_can_access_movie'")) {
   failures.push('Playback authorization RPC is missing.');
 }
-if (!/createSignedUrl\(storagePath,\s*300\)/.test(html)) {
+if (!html.includes('createSignedUrl(storagePath,300)')) {
   failures.push('Private storage signed URL flow is missing or expiry changed unexpectedly.');
 }
 if (failures.length) {
