@@ -40,15 +40,24 @@ Prepared: 2026-12-24
 - Unverified, expired, suspended, or disputed titles are blocked from playback.
 - Evidence storage location and access controls: [TO BE COMPLETED]
 
-## 5. Supporting documents — confirm current official requirements
-- [ ] Current CNC declaration form, completed and signed by authorized adult representative.
-- [ ] Commercial register extract showing the relevant activity.
-- [ ] Legal entity statutes / identity and authority documents, as applicable.
-- [ ] Technical sheet in the official format, if one is prescribed.
-- [ ] Platform technical and security documentation.
-- [ ] Rights-management and takedown procedure.
-- [ ] Any additional documents specifically requested by CNC.
-- [ ] Proof of payment of the applicable fee, if required.
+## 5. Supporting documents — statutory list to confirm with CNC
+Article 45 refers to the conditions and documents in Articles 10 and 11, plus the technical sheet. The precise application to the applicant's legal form and the current CNC form must be confirmed before filing.
+
+For a legal entity, Article 11 lists:
+- [ ] CNC declaration/request form, duly signed by the applicant.
+- [ ] Copies of national identity cards or passports of the manager and all shareholders/partners.
+- [ ] Copy of the company's statutes (statuts).
+- [ ] Copy of proof of ownership or lease for the premises.
+- [ ] CVs of the manager and all shareholders/partners, with diplomas, works, or other proof of professional qualifications in the relevant film-industry activities.
+
+For a natural-person applicant, Article 11 lists a signed form, identity document, proof of ownership/lease, and CV with diplomas/works or proof of professional qualifications. Article 10 also states eligibility conditions; obtain legal advice on their application before filing.
+
+Additional checks:
+- [ ] Commercial register extract showing the relevant activity, as required by Article 4.
+- [ ] Technical sheet of the declared activity, prepared in the current CNC-prescribed format.
+- [ ] Confirm applicable tax/fee under Article 9 and current Finance Law; amount and payment method not verified here.
+- [ ] Confirm any other documents specifically required by CNC.
+- [ ] Keep the official filing receipt. Article 11 expressly says a receipt for an authorization application does not itself constitute authorization; for a declaration, do not treat filing as clearance of individual titles or rights.
 
 ## 6. Questions to obtain written answers from CNC before launch
 1. Which exact commercial-register activity wording applies to KADER's proposed model?
