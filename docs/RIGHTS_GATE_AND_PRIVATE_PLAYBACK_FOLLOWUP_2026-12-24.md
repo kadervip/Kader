@@ -14,19 +14,15 @@ Scope: static review of the committed rights-gate SQL, existing storage policies
 The existing repository creates `movies.is_free` in `supabase/movie-access-control.sql` and the subscription table in `supabase/activation-codes.sql`. Apply and verify those prerequisites first, or the new function may fail to install. Review the complete migration order against the live schema before execution.
 
 ### 2. License date fields currently allow an indefinite term
-The new function currently accepts a NULL `license_start_date` or `license_end_date`. That means a record can pass the date check without a documented validity window. Before production use, require both dates and check that start <= today <= end. If a particular rights agreement genuinely has no fixed end date, record a separately reviewed exception with documentary evidence rather than silently treating NULL as unlimited.
+The migration has now been hardened in the repository to require both license dates, a currently valid date range, and start <= end. NULL dates fail closed. The live Supabase function is not updated until an authorized operator applies and tests the migration.
 
 ### 3. Additional release evidence should be mandatory
-The current gate checks a non-empty license reference, DZ territory, QA_PASSED, and a CNC clearance status/reference. It does not yet require:
-- a populated rights holder;
-- an identifiable evidence document or controlled evidence location;
-- reviewer identity and review timestamp;
-- an explicit match between the contract's platform and business-model grants and the actual KADER service.
+The repository migration now also requires a populated rights holder, non-empty platform and business-model grant arrays, reviewer identity, review timestamp, and non-empty CNC clearance reference. It still relies on a human reviewer to verify the actual contract/evidence and to populate those fields correctly; the migration has not been applied to live Supabase.
 
 Do not set QA_PASSED merely to make playback work. A human rights reviewer must verify the actual agreement and applicable Algerian requirements.
 
 ### 4. Existing public video URLs remain a separate exposure
-The current playback code checks `kader_can_access_movie`, then uses a private-storage signed URL when `video_storage_path` exists. If no private path exists, it can still use `video_url` directly. The repository's platform notes already warn that old public URLs are not moved or protected automatically.
+The current playback code checks `kader_can_access_movie`, then uses a private-storage signed URL when `video_storage_path` exists. The client catalog queries have now also stopped selecting the legacy `video_url` field, and the playback helper returns no direct legacy URL. This does not remove old URLs from the database or protect a URL already exposed elsewhere.
 
 A database playback gate cannot make a third-party/public video URL private. For any title whose media is controlled by KADER, use the private `kader-videos` bucket and a short-lived signed URL after authorization. Remove or disable direct public-file fallback for controlled media. External watch links should only be used when the rights agreement explicitly permits that distribution method and the destination is an authorized provider.
 
