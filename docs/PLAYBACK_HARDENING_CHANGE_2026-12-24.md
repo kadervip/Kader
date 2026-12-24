@@ -1,11 +1,15 @@
 # KADER playback hardening change — 2026-12-24
 
 ## Change committed
-Commit: `e78143719c82a3ed4ba4e3d742dde40e45766b62`
+Original playback change: `e78143719c82a3ed4ba4e3d742dde40e45766b62`
+
+Follow-up catalog data-minimization change: `589c28551ac62895abb17f78773419a92e07a52f`
 
 In `index.html`, `getVideoUrl(movie)` now returns an empty value instead of accepting `movies.video_url` as a playback source. This prevents the player from falling back to arbitrary direct HTTPS video URLs. The playback path can still use:
 - a file in the private `kader-videos` bucket, after the existing RPC authorization check and a five-minute signed URL; or
 - an embeddable `watch_url` source, after the same authorization check.
+
+The catalog queries have also been changed to omit the legacy `video_url` column, reducing accidental exposure to the browser. This does not delete or secure old values at the database/API layer.
 
 ## User impact
 Legacy rows that only have `video_url` and no `video_storage_path` or supported `watch_url` will no longer play in the app until their media is migrated to private storage or a documented authorized embed source is configured. This is an intentional fail-closed security trade-off.
