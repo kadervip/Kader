@@ -488,8 +488,10 @@ footer{max-width:1240px;margin:0 auto;padding:20px 16px 30px;border-top:1px soli
 
 <div id="pendingVerificationBanner" class="pending-verification hidden" role="status" aria-live="polite">
  <strong>حسابك في انتظار توثيق البريد الإلكتروني</strong>
- <span>يمكنك تصفح المحتوى المجاني مؤقتاً. افتح رسالة KADER في بريدك واضغط رابط التأكيد، ثم سجّل الدخول لتفعيل حسابك والاشتراكات.</span>
+ <span id="pendingVerificationEmail">يمكنك تصفح المحتوى المجاني مؤقتاً. افتح رسالة KADER في بريدك واضغط رابط التأكيد، ثم سجّل الدخول لتفعيل حسابك والاشتراكات.</span>
+ <button type="button" class="secondary" onclick="resendPendingVerification()">إعادة إرسال رسالة التوثيق</button>
  <button type="button" class="secondary" onclick="setAuthGateMode('login');document.getElementById('authGate').classList.add('visible');">تسجيل الدخول بعد التوثيق</button>
+ <p id="pendingVerificationMessage" role="status" aria-live="polite"></p>
 </div>
 <main>
  <section class="hero">
@@ -940,12 +942,45 @@ async function resetAuthGatePassword(){
  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
  setMessage('gateAuthMessage',error?error.message:'إذا كان البريد مسجلاً، فسيصلك رابط استعادة كلمة المرور.');
 }
+function getPendingVerification(){
+ try{
+  const raw=sessionStorage.getItem('kader-pending-verification');
+  if(!raw)return null;
+  const pending=JSON.parse(raw);
+  if(!pending||!pending.email||!pending.createdAt||Date.now()-Number(pending.createdAt)>24*60*60*1000){
+   sessionStorage.removeItem('kader-pending-verification');
+   return null;
+  }
+  return pending;
+ }catch{return null;}
+}
+async function resendPendingVerification(){
+ const pending=getPendingVerification();
+ const email=(pending?.email||el('gateEmail')?.value||'').trim();
+ if(!email){setMessage('pendingVerificationMessage','أدخل بريدك الإلكتروني من صفحة تسجيل الدخول أولاً.');return;}
+ const button=document.querySelector('#pendingVerificationBanner button[onclick="resendPendingVerification()"]');
+ if(button)button.disabled=true;
+ setMessage('pendingVerificationMessage','جارٍ إرسال رسالة التوثيق...');
+ try{
+  const {error}=await db.auth.resend({
+   type:'signup',
+   email,
+   options:{emailRedirectTo:location.origin+location.pathname}
+  });
+  if(error)throw error;
+  setMessage('pendingVerificationMessage','إذا كان الحساب ينتظر التوثيق، فستصلك رسالة جديدة. تحقق أيضاً من البريد غير المرغوب فيه.');
+ }catch(error){
+  setMessage('pendingVerificationMessage',error.message||'تعذر إعادة إرسال الرسالة. حاول لاحقاً.');
+ }finally{if(button)button.disabled=false;}
+}
 function updateAuthGate(){
  const gate=el('authGate');if(!gate)return;
- let pendingVerification=false;
- try{pendingVerification=!!sessionStorage.getItem('kader-pending-verification');}catch{}
+ const pending=getPendingVerification();
+ const pendingVerification=!!pending;
  const pendingBanner=el('pendingVerificationBanner');
  if(pendingBanner)pendingBanner.classList.toggle('hidden',!pendingVerification||!!currentUser);
+ const emailLabel=el('pendingVerificationEmail');
+ if(emailLabel&&pending?.email)emailLabel.textContent='يمكنك تصفح المحتوى المجاني مؤقتاً. رسالة التوثيق أُرسلت إلى '+pending.email+'. افتحها واضغط رابط التأكيد.';
  gate.classList.toggle('visible',!currentUser&&!pendingVerification);
  if(!currentUser&&!pendingVerification){document.body.classList.add('auth-required');}
  else document.body.classList.remove('auth-required');
@@ -1075,11 +1110,12 @@ async function signIn(){
  await refreshAccount(data.session);setMessage('authMessage','تم تسجيل الدخول بنجاح.');
 }
 async function signUp(){
- const email=el('email').value.trim(),password=el('password').value;
- if(!email||!password){setMessage('authMessage','أدخل البريد الإلكتروني وكلمة المرور.');return;}
- if(password.length<8){setMessage('authMessage','كلمة المرور يجب أن تكون 8 أحرف على الأقل.');return;}
- const {data,error}=await db.auth.signUp({email,password});
- setMessage('authMessage',error?error.message:(data.session?'تم إنشاء الحساب وتسجيل الدخول.':'تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتأكيده.'));
+ const email=el('email').value.trim();
+ closeLogin();
+ setAuthGateMode('signup');
+ if(email)el('gateEmail').value=email;
+ el('authGate').classList.add('visible');
+ setMessage('gateAuthMessage','أكمل الاسم واللقب وكلمة المرور وتأكيدها لإنشاء حسابك.');
 }
 async function resetPassword(){
  const email=el('email').value.trim();
