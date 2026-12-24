@@ -22,6 +22,8 @@ jobs:
           node-version: 22
       - name: Validate JavaScript and build web assets
         run: npm run build
+      - name: Check playback source safety invariants
+        run: node scripts/check-playback-safety.mjs
       - name: Verify required PWA files
         run: |
           test -s dist/index.html
