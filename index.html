@@ -389,6 +389,25 @@ footer{max-width:1240px;margin:0 auto;padding:20px 16px 30px;border-top:1px soli
  .quick-categories{margin-block:22px 30px}
 }
 
+
+.auth-gate{position:fixed;inset:0;z-index:950;display:none;align-items:center;justify-content:center;overflow-y:auto;padding:22px 14px;background:radial-gradient(ellipse at 50% 0%,#57451e 0,transparent 48%),linear-gradient(145deg,#09090c,#17140d 55%,#09090c)}
+.auth-gate.visible{display:flex}
+.auth-gate-card{width:min(100%,430px);padding:clamp(22px,5vw,34px);border:1px solid #8a7138;border-radius:24px;background:linear-gradient(155deg,#1b1a1d,#101014 72%);box-shadow:0 24px 90px #000c,0 0 35px #d4af371c}
+.auth-gate-brand{display:flex;align-items:center;gap:13px;margin-bottom:30px;color:#f3dda0}
+.auth-gate-mark{width:54px;height:54px;display:grid;place-items:center;border:1px solid #d8b45a;border-radius:16px;background:linear-gradient(145deg,#4a3915,#17130a);font:900 38px Georgia,serif;text-shadow:0 0 18px #eac97b88}
+.auth-gate-brand strong{display:block;font-size:22px;letter-spacing:4px}.auth-gate-brand small{display:block;margin-top:4px;color:#b8a16b;font-size:9px;letter-spacing:2px}
+.auth-gate-intro{text-align:center;margin-bottom:23px}.auth-gate-intro>span{color:#e5c779;font-size:12px}.auth-gate-intro h1{margin:9px 0;color:#f5e5bc;font-size:25px}.auth-gate-intro p{margin:0;color:#aaa;font-size:13px;line-height:1.8}
+.auth-gate-tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:5px;margin-bottom:20px;border:1px solid #383125;border-radius:13px;background:#0d0d10}
+.auth-gate-tabs button{background:transparent;color:#aaa;border:1px solid transparent;box-shadow:none}
+.auth-gate-tabs button.active{background:linear-gradient(120deg,#efd59a,#d5ad55);color:#17130a;border-color:#f0d78d}
+.auth-gate-label{display:block;margin:12px 2px 7px;color:#e5d5ad;font-size:12px}
+.auth-gate .field{width:100%;min-height:48px;margin:0 0 5px;background:#0d0d10;border-color:#51452d;color:#fff}
+.auth-gate-submit{width:100%;min-height:49px;margin-top:15px;background:linear-gradient(120deg,#f0d99f,#d5ad55);color:#17130a;font-weight:800}
+.auth-gate-reset{display:block;width:100%;margin-top:9px;background:transparent!important;color:#d9bd78!important;border:0!important;box-shadow:none!important;font-size:12px}
+.auth-gate-message{min-height:22px;margin:10px 0 0;color:#e9d18e;text-align:center;font-size:12px;line-height:1.7;overflow-wrap:anywhere}
+.auth-gate-foot{margin-top:16px;padding-top:14px;border-top:1px solid #393123;color:#777;text-align:center;font-size:10px;line-height:1.7}
+@media(max-height:650px){.auth-gate{align-items:flex-start}.auth-gate-card{margin:auto 0}}
+
 </style>
 </head>
 <body>
@@ -397,6 +416,23 @@ footer{max-width:1240px;margin:0 auto;padding:20px 16px 30px;border-top:1px soli
  <div class="header-tools"><button class="menu-button" onclick="toggleMenu()" aria-label="القائمة" aria-expanded="false">☰</button><div class="menu-pop" id="mainMenu"><button onclick="openProfile()"><span class="menu-avatar" id="menuAvatar">👑</span><span>الملف الشخصي</span></button><button onclick="openSettings();closeMenu()">⚙️ <span data-i18n="settingsTitle">الإعدادات</span></button><button onclick="showCategory('saved',document.querySelector('[data-category=saved]'));closeMenu()">♡ قائمتي</button><button onclick="openAbout();closeMenu()">ⓘ حول KADER</button><button onclick="toggleTvMode();closeMenu()">📺 <span data-i18n="tvMode">وضع التلفاز</span></button><button class="logout" onclick="signOut();closeMenu()">↪ تسجيل الخروج</button></div></div>
 </header>
 <div class="splash-screen" id="splashScreen" aria-label="KADER"><div class="splash-glow" aria-hidden="true"></div><div class="splash-k">K</div><div class="splash-name">KADER</div><div class="splash-caption">MOVIES • SERIES • ANIME</div></div>
+
+<div id="authGate" class="auth-gate" role="dialog" aria-modal="true" aria-labelledby="authGateTitle">
+ <div class="auth-gate-card">
+  <div class="auth-gate-brand"><span class="auth-gate-mark">K</span><div><strong>KADER</strong><small>PREMIUM ENTERTAINMENT</small></div></div>
+  <div class="auth-gate-intro"><span>أهلاً بك في عالم KADER</span><h1 id="authGateTitle">ابدأ رحلتك الترفيهية</h1><p>سجّل الدخول إلى حسابك أو أنشئ حساباً جديداً للمتابعة.</p></div>
+  <div class="auth-gate-tabs"><button type="button" id="gateLoginTab" class="active" onclick="setAuthGateMode('login')">تسجيل الدخول</button><button type="button" id="gateSignupTab" onclick="setAuthGateMode('signup')">إنشاء حساب</button></div>
+  <label class="auth-gate-label" for="gateEmail">البريد الإلكتروني</label>
+  <input class="field" id="gateEmail" type="email" placeholder="name@example.com" autocomplete="email" inputmode="email">
+  <label class="auth-gate-label" for="gatePassword">كلمة المرور</label>
+  <input class="field" id="gatePassword" type="password" placeholder="8 أحرف على الأقل" autocomplete="current-password">
+  <button id="gateSubmit" class="auth-gate-submit" type="button" onclick="submitAuthGate()">دخول إلى KADER</button>
+  <button id="gateReset" class="auth-gate-reset" type="button" onclick="resetAuthGatePassword()">نسيت كلمة المرور؟</button>
+  <p id="gateAuthMessage" class="auth-gate-message" role="status" aria-live="polite"></p>
+  <div class="auth-gate-foot">بالمتابعة، أنت تستخدم KADER وفق شروط الخدمة وسياسة الخصوصية.</div>
+ </div>
+</div>
+
 <main>
  <section class="hero">
   <div class="hero-copy">
@@ -760,6 +796,51 @@ el('videoPlayer').addEventListener('error',()=>{
  const messages={1:'تم إيقاف تحميل الفيديو.',2:'تعذر الاتصال بمصدر الفيديو. تحقق من الإنترنت والرابط.',3:'تعذر فك ترميز الفيديو أو الصوت. قد يكون الترميز غير مدعوم.',4:'صيغة الفيديو أو مصدره غير مدعوم.'};
  playerMessage(messages[mediaError?.code]||'حدث خطأ غير معروف أثناء تشغيل الفيديو.');
 });
+
+let authGateMode='login';
+function setAuthGateMode(mode){
+ authGateMode=mode==='signup'?'signup':'login';
+ el('gateLoginTab').classList.toggle('active',authGateMode==='login');
+ el('gateSignupTab').classList.toggle('active',authGateMode==='signup');
+ el('gateSubmit').textContent=authGateMode==='login'?'دخول إلى KADER':'إنشاء حساب';
+ el('gatePassword').autocomplete=authGateMode==='login'?'current-password':'new-password';
+ el('gateReset').style.display=authGateMode==='login'?'block':'none';
+ setMessage('gateAuthMessage','');
+}
+async function submitAuthGate(){
+ const email=el('gateEmail').value.trim(),password=el('gatePassword').value;
+ if(!email||!password){setMessage('gateAuthMessage','أدخل البريد الإلكتروني وكلمة المرور.');return;}
+ if(authGateMode==='signup'&&password.length<8){setMessage('gateAuthMessage','كلمة المرور يجب أن تكون 8 أحرف على الأقل.');return;}
+ const button=el('gateSubmit');button.disabled=true;
+ setMessage('gateAuthMessage',authGateMode==='login'?'جارٍ تسجيل الدخول...':'جارٍ إنشاء الحساب...');
+ try{
+  if(authGateMode==='login'){
+   const {data,error}=await db.auth.signInWithPassword({email,password});
+   if(error)throw error;
+   await refreshAccount(data.session);
+   setMessage('gateAuthMessage','تم تسجيل الدخول بنجاح.');
+  }else{
+   const {data,error}=await db.auth.signUp({email,password});
+   if(error)throw error;
+   if(data.session){await refreshAccount(data.session);setMessage('gateAuthMessage','تم إنشاء الحساب بنجاح.');}
+   else setMessage('gateAuthMessage','تم إنشاء الحساب. افتح بريدك الإلكتروني واضغط رابط التأكيد، ثم سجّل الدخول.');
+  }
+ }catch(error){setMessage('gateAuthMessage',error.message||'تعذر إكمال العملية. حاول مرة أخرى.');}
+ finally{button.disabled=false;}
+}
+async function resetAuthGatePassword(){
+ const email=el('gateEmail').value.trim();
+ if(!email){setMessage('gateAuthMessage','أدخل بريدك الإلكتروني أولاً.');return;}
+ const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+ setMessage('gateAuthMessage',error?error.message:'إذا كان البريد مسجلاً، فسيصلك رابط استعادة كلمة المرور.');
+}
+function updateAuthGate(){
+ const gate=el('authGate');if(!gate)return;
+ gate.classList.toggle('visible',!currentUser);
+ if(!currentUser){document.body.classList.add('auth-required');}
+ else document.body.classList.remove('auth-required');
+}
+
 function openLogin(){el('loginModal').style.display='flex';}
 function closeLogin(){el('loginModal').style.display='none';}
 function closeMovieModal(){el('movieModal').style.display='none';}
@@ -772,6 +853,7 @@ function showCategory(value,button){
 }
 async function refreshAccount(session){
  currentUser=session?.user||null;currentRole=null;
+ updateAuthGate();
  if(currentUser){
   const {data,error}=await db.from('user_roles').select('role').eq('user_id',currentUser.id).maybeSingle();
   if(!error&&data) currentRole=data.role;
