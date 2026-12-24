@@ -963,6 +963,7 @@ function showCategory(value,button){
 }
 async function refreshAccount(session){
  currentUser=session?.user||null;currentRole=null;
+ if(currentUser){try{sessionStorage.removeItem('kader-pending-verification');}catch{}}
  updateAuthGate();
  if(currentUser){
   const {data,error}=await db.from('user_roles').select('role').eq('user_id',currentUser.id).maybeSingle();
