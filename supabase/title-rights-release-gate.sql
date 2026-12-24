@@ -54,11 +54,20 @@ as $$
     where m.id = p_movie_id
       and m.is_published is true
       and m.rights_status = 'QA_PASSED'
+      and m.rights_holder is not null
+      and btrim(m.rights_holder) <> ''
       and m.license_reference is not null
       and btrim(m.license_reference) <> ''
       and m.license_territories @> array['DZ']::text[]
-      and (m.license_start_date is null or m.license_start_date <= current_date)
-      and (m.license_end_date is null or m.license_end_date >= current_date)
+      and cardinality(m.license_platforms) > 0
+      and cardinality(m.license_business_models) > 0
+      and m.license_start_date is not null
+      and m.license_end_date is not null
+      and m.license_start_date <= current_date
+      and m.license_end_date >= current_date
+      and m.license_end_date >= m.license_start_date
+      and m.rights_reviewed_at is not null
+      and m.rights_reviewed_by is not null
       and m.cnc_title_clearance_status in ('CLEARED','NOT_REQUIRED_CONFIRMED')
       and m.cnc_title_clearance_reference is not null
       and btrim(m.cnc_title_clearance_reference) <> ''
