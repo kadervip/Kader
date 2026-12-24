@@ -573,7 +573,11 @@ function getGenre(movie){return String(movie?.genre||'').trim();}
 function validHttpsUrl(raw){
  try{const u=new URL(String(raw||'').trim());return u.protocol==='https:'?u.href:'';}catch{return '';}
 }
-function getVideoUrl(movie){return validHttpsUrl(movie?.video_url);}
+function getVideoUrl(movie){
+ // KADER playback must use the private Storage bucket. Do not play legacy
+ // public/direct video_url values; they may be exposed outside the rights gate.
+ return '';
+}
 function getOfficialUrl(movie){
  const saved=validHttpsUrl(movie?.watch_url);if(saved)return saved;
  const title=String(movie?.title||'').trim().toLowerCase();
