@@ -1133,9 +1133,9 @@ async function loadMovies(){
  isLoading=true;el('status').textContent=tr('loading');
  try{
   const pageSize=500,allRows=[];
-  let fields='id,title,description,poster_url,video_url,language,country,category,is_published,is_free,genre,release_year,watch_url,subtitles_url,subtitle_language,subtitle_label,video_storage_path';
-  const freeFields='id,title,description,poster_url,video_url,language,country,category,is_published,is_free,genre,release_year,watch_url';
-  const legacyFields='id,title,description,poster_url,video_url,language,country,category,is_published,genre,release_year,watch_url';
+  let fields='id,title,description,poster_url,language,country,category,is_published,is_free,genre,release_year,watch_url,subtitles_url,subtitle_language,subtitle_label,video_storage_path';
+  const freeFields='id,title,description,poster_url,language,country,category,is_published,is_free,genre,release_year,watch_url';
+  const legacyFields='id,title,description,poster_url,language,country,category,is_published,genre,release_year,watch_url';
   for(let offset=0;;offset+=pageSize){
    let {data,error}=await db.from('movies').select(fields)
     .order('created_at',{ascending:false})
