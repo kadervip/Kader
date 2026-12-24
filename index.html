@@ -392,6 +392,18 @@ footer{max-width:1240px;margin:0 auto;padding:20px 16px 30px;border-top:1px soli
 
 .auth-gate{position:fixed;inset:0;z-index:950;display:none;align-items:center;justify-content:center;overflow-y:auto;padding:22px 14px;background:radial-gradient(ellipse at 50% 0%,#57451e 0,transparent 48%),linear-gradient(145deg,#09090c,#17140d 55%,#09090c)}
 .auth-gate.visible{display:flex}
+.subscription-gate{position:fixed;inset:0;z-index:960;display:none;align-items:center;justify-content:center;overflow-y:auto;padding:20px 14px;background:radial-gradient(ellipse at 50% 0%,#57451e 0,transparent 48%),linear-gradient(145deg,#09090c,#17140d 55%,#09090c)}
+.subscription-gate.visible{display:flex}
+.subscription-card{width:min(100%,560px);padding:clamp(20px,4vw,30px);border:1px solid #8a7138;border-radius:24px;background:linear-gradient(155deg,#1b1a1d,#101014 72%);box-shadow:0 24px 90px #000c}
+.plan-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0}
+.plan-option{min-height:150px;padding:16px 10px;border:1px solid #766033;border-radius:16px;background:linear-gradient(150deg,#292317,#17171d);color:#f4e6c2;text-align:center;white-space:normal}
+.plan-option strong{display:block;color:#f2deb0;font-size:18px;margin-bottom:9px}
+.plan-option small{display:block;color:#c8b98f;font-size:11px;line-height:1.7}
+.plan-option.featured{border-color:#e8c66e;box-shadow:0 0 22px #e0bf7233}
+.plan-code{display:none;margin-top:15px;padding:14px;border:1px solid #766033;border-radius:15px;background:#111}
+.plan-code.visible{display:block}
+.plan-note{color:#cbbd9b;font-size:12px;line-height:1.8}
+@media(max-width:440px){.plan-grid{grid-template-columns:1fr}.plan-option{min-height:0;text-align:right;padding:14px}.plan-option strong{font-size:16px}}
 .auth-gate-card{width:min(100%,430px);padding:clamp(22px,5vw,34px);border:1px solid #8a7138;border-radius:24px;background:linear-gradient(155deg,#1b1a1d,#101014 72%);box-shadow:0 24px 90px #000c,0 0 35px #d4af371c}
 .auth-gate-brand{display:flex;align-items:center;gap:13px;margin-bottom:30px;color:#f3dda0}
 .auth-gate-mark{width:54px;height:54px;display:grid;place-items:center;border:1px solid #d8b45a;border-radius:16px;background:linear-gradient(145deg,#4a3915,#17130a);font:900 38px Georgia,serif;text-shadow:0 0 18px #eac97b88}
@@ -430,6 +442,25 @@ footer{max-width:1240px;margin:0 auto;padding:20px 16px 30px;border-top:1px soli
   <button id="gateReset" class="auth-gate-reset" type="button" onclick="resetAuthGatePassword()">نسيت كلمة المرور؟</button>
   <p id="gateAuthMessage" class="auth-gate-message" role="status" aria-live="polite"></p>
   <div class="auth-gate-foot">بالمتابعة، أنت تستخدم KADER وفق شروط الخدمة وسياسة الخصوصية.</div>
+ </div>
+</div>
+<div id="subscriptionGate" class="subscription-gate" role="dialog" aria-modal="true" aria-labelledby="subscriptionGateTitle">
+ <div class="subscription-card">
+  <div class="auth-gate-brand"><span class="auth-gate-mark">K</span><div><strong>KADER</strong><small>CHOISISSEZ VOTRE OFFRE</small></div></div>
+  <div class="auth-gate-intro"><span>مرحبا بك في KADER</span><h1 id="subscriptionGateTitle">اختر اشتراكك للمتابعة</h1><p>ابدأ بالمجاني أو فعّل PREMIUM أو VIP باستعمال كود يصلك من الإدارة بعد تأكيد الدفع.</p></div>
+  <div class="plan-grid">
+   <button type="button" class="plan-option" onclick="chooseFreePlan()"><strong>FREE</strong><small>مجاني<br>مجموعة صغيرة من المحتوى المجاني فقط</small></button>
+   <button type="button" class="plan-option featured" onclick="choosePaidPlan('PREMIUM')"><strong>PREMIUM</strong><small>مكتبة Premium<br>التفعيل بكود خاص</small></button>
+   <button type="button" class="plan-option featured" onclick="choosePaidPlan('VIP')"><strong>VIP</strong><small>تجربة VIP<br>التفعيل بكود خاص</small></button>
+  </div>
+  <div id="planCodePanel" class="plan-code">
+   <label class="auth-gate-label" for="planActivationCode">كود تفعيل <strong id="selectedPaidPlan">PREMIUM</strong></label>
+   <input class="field" id="planActivationCode" maxlength="80" placeholder="أدخل الكود الذي وصلك من الإدارة" autocomplete="off">
+   <button id="planRedeemButton" class="auth-gate-submit" type="button" onclick="redeemPlanGateCode()">تفعيل الاشتراك والدخول</button>
+   <p id="planGateMessage" class="auth-gate-message" role="status" aria-live="polite"></p>
+  </div>
+  <p class="plan-note">للحصول على كود: تواصل مع إدارة KADER. بعد تأكيد الدفع، تنشئ الإدارة كوداً خاصاً وترسله لك. لا ترسل كلمة مرور حسابك لأي شخص.</p>
+  <button type="button" class="auth-gate-reset" onclick="signOutFromPlanGate()">تسجيل الخروج</button>
  </div>
 </div>
 
@@ -590,7 +621,7 @@ footer{max-width:1240px;margin:0 auto;padding:20px 16px 30px;border-top:1px soli
 const SUPABASE_URL = "https://macxhojwuhgvnzeykkge.supabase.co";
 const SUPABASE_KEY = "sb_publishable_BBRRrq7kd-HtTWIuxUMOiw_InzdG6M4";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-let allMovies=[], category='all', currentUser=null, currentRole=null, editingMovieId=null, isLoading=false, visibleMovieLimit=60, adminLibraryLimit=250;
+let allMovies=[], category='all', currentUser=null, currentRole=null, currentPlan='FREE', editingMovieId=null, isLoading=false, visibleMovieLimit=60, adminLibraryLimit=250;
 const MOVIES_PER_PAGE=60;
 let savedMovieIds=JSON.parse(localStorage.getItem('kader-my-list')||'[]').map(String);
 function isSaved(movie){return movie?.id!=null&&savedMovieIds.includes(String(movie.id));}
@@ -871,18 +902,56 @@ async function refreshAccount(session){
   info.textContent='غير مسجل الدخول';
   el('subscriptionInfo').textContent='الباقة: FREE';
  }
+ updateSubscriptionGate();
  renderMovies();
 }
 async function refreshSubscription(){
- if(!currentUser)return;
+ if(!currentUser){currentPlan='FREE';updateSubscriptionGate();return;}
  const {data,error}=await db.from('kader_subscriptions').select('plan,expires_at').eq('user_id',currentUser.id).maybeSingle();
- if(error){console.warn('Subscription lookup failed:',error.message);el('subscriptionInfo').textContent='الباقة: FREE';return;}
- const plan=data?.plan||'FREE';
- if(!data?.expires_at){el('subscriptionInfo').textContent='الباقة: '+plan;return;}
- const expiry=new Date(data.expires_at);
- if(expiry<=new Date()){el('subscriptionInfo').textContent='الباقة: FREE — انتهى الاشتراك';return;}
- el('subscriptionInfo').textContent='الباقة: '+plan+' — ينتهي في '+expiry.toLocaleDateString(document.documentElement.lang==='fr'?'fr-FR':'ar-DZ');
+ if(error){console.warn('Subscription lookup failed:',error.message);currentPlan='FREE';el('subscriptionInfo').textContent='تعذر التحقق من الاشتراك؛ تم إيقاف المحتوى المدفوع مؤقتاً.';updateSubscriptionGate();return;}
+ let plan=String(data?.plan||'FREE').toUpperCase();
+ const expiry=data?.expires_at?new Date(data.expires_at):null;
+ if(plan!=='FREE'&&(!expiry||!Number.isFinite(expiry.getTime())||expiry<=new Date()))plan='FREE';
+ currentPlan=plan;
+ el('subscriptionInfo').textContent='الباقة: '+plan+(plan!=='FREE'&&expiry?' — ينتهي في '+expiry.toLocaleDateString(document.documentElement.lang==='fr'?'fr-FR':'ar-DZ'):'');
+ updateSubscriptionGate();
 }
+function planChoiceKey(){return currentUser?'kader-plan-choice:'+currentUser.id:'';}
+function updateSubscriptionGate(){
+ const gate=el('subscriptionGate');if(!gate)return;
+ if(!currentUser||currentRole==='admin'){gate.classList.remove('visible');return;}
+ let freeChosen=false;try{freeChosen=localStorage.getItem(planChoiceKey())==='FREE';}catch{}
+ const activePaid=currentPlan==='PREMIUM'||currentPlan==='VIP';
+ gate.classList.toggle('visible',!activePaid&&!freeChosen);
+ if(!gate.classList.contains('visible'))el('planCodePanel').classList.remove('visible');
+}
+function chooseFreePlan(){
+ if(!currentUser)return;
+ try{localStorage.setItem(planChoiceKey(),'FREE');}catch{}
+ currentPlan='FREE';el('planCodePanel').classList.remove('visible');
+ updateSubscriptionGate();renderMovies();
+}
+function choosePaidPlan(plan){
+ if(plan!=='PREMIUM'&&plan!=='VIP')return;
+ el('selectedPaidPlan').textContent=plan;el('planCodePanel').classList.add('visible');
+ el('planActivationCode').value='';
+ setMessage('planGateMessage','أدخل الكود الذي أرسلته لك إدارة KADER بعد تأكيد الدفع.');
+ el('planActivationCode').focus();
+}
+async function redeemPlanGateCode(){
+ if(!currentUser){setMessage('planGateMessage','سجّل الدخول أولاً.');return;}
+ const code=el('planActivationCode').value.trim();
+ if(!code){setMessage('planGateMessage','أدخل كود التفعيل.');return;}
+ const button=el('planRedeemButton');button.disabled=true;setMessage('planGateMessage','جارٍ التحقق من الكود...');
+ const {data,error}=await db.rpc('kader_redeem_activation_code',{p_code:code});
+ button.disabled=false;
+ if(error){const messages={invalid_code:'الكود غير صحيح.',code_already_used:'هذا الكود استُعمل من قبل.',login_required:'سجّل الدخول أولاً.',code_required:'أدخل كود التفعيل.'};setMessage('planGateMessage',messages[error.message]||'تعذر تفعيل الكود. حاول مجدداً أو تواصل مع الإدارة.');return;}
+ try{localStorage.removeItem(planChoiceKey());}catch{}
+ el('planActivationCode').value='';
+ setMessage('planGateMessage','تم تفعيل '+(data?.plan||'الاشتراك')+' بنجاح. جارٍ فتح المكتبة...');
+ await refreshSubscription();await loadMovies();updateSubscriptionGate();renderMovies();
+}
+async function signOutFromPlanGate(){await signOut();}
 async function redeemActivationCode(){
  if(!currentUser){setMessage('activationMessage','سجّل الدخول أولاً.');return;}
  const code=el('activationCodeInput').value.trim();
@@ -1022,6 +1091,7 @@ function renderMovies(){
  const q=el('search').value.trim().toLocaleLowerCase();
  let rows=allMovies.filter(m=>{
   if(currentRole!=='admin'&&m.is_published===false)return false;
+  if(currentRole!=='admin'&&currentPlan==='FREE'&&m.is_free!==true)return false;
   const title=String(m.title||'').toLocaleLowerCase(),desc=String(m.description||'').toLocaleLowerCase(),cat=getContentType(m),genre=getGenre(m).toLocaleLowerCase(),language=String(m.language||'').toLocaleLowerCase();
   return (!q||title.includes(q)||desc.includes(q)||cat.toLocaleLowerCase().includes(q)||genre.includes(q)||language.includes(q))&&(category==='all'||(category==='saved'?isSaved(m):cat===category));
  });
