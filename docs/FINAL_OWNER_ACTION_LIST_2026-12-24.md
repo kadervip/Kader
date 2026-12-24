@@ -12,7 +12,7 @@ This document separates work already committed from actions that require the pro
 - Legacy create-account entry point now routes to the full registration form.
 - FREE / PREMIUM / VIP selection UI and activation-code redemption client flow.
 - Admin code-login browser flow and server-side Edge Function source.
-- Rate-limit SQL migration for owner-code login was run successfully in the live SQL Editor by the owner (reported success in chat); verify in Supabase if needed.
+- Rate-limit SQL migration for owner-code login was reported successful by the owner; a read-only verification query is available at `docs/VERIFY_SUPABASE_OWNER_LOGIN.sql`.
 - Playback hardening disables legacy direct video_url playback path.
 - Rights-clearance, CNC technical-sheet, licensing-outreach, playback-audit, and release-register documentation exists in docs/.
 
