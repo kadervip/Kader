@@ -566,6 +566,7 @@ footer{max-width:1240px;margin:0 auto;padding:20px 16px 30px;border-top:1px soli
    <input class="field" id="activationCodeInput" maxlength="80" placeholder="أدخل كود التفعيل">
    <button id="redeemCodeButton" style="width:100%" onclick="redeemActivationCode()">تفعيل الكود</button>
    <p id="activationMessage" role="status"></p>
+   <button type="button" class="secondary" style="width:100%" onclick="openSubscriptionGate()">تغيير الباقة / ترقية الاشتراك</button>
   </section>
   <button class="secondary" style="width:100%" onclick="closeLogin()">إغلاق</button>
   <p id="authMessage" role="status"></p>
@@ -924,6 +925,14 @@ function updateSubscriptionGate(){
  const activePaid=currentPlan==='PREMIUM'||currentPlan==='VIP';
  gate.classList.toggle('visible',!activePaid&&!freeChosen);
  if(!gate.classList.contains('visible'))el('planCodePanel').classList.remove('visible');
+}
+function openSubscriptionGate(){
+ if(!currentUser){openLogin();return;}
+ if(currentRole==='admin'){setMessage('activationMessage','حساب المشرف لديه صلاحية VIP.');return;}
+ try{localStorage.removeItem(planChoiceKey());}catch{}
+ el('planCodePanel').classList.remove('visible');
+ setMessage('planGateMessage','');
+ updateSubscriptionGate();
 }
 function chooseFreePlan(){
  if(!currentUser)return;
