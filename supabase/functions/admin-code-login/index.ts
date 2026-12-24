@@ -52,13 +52,19 @@ Deno.serve(async (req) => {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 
-  const { data: userData, error: userError } = await admin.auth.admin.getUserByEmail(adminEmail);
-  if (userError || !userData?.user) return json({ error: "admin_account_not_found" }, 403);
+  const { data: usersData, error: usersError } = await admin.auth.admin.listUsers({
+    page: 1,
+    perPage: 1000,
+  });
+  const adminUser = usersData?.users?.find(
+    (user) => user.email?.toLowerCase() === adminEmail.toLowerCase(),
+  );
+  if (usersError || !adminUser) return json({ error: "admin_account_not_found" }, 403);
 
   const { data: role, error: roleError } = await admin
     .from("user_roles")
     .select("role")
-    .eq("user_id", userData.user.id)
+    .eq("user_id", adminUser.id)
     .maybeSingle();
 
   if (roleError || role?.role !== "admin") return json({ error: "admin_role_required" }, 403);
