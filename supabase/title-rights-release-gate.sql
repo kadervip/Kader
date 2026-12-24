@@ -46,7 +46,7 @@ returns boolean
 language sql
 stable
 security definer
-set search_path = public
+set search_path = ''
 as $$
   select exists (
     select 1
@@ -68,7 +68,7 @@ as $$
           and exists (
             select 1
             from public.user_roles ur
-            where ur.user_id = auth.uid()
+            where ur.user_id = (select auth.uid())
               and ur.role = 'admin'
           )
         )
@@ -76,7 +76,7 @@ as $$
         or exists (
           select 1
           from public.kader_subscriptions s
-          where s.user_id = auth.uid()
+          where s.user_id = (select auth.uid())
             and s.plan in ('PREMIUM', 'VIP')
             and (s.starts_at is null or s.starts_at <= now())
             and (s.expires_at is null or s.expires_at > now())
