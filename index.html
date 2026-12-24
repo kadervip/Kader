@@ -439,6 +439,13 @@ footer{max-width:1240px;margin:0 auto;padding:20px 16px 30px;border-top:1px soli
   <label class="auth-gate-label" for="gatePassword">كلمة المرور</label>
   <input class="field" id="gatePassword" type="password" placeholder="8 أحرف على الأقل" autocomplete="current-password">
   <button id="gateSubmit" class="auth-gate-submit" type="button" onclick="submitAuthGate()">دخول إلى KADER</button>
+  <button id="adminCodeToggle" class="auth-gate-reset" type="button" onclick="toggleAdminCodeLogin()">دخول المشرف بالكود فقط</button>
+  <div id="adminCodePanel" class="plan-code">
+   <label class="auth-gate-label" for="adminLoginCode">كود دخول المشرف السري</label>
+   <input class="field" id="adminLoginCode" type="password" maxlength="256" placeholder="أدخل كود المشرف" autocomplete="off">
+   <button id="adminCodeSubmit" class="auth-gate-submit" type="button" onclick="adminCodeLogin()">دخول المشرف</button>
+   <p id="adminCodeMessage" class="auth-gate-message" role="status" aria-live="polite"></p>
+  </div>
   <button id="gateReset" class="auth-gate-reset" type="button" onclick="resetAuthGatePassword()">نسيت كلمة المرور؟</button>
   <p id="gateAuthMessage" class="auth-gate-message" role="status" aria-live="polite"></p>
   <div class="auth-gate-foot">بالمتابعة، أنت تستخدم KADER وفق شروط الخدمة وسياسة الخصوصية.</div>
@@ -830,6 +837,29 @@ el('videoPlayer').addEventListener('error',()=>{
 });
 
 let authGateMode='login';
+function toggleAdminCodeLogin(){
+ const panel=el('adminCodePanel');
+ panel.classList.toggle('visible');
+ if(panel.classList.contains('visible'))el('adminLoginCode').focus();
+}
+async function adminCodeLogin(){
+ const code=el('adminLoginCode').value.trim();
+ if(!code){setMessage('adminCodeMessage','أدخل كود المشرف.');return;}
+ const button=el('adminCodeSubmit');button.disabled=true;
+ setMessage('adminCodeMessage','جارٍ التحقق الآمن من الكود...');
+ try{
+  const {data,error}=await db.functions.invoke('admin-code-login',{body:{code}});
+  if(error)throw error;
+  if(!data?.token_hash)throw new Error('تعذر إتمام تسجيل دخول المشرف.');
+  const {data:authData,error:authError}=await db.auth.verifyOtp({token_hash:data.token_hash,type:'magiclink'});
+  if(authError)throw authError;
+  el('adminLoginCode').value='';
+  await refreshAccount(authData.session);
+  if(currentRole!=='admin'){await db.auth.signOut();throw new Error('هذا الحساب ليس لديه صلاحية ADMIN.');}
+  setMessage('adminCodeMessage','تم دخول المشرف بنجاح.');
+ }catch(error){setMessage('adminCodeMessage',error.message||'تعذر التحقق من الكود.');}
+ finally{button.disabled=false;}
+}
 function setAuthGateMode(mode){
  authGateMode=mode==='signup'?'signup':'login';
  el('gateLoginTab').classList.toggle('active',authGateMode==='login');
