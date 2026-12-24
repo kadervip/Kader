@@ -13,7 +13,9 @@ This document separates work already committed from actions that require the pro
 - FREE / PREMIUM / VIP selection UI and activation-code redemption client flow.
 - Admin code-login browser flow and server-side Edge Function source.
 - Rate-limit SQL migration for owner-code login was reported successful by the owner; a read-only verification query is available at `docs/VERIFY_SUPABASE_OWNER_LOGIN.sql`.
-- Playback hardening disables legacy direct video_url playback path.
+- Playback hardening disables legacy direct video_url playback path; catalog queries no longer select that field.
+- Rights-gate SQL now requires rights holder, documented territory/platform/business-model grant fields, explicit current license dates, reviewer identity/timestamp, and CNC clearance evidence before playback.
+- CI includes static playback-safety checks to prevent reintroducing legacy direct-video selection or bypassing the authorization/signed-URL path.
 - Rights-clearance, CNC technical-sheet, licensing-outreach, playback-audit, and release-register documentation exists in docs/.
 
 Latest code commit: d86d74476450eabacba0473a3837cca5486cbdcf
